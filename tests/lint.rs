@@ -13,7 +13,7 @@ fn close(actual: f64, expected: f64) -> bool {
 #[test]
 fn grades_match_hand_counts() {
     let [kincaid, fog, smog, coleman, ari] =
-        ReadingLevel::grades("The service restarts when the config file changes.");
+        ReadingLevel::all("The service restarts when the config file changes.");
     assert!(close(kincaid, 5.23), "Flesch-Kincaid {kincaid}");
     assert!(close(fog, 3.2), "Gunning fog {fog}");
     assert!(close(smog, 3.1291), "SMOG {smog}");

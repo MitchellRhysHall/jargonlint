@@ -4,6 +4,17 @@ use crate::ReadingLevel;
 pub const FORMULAS: usize = 5;
 
 impl ReadingLevel {
+    pub fn all(sentence: &str) -> [f64; FORMULAS] {
+        let level = Self::new(sentence);
+        [
+            level.flesch_kincaid(),
+            level.gunning_fog(),
+            level.smog(),
+            level.coleman_liau(),
+            level.automated_readability(),
+        ]
+    }
+
     fn automated_readability(&self) -> f64 {
         4.71_f64.mul_add(
             self.letters / self.words,
@@ -23,17 +34,6 @@ impl ReadingLevel {
             self.words,
             11.8_f64.mul_add(self.syllables / self.words, -15.59),
         )
-    }
-
-    pub fn grades(sentence: &str) -> [f64; FORMULAS] {
-        let level = Self::new(sentence);
-        [
-            level.flesch_kincaid(),
-            level.gunning_fog(),
-            level.smog(),
-            level.coleman_liau(),
-            level.automated_readability(),
-        ]
     }
 
     fn gunning_fog(&self) -> f64 {

@@ -37,7 +37,7 @@ impl Lint {
                 if sentence.text.split_whitespace().count() < MIN_WORDS {
                     continue;
                 }
-                let grades = ReadingLevel::grades(&sentence.text);
+                let grades = ReadingLevel::all(&sentence.text);
                 let over = grades.iter().filter(|&&grade| grade > prose.grade).count();
                 if over >= prose.threshold {
                     let mean = grades.iter().sum::<f64>() / FORMULAS as f64;
