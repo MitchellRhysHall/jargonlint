@@ -1,6 +1,8 @@
 mod cli;
 mod config;
 mod finding;
+mod globs;
+mod io;
 mod lint;
 mod lint_controller;
 mod lint_service;
@@ -12,6 +14,8 @@ mod sentence;
 pub use cli::Cli;
 pub use config::Config;
 pub use finding::Finding;
+pub use globs::Globs;
+pub use io::Io;
 pub use lint::Lint;
 pub use lint_controller::LintController;
 pub use lint_service::LintService;

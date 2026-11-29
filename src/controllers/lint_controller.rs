@@ -1,19 +1,15 @@
 use core::error::Error as _;
-use std::fs;
 use std::process::ExitCode;
 
-use crate::{Cli, LintController, LintService, RunError, report};
+use crate::{Cli, Io, LintController, LintService, report};
 
 impl LintController {
     pub fn lint(cli: &Cli) -> ExitCode {
         let outcome = LintService::lint(cli).and_then(|findings| {
             let text = report(&findings, cli.format);
             match &cli.output_file {
-                Some(path) => fs::write(path, text).map_err(|source| RunError::Write {
-                    path: path.clone(),
-                    source,
-                })?,
-                None => print!("{text}"),
+                Some(path) => Io::write(path, &text)?,
+                None => Io::stdout(&text),
             }
             Ok(findings.is_empty())
         });
@@ -21,10 +17,10 @@ impl LintController {
             Ok(true) => ExitCode::SUCCESS,
             Ok(false) => ExitCode::from(1),
             Err(error) => {
-                eprintln!("jargonlint: {error}");
+                Io::stderr(&format!("jargonlint: {error}"));
                 let mut cause = error.source();
                 while let Some(inner) = cause {
-                    eprintln!("  caused by: {inner}");
+                    Io::stderr(&format!("  caused by: {inner}"));
                     cause = inner.source();
                 }
                 ExitCode::from(2)
