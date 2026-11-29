@@ -13,3 +13,16 @@ module-item-order-groupings = [
 cognitive-complexity-threshold = 25
 excessive-nesting-threshold = 7
 too-many-lines-threshold = 100
+
+disallowed-macros = [
+    { path = "core::assert", reason = "use googletest assert_that!" },
+    { path = "core::assert_eq", reason = "use googletest assert_that!" },
+    { path = "core::assert_ne", reason = "use googletest assert_that!" },
+    { path = "core::debug_assert", reason = "use googletest assert_that!" },
+    { path = "core::debug_assert_eq", reason = "use googletest assert_that!" },
+    { path = "core::debug_assert_ne", reason = "use googletest assert_that!" },
+    { path = "googletest::assert_false", reason = "use googletest assert_that!" },
+    { path = "googletest::assert_ok", reason = "use googletest assert_that!" },
+    { path = "googletest::assert_pred", reason = "use googletest assert_that!" },
+    { path = "googletest::assert_true", reason = "use googletest assert_that!" },
+]
