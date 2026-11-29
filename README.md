@@ -1,6 +1,6 @@
 # jargonlint
 
-An extremely fast linter for words and reading level in code and docs.
+An extremely fast linter for words, symbols and reading level in code and docs.
 
 Language models love jargon. They fill code and docs with words few people
 know and sentences few people can read. jargonlint holds them to a fixed set
@@ -20,6 +20,12 @@ five words are skipped.
 
 Grades only run on files that match `readability.files`. This repo sets it to
 `**/*.md`.
+
+## Install
+
+```sh
+cargo install jargonlint
+```
 
 ## Usage
 
