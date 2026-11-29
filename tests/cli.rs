@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 
 use googletest::prelude::*;
-use jargonlint::StrBuf;
+use jargonlint::{Str, StrBuf};
 
 const CONFIG: &str = "include = [\"**/*.md\"]\nwords = [\"word\"]\n";
 
@@ -44,6 +44,23 @@ fn clean_exits_zero_and_findings_exit_one() -> Result<()> {
     verify_that!(lint_folder(&dir)?.status.code(), some(eq(0)))?;
     fs::write(dir.join("b.md"), "unknown\n").or_fail()?;
     verify_that!(lint_folder(&dir)?.status.code(), some(eq(1)))
+}
+
+#[gtest]
+fn missing_default_config_means_defaults() -> Result<()> {
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("defaults");
+    fs::create_dir_all(&dir).or_fail()?;
+    fs::write(dir.join("a.md"), "word\n").or_fail()?;
+    let output = Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+        .current_dir(&dir)
+        .output()
+        .or_fail()?;
+    verify_that!(output.status.code(), some(eq(1)))?;
+    verify_that!(
+        Str::from_utf8(output.stderr).or_fail()?.as_ref(),
+        contains_substring("defaults")
+    )?;
+    verify_that!(lint_folder(&dir)?.status.code(), some(eq(2)))
 }
 
 #[gtest]

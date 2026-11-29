@@ -81,7 +81,7 @@ words = [
     "unquestionably", "unreachable", "unsafe", "unseparated", "until",
     "unused", "unwrap", "upper", "uppercase", "usage", "used", "usize",
     "utilities", "value", "variable", "variables", "variants", "verify", "version",
-    "vowel", "walk", "walker", "warnings", "warns", "what", "when", "where", "which",
+    "vowel", "walk", "walker", "warn", "warnings", "warns", "what", "when", "where", "which",
     "while", "whitelist", "whitespace", "whole", "width", "windows", "with",
     "within", "without", "word", "words", "would", "write", "writeln", "writer", "written",
     "wrods", "yaml",

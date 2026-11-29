@@ -17,8 +17,8 @@ use std::process::{ExitCode, Termination};
 use std::string::FromUtf8Error;
 
 use crate::models::{
-    AppError, Cause, FileFindings, FilePath, Finding, Format, LintResponse, Num, Problem, Report,
-    RunError, Set, Source, Str, StrBuf, TextRules,
+    AppError, Cause, FileFindings, FilePath, Finding, Format, LintResponse, Log, Num, Problem,
+    Report, RunError, Set, Source, Str, StrBuf, TextRules,
 };
 
 impl Display for Cause {
@@ -54,6 +54,16 @@ impl FilePath {
     pub(crate) fn read(self) -> AppError<Source> {
         let read = fs::read(&self.0);
         self.decode(read)
+    }
+
+    pub(crate) fn read_or_empty(self) -> AppError<Source> {
+        match fs::read(&self.0) {
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {
+                Log::no_config(&self);
+                self.decode(Ok(Vec::new()))
+            }
+            read => self.decode(read),
+        }
     }
 
     pub(crate) fn read_stdin(self) -> AppError<Source> {
