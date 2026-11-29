@@ -3,7 +3,7 @@ use core::fmt::Write as _;
 use googletest::prelude::*;
 use jargonlint::{
     Config, FileFindings, FilePath, Finding, Format, Globs, Lint, Num, Problem, Prose,
-    ReadingLevel, Report, Set, Str, StrBuf, SyllableRepo, sentences, syllables,
+    ReadingLevel, Report, Sentence, Set, Str, StrBuf, SyllableRepo, syllables,
 };
 
 fn report(files: &[FileFindings<'_>], format: Format) -> Result<Str> {
@@ -117,7 +117,7 @@ fn report_formats() -> Result<()> {
 #[gtest]
 fn sentences_skip_code_tables_and_front_matter() -> Result<()> {
     let markdown = "---\ntitle: x\n---\n# Heading\n\nOne two. Three\nfour!\n\n```\nnot prose.\n```\n| a | b |\n|---|---|\n| 1 | 2 |\n\nUse `cargo run` and [the docs](https://example.com).\n";
-    let texts: Vec<(usize, Str)> = sentences(markdown)
+    let texts: Vec<(usize, Str)> = Sentence::parse(markdown)
         .into_iter()
         .map(|found| (found.line, found.text))
         .collect();
@@ -176,7 +176,7 @@ fn split_words_handles_case_and_apostrophes() -> Result<()> {
 #[gtest]
 fn sentences_drop_code_links_and_list_marks() -> Result<()> {
     let markdown = "Run `x` see [docs](a.md) at https://x.io **now**.\n\n1. First item here\n2. [ ] See ![a cat](cat.png) too\n\n<div>\nhidden.\n</div>\n";
-    let texts: Vec<(usize, Str)> = sentences(markdown)
+    let texts: Vec<(usize, Str)> = Sentence::parse(markdown)
         .into_iter()
         .map(|found| (found.line, found.text))
         .collect();

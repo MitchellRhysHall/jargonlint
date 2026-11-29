@@ -1,7 +1,6 @@
-use super::sentences;
 use crate::models::{
     AppError, Config, Dictionary, FileFindings, FilePath, Finding, Globs, Lint, Num, Problem,
-    Prose, ReadingLevel, Str,
+    Prose, ReadingLevel, Sentence, Str,
 };
 
 const MIN_WORDS: usize = 5;
@@ -32,7 +31,7 @@ impl Lint {
         if let Some(prose) = &self.prose
             && prose.files.matches(&path)
         {
-            for sentence in sentences(text) {
+            for sentence in Sentence::parse(text) {
                 if sentence.text.split_whitespace().count() < MIN_WORDS {
                     continue;
                 }

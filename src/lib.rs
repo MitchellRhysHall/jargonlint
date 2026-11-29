@@ -6,7 +6,7 @@ mod repos;
 mod services;
 
 pub use controllers::LintController;
-pub use domain::{sentences, syllables};
+pub use domain::syllables;
 pub use models::{
     AppError, Cause, Cli, Config, Dictionary, Exit, FileFindings, FilePath, Finding, Format, Globs,
     Input, Lazy, Lint, Log, Num, Paragraph, Problem, Prose, Readability, ReadingLevel, Report,

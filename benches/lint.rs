@@ -2,7 +2,7 @@ use core::hint::black_box;
 
 use criterion::{Criterion, criterion_group, criterion_main};
 use jargonlint::{
-    FilePath, Globs, Lint, Num, Prose, ReadingLevel, Set, Str, SyllableRepo, sentences,
+    FilePath, Globs, Lint, Num, Prose, ReadingLevel, Sentence, Set, Str, SyllableRepo,
 };
 
 const CODE: &str = include_str!("../src/lib.rs");
@@ -36,7 +36,7 @@ fn bench(criterion: &mut Criterion) {
             bencher.iter(|| lint.check(FilePath::from("README.md"), black_box(PROSE)));
         })
         .bench_function("sentences", |bencher| {
-            bencher.iter(|| sentences(black_box(PROSE)));
+            bencher.iter(|| Sentence::parse(black_box(PROSE)));
         })
         .bench_function("grades", |bencher| {
             bencher.iter(|| {
