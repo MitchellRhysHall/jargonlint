@@ -30,6 +30,8 @@ ignore = "0.4.35"
 serde = { version = "1.0.229", features = ["derive"] }
 thiserror = "2.0.21"
 toml = "1.2.3"
+tracing = { version = "0.1.44", default-features = false, features = ["std"] }
+tracing-subscriber = { version = "0.3.23", default-features = false, features = ["fmt", "std"] }
 
 [dev-dependencies]
 criterion = { version = "0.8.2", default-features = false, features = ["cargo_bench_support"] }
@@ -100,5 +102,3 @@ std_instead_of_alloc = "allow"
 shadow_reuse = "allow"
 arithmetic_side_effects = "allow"
 tests_outside_test_module = "allow"
-print_stderr = "allow"
-print_stdout = "allow"
