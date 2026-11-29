@@ -8,8 +8,8 @@ mod services;
 pub use controllers::LintController;
 pub use models::{
     AppError, Cause, Cli, Config, Dictionary, Exit, FileFindings, FilePath, Finding, Format, Globs,
-    Input, Lazy, Lint, Log, Num, Paragraph, Problem, Prose, Readability, ReadingLevel, Report,
-    RunError, Sentence, Set, Source, Str, StrBuf,
+    Input, Lint, Log, Num, Paragraph, Problem, Prose, Readability, ReadingLevel, Report, RunError,
+    Sentence, Set, Source, Str, StrBuf,
 };
 pub use repos::{ConsoleRepo, FileRepo, SyllableRepo};
 pub use services::LintService;

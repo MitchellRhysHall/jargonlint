@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use phf::Map;
 
 #[derive(Debug)]
-pub struct Dictionary(pub HashMap<&'static str, usize>);
+pub struct Dictionary(pub Map<&'static str, u8>);
