@@ -7,9 +7,10 @@ mod services;
 
 pub use controllers::LintController;
 pub use models::{
-    AppError, Cause, Cli, Config, Dictionary, Exit, FileFindings, FilePath, Finding, Format, Globs,
-    Input, Lint, Log, Num, Paragraph, Problem, Prose, Readability, ReadingLevel, Report, RunError,
-    Sentence, Set, Source, Str, StrBuf,
+    AppError, Cause, Cli, Config, Dictionary, Exit, FileFindings, FilePath, FileRules, Finding,
+    Format, Formulas, Globs, Input, Lint, Log, Num, Overrides, Paragraph, Problem, Prose,
+    Readability, ReadingLevel, Report, Rules, RunError, Sentence, Set, Source, Str, StrBuf,
+    SyllableRules, TextRules,
 };
-pub use repos::{ConsoleRepo, FileRepo, SyllableRepo};
+pub use repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo};
 pub use services::LintService;

@@ -1,6 +1,7 @@
 #[derive(Clone, Copy, Debug)]
 pub enum Exit {
+    Broken,
     Clean,
-    Failed,
+    Failed(u8),
     Findings,
 }

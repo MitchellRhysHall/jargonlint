@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use clap::Parser;
 
-use super::Input;
+use super::{Input, Overrides};
 use crate::models::Format;
 
 #[derive(Debug, Parser)]
@@ -12,8 +12,8 @@ use crate::models::Format;
     after_help = "Exit code 0 means clean, 1 means findings, and 2 means a config, read or write error."
 )]
 pub struct Cli {
-    #[arg(short, long, value_enum, default_value_t = Format::Stylish, help = "Output format")]
-    pub format: Format,
+    #[arg(short, long, value_enum, help = "Output format")]
+    pub format: Option<Format>,
     #[command(flatten)]
     pub input: Input,
     #[arg(
@@ -23,4 +23,6 @@ pub struct Cli {
         help = "Write the report to this file instead of stdout"
     )]
     pub output_file: Option<PathBuf>,
+    #[command(flatten)]
+    pub overrides: Overrides,
 }

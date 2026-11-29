@@ -1,0 +1,11 @@
+exclude = []
+format = "stylish"
+min_word_length = 4
+snippet_chars = 60
+symbols = []
+
+[readability]
+files = []
+grade = 9
+min_words = 5
+threshold = 3

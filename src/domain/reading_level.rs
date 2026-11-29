@@ -1,41 +1,40 @@
-use crate::models::{Dictionary, Num, ReadingLevel};
+use crate::models::{Dictionary, Formulas, Num, ReadingLevel, Rules};
 
 impl ReadingLevel {
-    pub const FORMULAS: usize = 5;
-
-    fn automated_readability(&self) -> Num {
-        Num::decimal(471, -2) * (&self.letters / &self.words) + Num::decimal(5, -1) * &self.words
-            - Num::decimal(2143, -2)
+    fn automated_readability(&self, rules: &Formulas) -> Num {
+        &rules.ari_letters * (&self.letters / &self.words) + &rules.ari_words * &self.words
+            - &rules.ari_offset
     }
 
-    fn coleman_liau(&self) -> Num {
-        Num::decimal(588, -4) * (Num::from(100) * (&self.letters / &self.words))
-            - Num::decimal(296, -3) * (Num::from(100) / &self.words)
-            - Num::decimal(158, -1)
+    fn coleman_liau(&self, rules: &Formulas) -> Num {
+        &rules.coleman_letters * (&rules.percent * (&self.letters / &self.words))
+            - &rules.coleman_words * (&rules.percent / &self.words)
+            - &rules.coleman_offset
     }
 
-    fn flesch_kincaid(&self) -> Num {
-        Num::decimal(39, -2) * &self.words + Num::decimal(118, -1) * (&self.syllables / &self.words)
-            - Num::decimal(1559, -2)
+    fn flesch_kincaid(&self, rules: &Formulas) -> Num {
+        &rules.kincaid_words * &self.words
+            + &rules.kincaid_syllables * (&self.syllables / &self.words)
+            - &rules.kincaid_offset
     }
 
-    pub fn grades(sentence: &str, dictionary: &Dictionary) -> [Num; Self::FORMULAS] {
-        let level = dictionary.level(sentence);
-        [
-            level.flesch_kincaid(),
-            level.gunning_fog(),
-            level.smog(),
-            level.coleman_liau(),
-            level.automated_readability(),
+    pub fn grades(sentence: &str, dictionary: &Dictionary, rules: &Rules) -> Vec<Num> {
+        let level = dictionary.level(sentence, rules);
+        let formulas = &rules.formulas;
+        vec![
+            level.flesch_kincaid(formulas),
+            level.gunning_fog(formulas),
+            level.smog(formulas),
+            level.coleman_liau(formulas),
+            level.automated_readability(formulas),
         ]
     }
 
-    fn gunning_fog(&self) -> Num {
-        Num::decimal(4, -1) * (Num::from(100) * (&self.polysyllables / &self.words) + &self.words)
+    fn gunning_fog(&self, rules: &Formulas) -> Num {
+        &rules.fog_weight * (&rules.percent * (&self.polysyllables / &self.words) + &self.words)
     }
 
-    fn smog(&self) -> Num {
-        Num::decimal(1043, -3) * (&self.polysyllables * Num::from(30)).sqrt()
-            + Num::decimal(31291, -4)
+    fn smog(&self, rules: &Formulas) -> Num {
+        &rules.smog_weight * (&self.polysyllables * &rules.smog_sample).sqrt() + &rules.smog_offset
     }
 }

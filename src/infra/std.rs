@@ -1,8 +1,9 @@
 use core::convert::Infallible;
 use core::error::Error;
-use core::fmt::{self, Display, Formatter};
+use core::fmt::{self, Display, Formatter, Write as _};
 use core::hash::Hash;
 use core::mem;
+use core::num::NonZeroUsize;
 use core::ops::Deref;
 use core::str::FromStr;
 use std::collections::HashSet;
@@ -13,11 +14,9 @@ use std::process::{ExitCode, Termination};
 use std::string::FromUtf8Error;
 
 use crate::models::{
-    AppError, Cause, Exit, FileFindings, FilePath, Finding, Format, Problem, ReadingLevel, Report,
-    RunError, Set, Source, Str, StrBuf,
+    AppError, Cause, Exit, FileFindings, FilePath, Finding, Format, Problem, Report, RunError, Set,
+    Source, Str, StrBuf, TextRules,
 };
-
-const SNIPPET_CHARS: usize = 60;
 
 impl Display for Cause {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
@@ -35,8 +34,8 @@ impl Termination for Exit {
     fn report(self) -> ExitCode {
         match self {
             Self::Clean => ExitCode::SUCCESS,
-            Self::Findings => ExitCode::from(1),
-            Self::Failed => ExitCode::from(2),
+            Self::Broken | Self::Findings => ExitCode::FAILURE,
+            Self::Failed(code) => ExitCode::from(code),
         }
     }
 }
@@ -111,13 +110,12 @@ impl Display for Problem<'_> {
             Self::Grade {
                 mean,
                 over,
+                formulas,
                 limit,
                 sentence,
             } => write!(
                 f,
-                "grade {mean:.1} ({over}/{} formulas over {limit}): \"{}\"",
-                ReadingLevel::FORMULAS,
-                snippet(sentence)
+                "grade {mean:.1} ({over}/{formulas} formulas over {limit}): \"{sentence}\""
             ),
             Self::Symbol(symbol) => write!(f, "symbol '{symbol}' not allowed"),
             Self::UnknownWord(word) => write!(f, "unknown word \"{word}\""),
@@ -143,24 +141,30 @@ impl Display for Report<'_> {
             }
             Format::Stylish => {
                 for file in self.files {
-                    let place = |found: &Finding<'_>| digits(found.line) + 1 + digits(found.col);
-                    let width = file.findings.iter().map(place).fold(usize::MIN, usize::max);
+                    let mut width = usize::MIN;
+                    for found in &file.findings {
+                        width = width.max(place(found)?);
+                    }
                     writeln!(f, "{}", file.path)?;
                     for found in &file.findings {
-                        let pad = width - place(found);
+                        let pad = width - place(found)?;
                         writeln!(
                             f,
                             "  {}:{}{:pad$}  error  {}",
-                            found.line, found.col, "", found.problem
+                            found.line,
+                            found.col,
+                            <&str>::default(),
+                            found.problem
                         )?;
                     }
                     writeln!(f)?;
                 }
                 let count: usize = self.files.iter().map(|file| file.findings.len()).sum();
-                match count {
-                    0 => {}
-                    1 => writeln!(f, "1 problem")?,
-                    _ => writeln!(f, "{count} problems")?,
+                if count == NonZeroUsize::MIN.get() {
+                    writeln!(f, "1 problem")?;
+                }
+                if count > NonZeroUsize::MIN.get() {
+                    writeln!(f, "{count} problems")?;
                 }
             }
             Format::Unix => {
@@ -218,21 +222,30 @@ impl Str {
         Self(lower)
     }
 
-    pub fn words(line: &str) -> Vec<(usize, Self)> {
+    pub fn snippet(text: &str, chars: usize, ellipsis: char) -> Self {
+        let mut short = StrBuf::new();
+        text.chars().take(chars).for_each(|ch| short.push(ch));
+        if text.chars().count() > chars {
+            short.push(ellipsis);
+        }
+        short.take()
+    }
+
+    pub fn words(line: &str, rules: &TextRules) -> Vec<(usize, Self)> {
         let mut found = Vec::new();
         let mut current = StrBuf::new();
-        let mut start = 0;
+        let mut start = rules.first_col;
         let mut prev: Option<char> = None;
-        let mut chars = line.chars().enumerate().peekable();
-        while let Some((col, ch)) = chars.next() {
-            let next = chars.peek().map(|&(_, after)| after);
-            if ch == '\\' && next.is_some_and(char::is_alphabetic) {
+        let mut chars = line.chars().zip(rules.first_col..).peekable();
+        while let Some((ch, col)) = chars.next() {
+            let next = chars.peek().map(|&(after, _)| after);
+            if ch == rules.escape && next.is_some_and(char::is_alphabetic) {
                 take_word(&mut current, start, &mut found);
-                let _: Option<(usize, char)> = chars.next();
+                let _: Option<(char, usize)> = chars.next();
                 prev = None;
                 continue;
             }
-            let apostrophe = ch == '\''
+            let apostrophe = ch == rules.apostrophe
                 && prev.is_some_and(char::is_alphabetic)
                 && next.is_some_and(char::is_alphabetic);
             if !ch.is_alphabetic() && !apostrophe {
@@ -250,7 +263,7 @@ impl Str {
                 take_word(&mut current, start, &mut found);
             }
             if current.is_empty() {
-                start = col + 1;
+                start = col;
             }
             current.push(ch);
             prev = Some(ch);
@@ -343,23 +356,10 @@ impl fmt::Write for StrBuf {
     }
 }
 
-fn digits(value: usize) -> usize {
-    value
-        .checked_ilog10()
-        .and_then(|log| usize::try_from(log).ok())
-        .map_or(1, |log| log + 1)
-}
-
-fn snippet(sentence: &str) -> Str {
-    let mut short = StrBuf::new();
-    sentence
-        .chars()
-        .take(SNIPPET_CHARS)
-        .for_each(|ch| short.push(ch));
-    if sentence.chars().count() > SNIPPET_CHARS {
-        short.push('\u{2026}');
-    }
-    short.take()
+fn place(found: &Finding<'_>) -> Result<usize, fmt::Error> {
+    let mut text = StrBuf::new();
+    write!(text, "{}:{}", found.line, found.col)?;
+    Ok(text.as_str().len())
 }
 
 fn take_word(current: &mut StrBuf, start: usize, found: &mut Vec<(usize, Str)>) {
