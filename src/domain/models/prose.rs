@@ -1,8 +1,8 @@
-use super::Globs;
+use super::{Globs, Num};
 
 #[derive(Debug)]
 pub struct Prose {
     pub files: Globs,
-    pub grade: f64,
+    pub grade: Num,
     pub threshold: usize,
 }

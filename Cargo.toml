@@ -25,6 +25,7 @@ harness = false
 
 [dependencies]
 clap = { version = "4.6.10", features = ["derive"] }
+dashu = "0.6.2"
 ignore = "0.4.35"
 serde = { version = "1.0.229", features = ["derive"] }
 thiserror = "2.0.21"
@@ -96,10 +97,7 @@ missing_errors_doc = "allow"
 missing_inline_in_public_items = "allow"
 std_instead_of_alloc = "allow"
 shadow_reuse = "allow"
-float_arithmetic = "allow"
 arithmetic_side_effects = "allow"
-as_conversions = "allow"
-cast_precision_loss = "allow"
 tests_outside_test_module = "allow"
 print_stderr = "allow"
 print_stdout = "allow"

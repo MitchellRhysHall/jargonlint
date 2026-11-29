@@ -6,7 +6,7 @@ mod services;
 pub use domain::enums::Format;
 pub use domain::errors::{AppError, RunError};
 pub use domain::models::{
-    Cli, Config, Finding, Globs, Io, Lint, LintController, LintService, Prose, Readability,
+    Cli, Config, Finding, Globs, Io, Lint, LintController, LintService, Num, Prose, Readability,
     ReadingLevel, Sentence,
 };
 pub use domain::rules::{

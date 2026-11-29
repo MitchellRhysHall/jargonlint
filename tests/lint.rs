@@ -2,23 +2,19 @@ use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
 use jargonlint::{
-    Config, Finding, Format, Globs, Lint, Prose, ReadingLevel, report, sentences, snippet,
+    Config, Finding, Format, Globs, Lint, Num, Prose, ReadingLevel, report, sentences, snippet,
     split_words, strip_inline, syllables,
 };
-
-fn close(actual: f64, expected: f64) -> bool {
-    (actual - expected).abs() < 0.01
-}
 
 #[test]
 fn grades_match_hand_counts() {
     let [kincaid, fog, smog, coleman, ari] =
         ReadingLevel::all("The service restarts when the config file changes.");
-    assert!(close(kincaid, 5.23), "Flesch-Kincaid {kincaid}");
-    assert!(close(fog, 3.2), "Gunning fog {fog}");
-    assert!(close(smog, 3.1291), "SMOG {smog}");
-    assert!(close(coleman, 11.37), "Coleman-Liau {coleman}");
-    assert!(close(ari, 7.2975), "ARI {ari}");
+    assert_eq!(kincaid, Num::decimal(523, -2), "Flesch-Kincaid");
+    assert_eq!(fog, Num::decimal(32, -1), "Gunning fog");
+    assert_eq!(smog, Num::decimal(31291, -4), "SMOG");
+    assert_eq!(coleman, Num::decimal(1137, -2), "Coleman-Liau");
+    assert_eq!(ari, Num::decimal(72975, -4), "ARI");
 }
 
 #[test]
@@ -29,7 +25,7 @@ fn hard_sentences_fail_and_short_ones_are_skipped() {
             .ok()
             .map(|files| Prose {
                 files,
-                grade: 8.0,
+                grade: Num::from(8),
                 threshold: 3,
             }),
         symbols: HashSet::new(),
@@ -42,6 +38,24 @@ fn hard_sentences_fail_and_short_ones_are_skipped() {
         .map(|item| item.line)
         .collect();
     assert_eq!(lines, vec![3], "only the long hard sentence fails");
+}
+
+#[test]
+fn readability_grade_parse() {
+    let grade = |value: &str| {
+        toml::from_str::<Config>(&format!(
+            "include = []\nwords = []\n[readability]\nfiles = []\ngrade = {value}\nthreshold = 3\n"
+        ))
+        .map(|config| config.readability.map(|readability| readability.grade))
+        .ok()
+    };
+    assert_eq!(grade("9"), Some(Some(Num::from(9))), "whole grade");
+    assert_eq!(
+        grade("8.5"),
+        Some(Some(Num::decimal(85, -1))),
+        "float grade"
+    );
+    assert_eq!(grade("nan"), None, "nan grade fails");
 }
 
 #[test]
