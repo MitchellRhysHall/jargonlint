@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use super::{FORMULAS, sentences, snippet, split_words};
-use crate::{AppError, Config, Finding, Globs, Lint, Prose, ReadingLevel};
+use crate::{AppError, Config, Finding, Globs, Lint, Num, Prose, ReadingLevel};
 
 const MIN_WORDS: usize = 5;
 
@@ -38,9 +38,9 @@ impl Lint {
                     continue;
                 }
                 let grades = ReadingLevel::all(&sentence.text);
-                let over = grades.iter().filter(|&&grade| grade > prose.grade).count();
+                let over = grades.iter().filter(|grade| **grade > prose.grade).count();
                 if over >= prose.threshold {
-                    let mean = grades.iter().sum::<f64>() / FORMULAS as f64;
+                    let mean = grades.into_iter().sum::<Num>() / Num::from(FORMULAS);
                     let message = format!(
                         "grade {mean:.1} ({over}/{FORMULAS} formulas over {}): \"{}\"",
                         prose.grade,

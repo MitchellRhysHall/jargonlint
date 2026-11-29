@@ -1,10 +1,10 @@
 use super::syllables;
-use crate::ReadingLevel;
+use crate::{Num, ReadingLevel};
 
 pub const FORMULAS: usize = 5;
 
 impl ReadingLevel {
-    pub fn all(sentence: &str) -> [f64; FORMULAS] {
+    pub fn all(sentence: &str) -> [Num; FORMULAS] {
         let level = Self::new(sentence);
         [
             level.flesch_kincaid(),
@@ -15,29 +15,24 @@ impl ReadingLevel {
         ]
     }
 
-    fn automated_readability(&self) -> f64 {
-        4.71_f64.mul_add(
-            self.letters / self.words,
-            0.5_f64.mul_add(self.words, -21.43),
-        )
+    fn automated_readability(&self) -> Num {
+        Num::decimal(471, -2) * (&self.letters / &self.words) + Num::decimal(5, -1) * &self.words
+            - Num::decimal(2143, -2)
     }
 
-    fn coleman_liau(&self) -> f64 {
-        0.0588_f64.mul_add(
-            100.0 * (self.letters / self.words),
-            -0.296 * (100.0 / self.words),
-        ) - 15.8
+    fn coleman_liau(&self) -> Num {
+        Num::decimal(588, -4) * (Num::from(100) * (&self.letters / &self.words))
+            - Num::decimal(296, -3) * (Num::from(100) / &self.words)
+            - Num::decimal(158, -1)
     }
 
-    fn flesch_kincaid(&self) -> f64 {
-        0.39_f64.mul_add(
-            self.words,
-            11.8_f64.mul_add(self.syllables / self.words, -15.59),
-        )
+    fn flesch_kincaid(&self) -> Num {
+        Num::decimal(39, -2) * &self.words + Num::decimal(118, -1) * (&self.syllables / &self.words)
+            - Num::decimal(1559, -2)
     }
 
-    fn gunning_fog(&self) -> f64 {
-        0.4 * 100.0_f64.mul_add(self.polysyllables / self.words, self.words)
+    fn gunning_fog(&self) -> Num {
+        Num::decimal(4, -1) * (Num::from(100) * (&self.polysyllables / &self.words) + &self.words)
     }
 
     fn new(sentence: &str) -> Self {
@@ -46,17 +41,20 @@ impl ReadingLevel {
             .filter(|word| word.chars().any(char::is_alphabetic))
             .collect();
         Self {
-            letters: words
-                .iter()
-                .map(|word| word.chars().filter(|ch| ch.is_alphabetic()).count())
-                .sum::<usize>() as f64,
-            polysyllables: words.iter().filter(|word| syllables(word) >= 3).count() as f64,
-            syllables: words.iter().map(|word| syllables(word)).sum::<usize>() as f64,
-            words: words.len().max(1) as f64,
+            letters: Num::from(
+                words
+                    .iter()
+                    .map(|word| word.chars().filter(|ch| ch.is_alphabetic()).count())
+                    .sum::<usize>(),
+            ),
+            polysyllables: Num::from(words.iter().filter(|word| syllables(word) >= 3).count()),
+            syllables: Num::from(words.iter().map(|word| syllables(word)).sum::<usize>()),
+            words: Num::from(words.len().max(1)),
         }
     }
 
-    fn smog(&self) -> f64 {
-        1.043_f64.mul_add((self.polysyllables * 30.0).sqrt(), 3.1291)
+    fn smog(&self) -> Num {
+        Num::decimal(1043, -3) * (&self.polysyllables * Num::from(30)).sqrt()
+            + Num::decimal(31291, -4)
     }
 }
