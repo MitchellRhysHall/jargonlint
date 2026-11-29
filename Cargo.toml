@@ -1,6 +1,6 @@
 [package]
 name = "jargonlint"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 description = "Lint code and docs against an allowed list of words and symbols, and a target reading grade"
 license = "MIT"
