@@ -93,7 +93,10 @@ impl<Item: Eq + Hash, const N: usize> From<[Item; N]> for Set<Item> {
 }
 
 impl<Item: Eq + Hash> FromIterator<Item> for Set<Item> {
-    fn from_iter<Iter: IntoIterator<Item = Item>>(iter: Iter) -> Self {
+    fn from_iter<Iter>(iter: Iter) -> Self
+    where
+        Iter: IntoIterator<Item = Item>,
+    {
         Self(iter.into_iter().collect())
     }
 }
