@@ -28,8 +28,7 @@ impl LintController {
         };
         let failed = config.rules.exit_failed;
         match LintService::lint(format, input, output_file.map(FilePath), config) {
-            Ok(true) => Exit::Clean,
-            Ok(false) => Exit::Findings,
+            Ok(exit) => exit,
             Err(error) => {
                 Log::failed(&error);
                 Exit::Failed(failed)
