@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+msg_file="$1"
+commitlint --edit "${msg_file}"
+
+mapfile -t lines < <(grep -v '^#' "${msg_file}" || true)
+subject="${lines[0]:-}"
+case "${subject}" in
+  "Merge "* | "fixup! "* | "squash! "*) exit 0 ;;
+  *) ;;
+esac
+((${#subject} <= 72)) || { echo "commit-msg: subject exceeds 72 characters (${#subject})" >&2; exit 1; }
+[[ -z "${lines[1]:-}" ]] || { echo "commit-msg: leave a blank line between subject and body" >&2; exit 1; }
