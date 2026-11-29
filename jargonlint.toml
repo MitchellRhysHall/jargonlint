@@ -60,7 +60,7 @@ words = [
     "question", "quietly", "quote", "range", "read", "readability", "readability's",
     "readers", "reading", "readme", "reads", "reason", "recorded", "redundant",
     "rejected", "remove", "removed", "repeat", "replace", "replacen", "repo", "report", "reported",
-    "repos", "repository", "requires", "rerun", "rest", "restarts", "restriction", "result",
+    "repos", "repository", "request", "requests", "requires", "response", "responses", "rerun", "rest", "restarts", "restriction", "result",
     "results", "retext", "return", "reuse", "right", "roots", "rules", "rust", "rustc", "rustfmt",
     "safety", "saturating", "school", "score", "scored", "second", "seen", "self", "semicolon", "send",
     "sentence", "sentences", "separated", "serde", "server", "service", "services",
