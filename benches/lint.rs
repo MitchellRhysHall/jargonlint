@@ -15,7 +15,7 @@ fn bench(criterion: &mut Criterion) {
         .collect();
     let lint = Lint {
         min_word_length: 4,
-        prose: Globs::new(&["*.md".to_owned()], &[])
+        prose: Globs::new(&[String::from("*.md")], &[])
             .ok()
             .map(|files| Prose {
                 files,
@@ -27,10 +27,10 @@ fn bench(criterion: &mut Criterion) {
     };
     let _: &mut Criterion = criterion
         .bench_function("check code", |bencher| {
-            bencher.iter(|| lint.check(&FilePath::from("lib.rs"), black_box(CODE)));
+            bencher.iter(|| lint.check(FilePath::from("lib.rs"), black_box(CODE)));
         })
         .bench_function("check prose", |bencher| {
-            bencher.iter(|| lint.check(&FilePath::from("README.md"), black_box(PROSE)));
+            bencher.iter(|| lint.check(FilePath::from("README.md"), black_box(PROSE)));
         })
         .bench_function("sentences", |bencher| {
             bencher.iter(|| sentences(black_box(PROSE)));

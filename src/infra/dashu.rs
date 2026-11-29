@@ -1,5 +1,5 @@
 use core::borrow::Borrow;
-use core::fmt::{self, Display, Formatter};
+use core::fmt::{self, Display, Formatter, Write as _};
 use core::iter::Sum;
 use core::ops::{Add, Div, Mul, Sub};
 
@@ -50,9 +50,9 @@ impl<'de> Deserialize<'de> for Num {
         if !value.is_finite() {
             return Err(De::Error::custom("number must be finite"));
         }
-        value
-            .to_string()
-            .parse::<Decimal>()
+        let mut text = String::new();
+        write!(text, "{value}").map_err(De::Error::custom)?;
+        text.parse::<Decimal>()
             .map(Self::exact)
             .map_err(De::Error::custom)
     }

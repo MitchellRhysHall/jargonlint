@@ -58,7 +58,7 @@ fn split_paragraph(paragraph: &mut Vec<(usize, String)>, found: &mut Vec<Sentenc
             {
                 found.push(Sentence {
                     line: start,
-                    text: current.trim().to_owned(),
+                    text: String::from(current.trim()),
                 });
                 current.clear();
             }
@@ -68,7 +68,7 @@ fn split_paragraph(paragraph: &mut Vec<(usize, String)>, found: &mut Vec<Sentenc
     if current.chars().any(char::is_alphabetic) {
         found.push(Sentence {
             line: start,
-            text: current.trim().to_owned(),
+            text: String::from(current.trim()),
         });
     }
 }

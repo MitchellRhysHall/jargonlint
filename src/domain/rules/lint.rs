@@ -1,35 +1,36 @@
 use super::{FORMULAS, sentences, snippet, split_words};
-use crate::{AppError, Config, FilePath, Finding, Globs, Lint, Num, Prose, ReadingLevel};
+use crate::{
+    AppError, Config, FileFindings, FilePath, Finding, Globs, Lint, Num, Problem, Prose,
+    ReadingLevel,
+};
 
 const MIN_WORDS: usize = 5;
 
 impl Lint {
-    pub fn check(&self, path: &FilePath, text: &str) -> Vec<Finding> {
+    pub fn check(&self, path: FilePath, text: &str) -> FileFindings<'_> {
         let mut findings = Vec::new();
         for (index, line) in text.lines().enumerate() {
             for (col, word) in split_words(line) {
                 if word.chars().count() >= self.min_word_length && !self.words.contains(&word) {
-                    findings.push(finding(
-                        path,
-                        index + 1,
+                    findings.push(Finding {
+                        line: index + 1,
                         col,
-                        format!("unknown word \"{word}\""),
-                    ));
+                        problem: Problem::UnknownWord(word),
+                    });
                 }
             }
             for (col, symbol) in line.chars().enumerate() {
                 if !symbol.is_ascii() && !self.symbols.contains(&symbol) {
-                    findings.push(finding(
-                        path,
-                        index + 1,
-                        col + 1,
-                        format!("symbol '{symbol}' not allowed"),
-                    ));
+                    findings.push(Finding {
+                        line: index + 1,
+                        col: col + 1,
+                        problem: Problem::Symbol(symbol),
+                    });
                 }
             }
         }
         if let Some(prose) = &self.prose
-            && prose.files.matches(path)
+            && prose.files.matches(&path)
         {
             for sentence in sentences(text) {
                 if sentence.text.split_whitespace().count() < MIN_WORDS {
@@ -39,16 +40,21 @@ impl Lint {
                 let over = grades.iter().filter(|grade| **grade > prose.grade).count();
                 if over >= prose.threshold {
                     let mean = grades.into_iter().sum::<Num>() / Num::from(FORMULAS);
-                    let message = format!(
-                        "grade {mean:.1} ({over}/{FORMULAS} formulas over {}): \"{}\"",
-                        prose.grade,
-                        snippet(&sentence.text)
-                    );
-                    findings.push(finding(path, sentence.line, 1, message));
+                    findings.push(Finding {
+                        line: sentence.line,
+                        col: 1,
+                        problem: Problem::Grade {
+                            mean,
+                            over,
+                            limit: &prose.grade,
+                            snippet: snippet(&sentence.text),
+                        },
+                    });
                 }
             }
         }
-        findings
+        findings.sort();
+        FileFindings { path, findings }
     }
 
     pub(crate) fn new(config: Config) -> AppError<Self> {
@@ -70,14 +76,5 @@ impl Lint {
                 .map(|word| word.to_lowercase())
                 .collect(),
         })
-    }
-}
-
-fn finding(path: &FilePath, line: usize, col: usize, message: String) -> Finding {
-    Finding {
-        path: path.clone(),
-        line,
-        col,
-        message,
     }
 }
