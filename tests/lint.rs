@@ -30,6 +30,10 @@ fn lint(prose: Option<Prose>, symbols: Set<char>, words: Set<Str>) -> Result<Lin
     })
 }
 
+fn num(text: &str) -> Result<Num> {
+    text.parse().or_fail()
+}
+
 fn report(files: &[FileFindings<'_>], format: Format) -> Result<Str> {
     let mut text = StrBuf::new();
     write!(text, "{}", Report { files, format }).or_fail()?;
@@ -51,11 +55,11 @@ fn grades_match_hand_counts() -> Result<()> {
     verify_that!(
         grades,
         eq(&vec![
-            Num::decimal(523, -2),
-            Num::decimal(32, -1),
-            Num::decimal(31291, -4),
-            Num::decimal(1137, -2),
-            Num::decimal(72975, -4),
+            num("5.23")?,
+            num("3.2")?,
+            num("3.1291")?,
+            num("11.37")?,
+            num("7.2975")?,
         ])
     )
 }
@@ -95,8 +99,9 @@ fn readability_grade_parse() -> Result<()> {
             .ok()
     };
     verify_that!(grade("9"), eq(&Some(Num::from(9))))?;
-    verify_that!(grade("8.5"), eq(&Some(Num::decimal(85, -1))))?;
-    verify_that!(grade("nan"), eq(&None))
+    verify_that!(grade("8.5"), eq(&Some(num("8.5")?)))?;
+    verify_that!(grade("nan"), eq(&None))?;
+    verify_that!("inf".parse::<Num>().is_err(), eq(true))
 }
 
 #[gtest]
@@ -124,7 +129,7 @@ fn report_formats() -> Result<()> {
                 line: 4,
                 col: 1,
                 problem: Problem::Grade {
-                    mean: Num::decimal(105, -1),
+                    mean: num("10.5")?,
                     over: 4,
                     formulas: 5,
                     limit: &limit,
@@ -286,7 +291,7 @@ fn user_config_overrides_rules() -> Result<()> {
     let config =
         config("include = []\nwords = []\n[rules.text]\nsentence_ends = \".\"\n").or_fail()?;
     verify_that!(config.rules.text.sentence_ends.as_ref(), eq("."))?;
-    verify_that!(config.rules.formulas.fog_weight, eq(&Num::decimal(4, -1)))
+    verify_that!(config.rules.formulas.fog_weight, eq(&num("0.4")?))
 }
 
 #[gtest]

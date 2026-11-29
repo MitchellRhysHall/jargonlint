@@ -11,7 +11,7 @@ impl Dictionary {
         rules: &Rules,
         estimate: fn(&str, &SyllableRules) -> usize,
     ) -> ReadingLevel {
-        let count = |value| Num::count(value, rules.precision);
+        let count = Num::from;
         let words: Vec<&str> = sentence
             .split_whitespace()
             .filter(|word| word.chars().any(char::is_alphabetic))

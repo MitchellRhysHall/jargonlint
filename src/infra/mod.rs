@@ -1,8 +1,8 @@
 mod clap;
-mod dashu;
 mod ignore;
 mod phf;
 mod pulldown_cmark;
+mod serde;
 mod std;
 mod toml;
 mod tracing;

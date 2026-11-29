@@ -12,7 +12,7 @@ threshold = 3
 
 [rules]
 exit_failed = 2
-precision = 30
+scale = 1_000_000_000
 
 [rules.files]
 config = "jargonlint.toml"
