@@ -1,8 +1,6 @@
-const fn is_vowel(letter: char) -> bool {
-    matches!(letter, 'a' | 'e' | 'i' | 'o' | 'u' | 'y')
-}
+use crate::SyllableRepo;
 
-pub fn syllables(word: &str) -> usize {
+fn estimate(word: &str) -> usize {
     let letters: Vec<char> = word
         .chars()
         .filter(char::is_ascii_alphabetic)
@@ -33,4 +31,12 @@ pub fn syllables(word: &str) -> usize {
         count += 1;
     }
     count.max(1)
+}
+
+const fn is_vowel(letter: char) -> bool {
+    matches!(letter, 'a' | 'e' | 'i' | 'o' | 'u' | 'y')
+}
+
+pub fn syllables(word: &str) -> usize {
+    SyllableRepo::count(&word.to_lowercase()).unwrap_or_else(|| estimate(word))
 }

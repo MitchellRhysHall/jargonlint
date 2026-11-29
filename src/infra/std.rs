@@ -1,15 +1,17 @@
 use core::error::Error;
 use core::fmt::{self, Display, Formatter};
 use core::hash::Hash;
-use std::collections::HashSet;
+use core::ops::Deref;
+use std::collections::{HashMap, HashSet};
 use std::fs::{self, File};
 use std::io::{self, BufWriter, Read as _, Write as _};
 use std::path::PathBuf;
 use std::process::{ExitCode, Termination};
+use std::sync::LazyLock;
 
 use crate::{
-    AppError, Cause, Exit, FORMULAS, FilePath, Finding, Format, Problem, Report, RunError, Set,
-    Source, digits,
+    AppError, Cause, Dictionary, Exit, FORMULAS, FilePath, Finding, Format, Lazy, Problem, Report,
+    RunError, Set, Source, digits,
 };
 
 impl Display for Cause {
@@ -21,6 +23,25 @@ impl Display for Cause {
 impl Error for Cause {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
         self.0.source()
+    }
+}
+
+impl Dictionary {
+    pub(crate) fn get(&self, word: &str) -> Option<usize> {
+        self.0.get(word).copied()
+    }
+}
+
+impl FromIterator<(&'static str, usize)> for Dictionary {
+    fn from_iter<Iter>(iter: Iter) -> Self
+    where
+        Iter: IntoIterator<Item = (&'static str, usize)>,
+    {
+        let mut words = HashMap::new();
+        for (word, count) in iter {
+            let _: &mut usize = words.entry(word).or_insert(count);
+        }
+        Self(words)
     }
 }
 
@@ -88,6 +109,20 @@ impl Display for FilePath {
 impl From<&str> for FilePath {
     fn from(path: &str) -> Self {
         Self(PathBuf::from(path))
+    }
+}
+
+impl<Item> Lazy<Item> {
+    pub(crate) const fn new(init: fn() -> Item) -> Self {
+        Self(LazyLock::new(init))
+    }
+}
+
+impl<Item> Deref for Lazy<Item> {
+    type Target = Item;
+
+    fn deref(&self) -> &Item {
+        &self.0
     }
 }
 
