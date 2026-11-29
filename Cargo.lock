@@ -489,6 +489,7 @@ dependencies = [
  "ignore",
  "phf",
  "phf_generator",
+ "proc-macro2",
  "pulldown-cmark",
  "serde",
  "thiserror",

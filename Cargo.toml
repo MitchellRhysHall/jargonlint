@@ -38,6 +38,7 @@ tracing-subscriber = { version = "0.3.23", default-features = false, features = 
 [dev-dependencies]
 criterion = { version = "0.8.2", default-features = false, features = ["cargo_bench_support"] }
 googletest = "0.14.4"
+proc-macro2 = { version = "1.0.107", features = ["span-locations"] }
 
 [lints.rust]
 let_underscore_drop = "deny"
