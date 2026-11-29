@@ -8,6 +8,12 @@ impl Dictionary {
             .split_whitespace()
             .filter(|word| word.chars().any(char::is_alphabetic))
             .collect();
+        let (total, polysyllables) = words
+            .iter()
+            .map(|word| self.syllables(word))
+            .fold((0, 0), |(total, many), count| {
+                (total + count, many + usize::from(count >= 3))
+            });
         ReadingLevel {
             letters: Num::from(
                 words
@@ -15,13 +21,8 @@ impl Dictionary {
                     .map(|word| word.chars().filter(|ch| ch.is_alphabetic()).count())
                     .sum::<usize>(),
             ),
-            polysyllables: Num::from(
-                words
-                    .iter()
-                    .filter(|word| self.syllables(word) >= 3)
-                    .count(),
-            ),
-            syllables: Num::from(words.iter().map(|word| self.syllables(word)).sum::<usize>()),
+            polysyllables: Num::from(polysyllables),
+            syllables: Num::from(total),
             words: Num::from(words.len().max(1)),
         }
     }
@@ -39,7 +40,12 @@ impl Dictionary {
     }
 
     pub fn syllables(&self, word: &str) -> usize {
-        match self.0.get(Str::lowercase(word).as_ref()) {
+        let found = if word.is_ascii() && !word.bytes().any(|byte| byte.is_ascii_uppercase()) {
+            self.0.get(word)
+        } else {
+            self.0.get(Str::lowercase(word).as_ref())
+        };
+        match found {
             Some(&count) => usize::from(count),
             None => estimate(word),
         }

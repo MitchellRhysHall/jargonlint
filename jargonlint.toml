@@ -5,7 +5,7 @@ words = [
     "assert", "assets", "attributes", "automated", "back", "backslash", "banning",
     "based", "because", "before", "below", "bench", "bencher", "benches",
     "binary", "binder", "bindings", "binds", "black", "blanket", "block", "blocks", "body",
-    "bool", "borrow", "boundary", "boxes", "braces", "break", "breaks", "build", "builder", "builds",
+    "bool", "borrow", "boundary", "boxes", "braces", "break", "breaks", "build", "builder", "builds", "byte",
     "bytes", "call", "called", "caller", "candidate", "cannot", "cargo",
     "case", "cast", "casts", "categories", "cause", "caused", "causes", "changed", "changes", "channel",
     "char", "characters", "chars", "check", "checked", "checks", "chunk",
