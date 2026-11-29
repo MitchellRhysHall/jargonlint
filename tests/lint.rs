@@ -144,11 +144,11 @@ fn syllable_counts() {
         ("smile", 1),
         ("system", 2),
     ];
-    let counted: Vec<(&str, usize)> = expected
+    let counts: Vec<(&str, usize)> = expected
         .iter()
         .map(|&(word, _)| (word, syllables(word)))
         .collect();
-    expect_eq!(counted, expected);
+    expect_eq!(counts, expected);
 }
 
 #[gtest]
