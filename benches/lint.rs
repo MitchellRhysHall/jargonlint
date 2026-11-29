@@ -12,7 +12,7 @@ fn bench(criterion: &mut Criterion) {
     let words: Set<Str> = [CODE, PROSE]
         .iter()
         .flat_map(|text| text.lines())
-        .flat_map(jargonlint::split_words)
+        .flat_map(Str::words)
         .map(|(_, word)| word)
         .collect();
     let lint = Lint {
