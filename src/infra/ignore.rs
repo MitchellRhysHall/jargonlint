@@ -1,3 +1,5 @@
+use std::path;
+
 use ignore::WalkBuilder;
 use ignore::overrides::OverrideBuilder;
 
@@ -15,7 +17,10 @@ impl Globs {
     }
 
     pub fn new(files: &FileRules, include: &[Str], exclude: &[Str]) -> AppError<Self> {
-        let mut builder = OverrideBuilder::new(files.root.as_ref());
+        let root = path::absolute(files.root.as_ref()).map_err(|source| RunError::Walk {
+            source: Cause(Box::new(source)),
+        })?;
+        let mut builder = OverrideBuilder::new(root);
         for glob in include {
             let _: &mut OverrideBuilder = builder.add(glob).map_err(Self::error)?;
         }
