@@ -57,10 +57,10 @@ impl Dictionary {
     }
 
     pub fn syllables(&self, word: &str) -> usize {
-        self.0
-            .get(Str::lowercase(word).as_ref())
-            .copied()
-            .unwrap_or_else(|| estimate(word))
+        match self.0.get(Str::lowercase(word).as_ref()) {
+            Some(&count) => count,
+            None => estimate(word),
+        }
     }
 }
 
@@ -204,7 +204,7 @@ impl Display for Report<'_> {
             Format::Stylish => {
                 for file in self.files {
                     let place = |found: &Finding<'_>| digits(found.line) + 1 + digits(found.col);
-                    let width = file.findings.iter().map(place).max().unwrap_or_default();
+                    let width = file.findings.iter().map(place).fold(usize::MIN, usize::max);
                     writeln!(f, "{}", file.path)?;
                     for found in &file.findings {
                         let pad = width - place(found);
