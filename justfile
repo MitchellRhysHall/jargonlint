@@ -5,7 +5,7 @@ default:
     @just --list
 
 # Every tree-wide lint
-lint: uncomment ls-lint inline-tests types infra
+lint: uncomment ls-lint inline-tests types infra shellcheck
 
 # Refuse comments in code files
 [positional-arguments]
@@ -32,3 +32,7 @@ commits range="HEAD":
 # Third-party crates and std only through src/infra
 infra:
     ./.github/workflows/lint/infra.sh
+
+# Lint shell scripts with every ShellCheck check on
+shellcheck:
+    ./.github/workflows/lint/shellcheck.sh
