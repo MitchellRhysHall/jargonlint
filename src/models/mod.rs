@@ -1,5 +1,6 @@
 mod cli;
 mod config;
+mod defaults;
 mod dictionary;
 mod enums;
 mod errors;
@@ -30,6 +31,7 @@ mod text_rules;
 
 pub use cli::Cli;
 pub use config::Config;
+pub(crate) use defaults::Defaults;
 pub use dictionary::Dictionary;
 pub use enums::{Exit, Format, Problem};
 pub use errors::{AppError, Cause, RunError};

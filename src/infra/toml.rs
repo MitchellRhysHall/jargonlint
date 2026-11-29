@@ -1,7 +1,9 @@
+use core::num::NonZeroU8;
+
 use toml::de::Error;
 use toml::{Table, Value};
 
-use crate::models::{AppError, Cause, Config, Rules, RunError, Source};
+use crate::models::{AppError, Cause, Config, Defaults, Rules, RunError, Source};
 
 impl Config {
     pub fn layered(defaults: &str, user: Source) -> AppError<Self> {
@@ -16,17 +18,26 @@ impl Config {
             Ok(top) => merge(&mut merged, top),
             Err(error) => return Err(fail(error, user.path)),
         }
-        Value::Table(merged)
-            .try_into()
-            .map_err(|error| fail(error, user.path))
+        match Value::Table(merged).try_into::<Self>() {
+            Ok(config) if config.rules.exit_failed <= NonZeroU8::MIN.get() => {
+                Err(RunError::ExitFailed {
+                    path: user.path,
+                    code: config.rules.exit_failed,
+                })
+            }
+            Ok(config) => Ok(config),
+            Err(error) => Err(fail(error, user.path)),
+        }
     }
 }
 
 impl Rules {
-    pub fn parse(text: &str) -> AppError<Self> {
-        toml::from_str(text).map_err(|error| RunError::Builtin {
-            source: Cause(Box::new(error)),
-        })
+    pub fn parse(defaults: &str) -> AppError<Self> {
+        toml::from_str::<Defaults>(defaults)
+            .map(|defaults| defaults.rules)
+            .map_err(|error| RunError::Builtin {
+                source: Cause(Box::new(error)),
+            })
     }
 }
 

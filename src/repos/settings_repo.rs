@@ -9,6 +9,6 @@ impl SettingsRepo {
     }
 
     pub fn rules() -> AppError<Rules> {
-        Rules::parse(include_str!("../../assets/rules.toml"))
+        Rules::parse(Self::defaults())
     }
 }

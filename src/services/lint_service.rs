@@ -1,5 +1,5 @@
 use crate::models::{
-    AppError, Cli, Config, FileFindings, FilePath, Format, Globs, Lint, Overrides, Prose, Report,
+    AppError, Config, FileFindings, FilePath, Format, Globs, Input, Lint, Overrides, Prose, Report,
     Rules, Str,
 };
 use crate::repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo};
@@ -8,39 +8,46 @@ use crate::repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo};
 pub struct LintService;
 
 impl LintService {
-    pub(crate) fn lint(cli: Cli, rules: Rules) -> AppError<bool> {
-        let Cli {
-            format,
-            input,
-            output_file,
-            overrides,
-        } = cli;
-        let output = output_file.map(FilePath);
+    pub(crate) fn config(
+        input: &mut Input,
+        overrides: Overrides,
+        builtin: &Rules,
+    ) -> AppError<Config> {
         let config_path = input
             .config
-            .map_or_else(|| FilePath::from(rules.files.config.as_ref()), FilePath);
+            .take()
+            .map_or_else(|| FilePath::from(builtin.files.config.as_ref()), FilePath);
         let mut config = Config::layered(SettingsRepo::defaults(), FileRepo::read(config_path)?)?;
         apply(&mut config, overrides);
-        config.exclude.extend(input.ignore_patterns);
+        config.exclude.append(&mut input.ignore_patterns);
+        Ok(config)
+    }
+
+    pub(crate) fn lint(
+        format: Option<Format>,
+        input: Input,
+        output: Option<FilePath>,
+        config: Config,
+    ) -> AppError<bool> {
         let format = match format {
             Some(format) => format,
             None => config.format,
         };
-        let stdout = FilePath::from(rules.files.stdout.as_ref());
+        let file_rules = &config.rules.files;
+        let stdout = FilePath::from(file_rules.stdout.as_ref());
         let mut files = Vec::new();
         if input.stdin {
             let source = ConsoleRepo::read_stdin(
                 input
                     .stdin_filename
-                    .map_or_else(|| FilePath::from(rules.files.stdin.as_ref()), FilePath),
+                    .map_or_else(|| FilePath::from(file_rules.stdin.as_ref()), FilePath),
             )?;
-            let lint = build(config, rules)?;
+            let lint = build(config)?;
             files.push(lint.check(source.path, &source.text));
             return report(&files, format, output, stdout);
         }
         let roots: Vec<FilePath> = if input.paths.is_empty() {
-            rules
-                .files
+            file_rules
                 .paths
                 .iter()
                 .map(|path| FilePath::from(path.as_ref()))
@@ -48,9 +55,9 @@ impl LintService {
         } else {
             input.paths.into_iter().map(FilePath).collect()
         };
-        let globs = Globs::new(&rules.files, &config.include, &config.exclude)?;
-        let paths = FileRepo::walk(globs, &rules.files, &roots)?;
-        let lint = build(config, rules)?;
+        let globs = Globs::new(file_rules, &config.include, &config.exclude)?;
+        let paths = FileRepo::walk(globs, file_rules, &roots)?;
+        let lint = build(config)?;
         for path in paths {
             let source = FileRepo::read(path)?;
             let found = lint.check(source.path, &source.text);
@@ -93,8 +100,9 @@ fn apply(config: &mut Config, overrides: Overrides) {
     }
 }
 
-fn build(config: Config, rules: Rules) -> AppError<Lint> {
+fn build(config: Config) -> AppError<Lint> {
     let readability = config.readability;
+    let rules = config.rules;
     let prose = if readability.files.is_empty() {
         None
     } else {
