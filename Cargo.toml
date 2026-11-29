@@ -33,6 +33,7 @@ toml = "1.2.3"
 
 [dev-dependencies]
 criterion = { version = "0.8.2", default-features = false, features = ["cargo_bench_support"] }
+googletest = "0.14.4"
 
 [lints.rust]
 let_underscore_drop = "deny"
