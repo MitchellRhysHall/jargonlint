@@ -1,4 +1,3 @@
-mod globs;
 mod lint;
 mod reading_level;
 mod report;
@@ -8,7 +7,6 @@ mod split_words;
 mod strip_inline;
 mod syllables;
 
-pub use globs::globs;
 pub use reading_level::FORMULAS;
 pub use report::report;
 pub use sentences::sentences;

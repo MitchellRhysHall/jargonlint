@@ -3,7 +3,7 @@ use std::collections::HashSet;
 use std::path::Path;
 
 use criterion::{Criterion, criterion_group, criterion_main};
-use jargonlint::{Lint, Prose, ReadingLevel, globs, sentences};
+use jargonlint::{Globs, Lint, Prose, ReadingLevel, sentences};
 
 const CODE: &str = include_str!("../src/lib.rs");
 const PROSE: &str = include_str!("../README.md");
@@ -17,11 +17,13 @@ fn bench(criterion: &mut Criterion) {
         .collect();
     let lint = Lint {
         min_word_length: 4,
-        prose: globs(&["*.md".to_owned()], &[]).ok().map(|files| Prose {
-            files,
-            grade: 9.0,
-            threshold: 3,
-        }),
+        prose: Globs::new(&["*.md".to_owned()], &[])
+            .ok()
+            .map(|files| Prose {
+                files,
+                grade: 9.0,
+                threshold: 3,
+            }),
         symbols: HashSet::new(),
         words,
     };

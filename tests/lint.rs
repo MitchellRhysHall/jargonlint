@@ -2,7 +2,7 @@ use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
 use jargonlint::{
-    Config, Finding, Format, Lint, Prose, ReadingLevel, globs, report, sentences, snippet,
+    Config, Finding, Format, Globs, Lint, Prose, ReadingLevel, report, sentences, snippet,
     split_words, strip_inline, syllables,
 };
 
@@ -25,11 +25,13 @@ fn grades_match_hand_counts() {
 fn hard_sentences_fail_and_short_ones_are_skipped() {
     let lint = Lint {
         min_word_length: 100,
-        prose: globs(&["*.md".to_owned()], &[]).ok().map(|files| Prose {
-            files,
-            grade: 8.0,
-            threshold: 3,
-        }),
+        prose: Globs::new(&["*.md".to_owned()], &[])
+            .ok()
+            .map(|files| Prose {
+                files,
+                grade: 8.0,
+                threshold: 3,
+            }),
         symbols: HashSet::new(),
         words: HashSet::new(),
     };

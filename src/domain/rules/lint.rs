@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use super::{FORMULAS, sentences, snippet, split_words};
-use crate::{AppError, Config, Finding, Lint, Prose, ReadingLevel, globs};
+use crate::{AppError, Config, Finding, Globs, Lint, Prose, ReadingLevel};
 
 const MIN_WORDS: usize = 5;
 
@@ -31,7 +31,7 @@ impl Lint {
             }
         }
         if let Some(prose) = &self.prose
-            && prose.files.matched(path, false).is_whitelist()
+            && prose.files.matches(path)
         {
             for sentence in sentences(text) {
                 if sentence.text.split_whitespace().count() < MIN_WORDS {
@@ -56,7 +56,7 @@ impl Lint {
     pub(crate) fn new(config: Config) -> AppError<Self> {
         let prose = match config.readability {
             Some(readability) => Some(Prose {
-                files: globs(&readability.files, &[])?,
+                files: Globs::new(&readability.files, &[])?,
                 grade: readability.grade,
                 threshold: readability.threshold,
             }),
