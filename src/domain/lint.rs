@@ -1,7 +1,7 @@
 use super::{FORMULAS, sentences, snippet, split_words};
 use crate::models::{
-    AppError, Config, FileFindings, FilePath, Finding, Globs, Lint, Num, Problem, Prose,
-    ReadingLevel,
+    AppError, Config, Dictionary, FileFindings, FilePath, Finding, Globs, Lint, Num, Problem,
+    Prose, ReadingLevel,
 };
 
 const MIN_WORDS: usize = 5;
@@ -36,7 +36,7 @@ impl Lint {
                 if sentence.text.split_whitespace().count() < MIN_WORDS {
                     continue;
                 }
-                let grades = ReadingLevel::grades(&sentence.text);
+                let grades = ReadingLevel::grades(&sentence.text, self.dictionary);
                 let over = grades.iter().filter(|grade| **grade > prose.grade).count();
                 if over >= prose.threshold {
                     let mean = grades.into_iter().sum::<Num>() / Num::from(FORMULAS);
@@ -57,7 +57,7 @@ impl Lint {
         FileFindings { path, findings }
     }
 
-    pub(crate) fn new(config: Config) -> AppError<Self> {
+    pub(crate) fn new(config: Config, dictionary: &'static Dictionary) -> AppError<Self> {
         let prose = match config.readability {
             Some(readability) => Some(Prose {
                 files: Globs::new(&readability.files, &[])?,
@@ -67,6 +67,7 @@ impl Lint {
             None => None,
         };
         Ok(Self {
+            dictionary,
             min_word_length: config.min_word_length,
             prose,
             symbols: config.symbols.into_iter().collect(),

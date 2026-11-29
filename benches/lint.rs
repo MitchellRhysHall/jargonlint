@@ -1,7 +1,7 @@
 use core::hint::black_box;
 
 use criterion::{Criterion, criterion_group, criterion_main};
-use jargonlint::{FilePath, Globs, Lint, Num, Prose, ReadingLevel, Set, sentences};
+use jargonlint::{FilePath, Globs, Lint, Num, Prose, ReadingLevel, Set, SyllableRepo, sentences};
 
 const CODE: &str = include_str!("../src/lib.rs");
 const PROSE: &str = include_str!("../README.md");
@@ -14,6 +14,7 @@ fn bench(criterion: &mut Criterion) {
         .map(|(_, word)| word)
         .collect();
     let lint = Lint {
+        dictionary: SyllableRepo::dictionary(),
         min_word_length: 4,
         prose: Globs::new(&[String::from("*.md")], &[])
             .ok()
@@ -37,9 +38,10 @@ fn bench(criterion: &mut Criterion) {
         })
         .bench_function("grades", |bencher| {
             bencher.iter(|| {
-                ReadingLevel::grades(black_box(
-                    "The service restarts when the config file changes.",
-                ))
+                ReadingLevel::grades(
+                    black_box("The service restarts when the config file changes."),
+                    SyllableRepo::dictionary(),
+                )
             });
         });
 }

@@ -1,4 +1,4 @@
-use crate::repos::SyllableRepo;
+use crate::models::Dictionary;
 
 fn estimate(word: &str) -> usize {
     let letters: Vec<char> = word
@@ -37,6 +37,8 @@ const fn is_vowel(letter: char) -> bool {
     matches!(letter, 'a' | 'e' | 'i' | 'o' | 'u' | 'y')
 }
 
-pub fn syllables(word: &str) -> usize {
-    SyllableRepo::count(&word.to_lowercase()).unwrap_or_else(|| estimate(word))
+pub fn syllables(word: &str, dictionary: &Dictionary) -> usize {
+    dictionary
+        .get(&word.to_lowercase())
+        .unwrap_or_else(|| estimate(word))
 }
