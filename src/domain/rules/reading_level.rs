@@ -1,14 +1,7 @@
 use super::syllables;
+use crate::ReadingLevel;
 
 pub const FORMULAS: usize = 5;
-
-#[derive(Debug)]
-pub struct ReadingLevel {
-    letters: f64,
-    polysyllables: f64,
-    syllables: f64,
-    words: f64,
-}
 
 impl ReadingLevel {
     fn automated_readability(&self) -> f64 {

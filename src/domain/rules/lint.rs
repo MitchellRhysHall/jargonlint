@@ -1,7 +1,7 @@
 use std::path::Path;
 
-use super::{FORMULAS, ReadingLevel, sentences, snippet, split_words};
-use crate::{AppError, Config, Finding, Lint, Prose, globs};
+use super::{FORMULAS, sentences, snippet, split_words};
+use crate::{AppError, Config, Finding, Lint, Prose, ReadingLevel, globs};
 
 const MIN_WORDS: usize = 5;
 
