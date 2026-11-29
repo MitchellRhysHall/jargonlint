@@ -3,7 +3,8 @@ use core::fmt::Write as _;
 use googletest::prelude::*;
 use jargonlint::{
     Config, FileFindings, FilePath, Finding, Format, Globs, Lint, Num, Problem, Prose,
-    ReadingLevel, Report, Set, sentences, snippet, split_words, strip_inline, syllables,
+    ReadingLevel, Report, Set, SyllableRepo, sentences, snippet, split_words, strip_inline,
+    syllables,
 };
 
 fn report(files: &[FileFindings<'_>], format: Format) -> Result<String> {
@@ -14,8 +15,10 @@ fn report(files: &[FileFindings<'_>], format: Format) -> Result<String> {
 
 #[gtest]
 fn grades_match_hand_counts() -> Result<()> {
-    let [kincaid, fog, smog, coleman, ari] =
-        ReadingLevel::grades("The service restarts when the config file changes.");
+    let [kincaid, fog, smog, coleman, ari] = ReadingLevel::grades(
+        "The service restarts when the config file changes.",
+        SyllableRepo::dictionary(),
+    );
     verify_that!(kincaid, eq(&Num::decimal(523, -2)))?;
     verify_that!(fog, eq(&Num::decimal(32, -1)))?;
     verify_that!(smog, eq(&Num::decimal(31291, -4)))?;
@@ -26,6 +29,7 @@ fn grades_match_hand_counts() -> Result<()> {
 #[gtest]
 fn hard_sentences_fail_and_short_ones_are_skipped() -> Result<()> {
     let lint = Lint {
+        dictionary: SyllableRepo::dictionary(),
         min_word_length: 100,
         prose: Some(Prose {
             files: Globs::new(&[String::from("*.md")], &[]).or_fail()?,
@@ -178,7 +182,7 @@ fn syllable_counts() -> Result<()> {
     ];
     let counts: Vec<(&str, usize)> = expected
         .iter()
-        .map(|&(word, _)| (word, syllables(word)))
+        .map(|&(word, _)| (word, syllables(word, SyllableRepo::dictionary())))
         .collect();
     verify_that!(counts, eq(&expected))
 }
@@ -186,6 +190,7 @@ fn syllable_counts() -> Result<()> {
 #[gtest]
 fn symbols_outside_list_are_reported() -> Result<()> {
     let lint = Lint {
+        dictionary: SyllableRepo::dictionary(),
         min_word_length: 4,
         prose: None,
         symbols: Set::from(['\u{2026}', '\u{e9}']),

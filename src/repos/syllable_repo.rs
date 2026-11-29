@@ -6,8 +6,8 @@ static CMUDICT: Lazy<Dictionary> = Lazy::new(SyllableRepo::parse);
 pub struct SyllableRepo;
 
 impl SyllableRepo {
-    pub(crate) fn count(word: &str) -> Option<usize> {
-        CMUDICT.get(word)
+    pub fn dictionary() -> &'static Dictionary {
+        &CMUDICT
     }
 
     fn parse() -> Dictionary {
