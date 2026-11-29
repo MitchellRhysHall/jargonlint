@@ -1,6 +1,6 @@
 use crate::models::{
-    AppError, Config, Exit, FileFindings, FilePath, Format, Globs, Input, Lint, Log, Overrides,
-    Prose, Report, Rules, Str,
+    AppError, Config, FileFindings, FilePath, Format, Globs, Input, Lint, LintResponse, Log,
+    Overrides, Prose, Report, Rules, Str,
 };
 use crate::repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo};
 
@@ -28,7 +28,7 @@ impl LintService {
         input: Input,
         output: Option<FilePath>,
         config: Config,
-    ) -> AppError<Exit> {
+    ) -> AppError<LintResponse> {
         let format = match format {
             Some(format) => format,
             None => config.format,
@@ -80,7 +80,7 @@ impl LintService {
         files.sort_by(|left, right| left.path.cmp(&right.path));
         let clean = report(&files, format, output, stdout)?;
         Ok(if broken {
-            Exit::Failed(failed)
+            LintResponse::Failed(failed)
         } else {
             exit(clean)
         })
@@ -145,8 +145,12 @@ fn build(config: Config) -> AppError<Lint> {
     })
 }
 
-const fn exit(clean: bool) -> Exit {
-    if clean { Exit::Clean } else { Exit::Findings }
+const fn exit(clean: bool) -> LintResponse {
+    if clean {
+        LintResponse::Clean
+    } else {
+        LintResponse::Findings
+    }
 }
 
 fn report(

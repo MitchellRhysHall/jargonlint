@@ -1,6 +1,6 @@
-use jargonlint::{Cli, Exit, LintController, Log};
+use jargonlint::{LintController, LintRequest, LintResponse, Log};
 
-fn main() -> Exit {
+fn main() -> LintResponse {
     Log::init();
-    LintController::lint(Cli::from_env())
+    LintController::lint(LintRequest::from_env())
 }

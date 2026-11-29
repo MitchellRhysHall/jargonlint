@@ -1,3 +1,3 @@
-mod exit;
+mod lint_response;
 
-pub use exit::Exit;
+pub use lint_response::LintResponse;
