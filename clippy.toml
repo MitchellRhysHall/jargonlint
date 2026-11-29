@@ -15,6 +15,7 @@ excessive-nesting-threshold = 7
 too-many-lines-threshold = 100
 
 disallowed-macros = [
+    { path = "alloc::format", reason = "write! to the sink, or a Display enum" },
     { path = "core::assert", reason = "use googletest verify_that!" },
     { path = "core::assert_eq", reason = "use googletest verify_that!" },
     { path = "core::assert_ne", reason = "use googletest verify_that!" },
@@ -50,4 +51,12 @@ disallowed-macros = [
     { path = "googletest::verify_ok", reason = "use googletest verify_that!" },
     { path = "googletest::verify_pred", reason = "use googletest verify_that!" },
     { path = "googletest::verify_true", reason = "use googletest verify_that!" },
+]
+
+disallowed-methods = [
+    { path = "alloc::borrow::ToOwned::to_owned", reason = "move, borrow, or convert with From" },
+    { path = "alloc::string::ToString::to_string", reason = "write the Display value to its sink" },
+    { path = "core::clone::Clone::clone", reason = "move or borrow" },
+    { path = "core::iter::Iterator::cloned", reason = "move or borrow" },
+    { path = "core::option::Option::cloned", reason = "move or borrow" },
 ]
