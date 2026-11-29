@@ -43,7 +43,10 @@ impl LintService {
                     .map_or_else(|| FilePath::from(file_rules.stdin.as_ref()), FilePath),
             )?;
             let lint = build(config)?;
-            files.push(lint.check(source.path, &source.text));
+            let found = lint.check(source.path, &source.text);
+            if !found.findings.is_empty() {
+                files.push(found);
+            }
             return report(&files, format, output, stdout);
         }
         let roots: Vec<FilePath> = if input.paths.is_empty() {
