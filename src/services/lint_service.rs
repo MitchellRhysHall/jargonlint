@@ -1,6 +1,6 @@
 use crate::models::{
-    AppError, Config, FileFindings, FilePath, Format, Globs, Input, Lint, Overrides, Prose, Report,
-    Rules, Str,
+    AppError, Config, Exit, FileFindings, FilePath, Format, Globs, Input, Lint, Log, Overrides,
+    Prose, Report, Rules, Str,
 };
 use crate::repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo};
 
@@ -28,7 +28,7 @@ impl LintService {
         input: Input,
         output: Option<FilePath>,
         config: Config,
-    ) -> AppError<bool> {
+    ) -> AppError<Exit> {
         let format = match format {
             Some(format) => format,
             None => config.format,
@@ -47,7 +47,7 @@ impl LintService {
             if !found.findings.is_empty() {
                 files.push(found);
             }
-            return report(&files, format, output, stdout);
+            return Ok(exit(report(&files, format, output, stdout)?));
         }
         let roots: Vec<FilePath> = if input.paths.is_empty() {
             file_rules
@@ -60,16 +60,30 @@ impl LintService {
         };
         let globs = Globs::new(file_rules, &config.include, &config.exclude)?;
         let paths = FileRepo::walk(globs, file_rules, &roots)?;
+        let failed = config.rules.exit_failed;
         let lint = build(config)?;
+        let mut broken = false;
         for path in paths {
-            let source = FileRepo::read(path)?;
+            let source = match FileRepo::read(path) {
+                Ok(source) => source,
+                Err(error) => {
+                    Log::failed(&error);
+                    broken = true;
+                    continue;
+                }
+            };
             let found = lint.check(source.path, &source.text);
             if !found.findings.is_empty() {
                 files.push(found);
             }
         }
         files.sort_by(|left, right| left.path.cmp(&right.path));
-        report(&files, format, output, stdout)
+        let clean = report(&files, format, output, stdout)?;
+        Ok(if broken {
+            Exit::Failed(failed)
+        } else {
+            exit(clean)
+        })
     }
 
     pub(crate) fn rules() -> AppError<Rules> {
@@ -129,6 +143,10 @@ fn build(config: Config) -> AppError<Lint> {
             .map(|word| Str::lowercase(word))
             .collect(),
     })
+}
+
+const fn exit(clean: bool) -> Exit {
+    if clean { Exit::Clean } else { Exit::Findings }
 }
 
 fn report(
