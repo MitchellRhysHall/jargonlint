@@ -1,8 +1,16 @@
+use core::fmt::Write as _;
+
 use googletest::prelude::*;
 use jargonlint::{
-    Config, FilePath, Finding, Format, Globs, Lint, Num, Prose, ReadingLevel, Set, report,
-    sentences, snippet, split_words, strip_inline, syllables,
+    Config, FileFindings, FilePath, Finding, Format, Globs, Lint, Num, Problem, Prose,
+    ReadingLevel, Report, Set, sentences, snippet, split_words, strip_inline, syllables,
 };
+
+fn report(files: &[FileFindings<'_>], format: Format) -> Result<String> {
+    let mut text = String::new();
+    write!(text, "{}", Report { files, format }).or_fail()?;
+    Ok(text)
+}
 
 #[gtest]
 fn grades_match_hand_counts() -> Result<()> {
@@ -20,7 +28,7 @@ fn hard_sentences_fail_and_short_ones_are_skipped() -> Result<()> {
     let lint = Lint {
         min_word_length: 100,
         prose: Some(Prose {
-            files: Globs::new(&["*.md".to_owned()], &[]).or_fail()?,
+            files: Globs::new(&[String::from("*.md")], &[]).or_fail()?,
             grade: Num::from(8),
             threshold: 3,
         }),
@@ -29,7 +37,8 @@ fn hard_sentences_fail_and_short_ones_are_skipped() -> Result<()> {
     };
     let text = "# Extraordinarily\n\nUnquestionably sophisticated institutional terminology overwhelms readers.\n";
     let lines: Vec<usize> = lint
-        .check(&FilePath::from("a.md"), text)
+        .check(FilePath::from("a.md"), text)
+        .findings
         .into_iter()
         .map(|item| item.line)
         .collect();
@@ -39,9 +48,14 @@ fn hard_sentences_fail_and_short_ones_are_skipped() -> Result<()> {
 #[gtest]
 fn readability_grade_parse() -> Result<()> {
     let grade = |value: &str| {
-        toml::from_str::<Config>(&format!(
-            "include = []\nwords = []\n[readability]\nfiles = []\ngrade = {value}\nthreshold = 3\n"
-        ))
+        toml::from_str::<Config>(
+            &[
+                "include = []\nwords = []\n[readability]\nfiles = []\ngrade = ",
+                value,
+                "\nthreshold = 3\n",
+            ]
+            .concat(),
+        )
         .map(|config| config.readability.map(|readability| readability.grade))
         .ok()
     };
@@ -52,41 +66,52 @@ fn readability_grade_parse() -> Result<()> {
 
 #[gtest]
 fn report_formats() -> Result<()> {
-    let findings = [
-        Finding {
+    let limit = Num::from(9);
+    let files = [
+        FileFindings {
             path: FilePath::from("a.md"),
-            line: 1,
-            col: 2,
-            message: "first".to_owned(),
+            findings: vec![
+                Finding {
+                    line: 1,
+                    col: 2,
+                    problem: Problem::UnknownWord(String::from("first")),
+                },
+                Finding {
+                    line: 10,
+                    col: 3,
+                    problem: Problem::Symbol('\u{e9}'),
+                },
+            ],
         },
-        Finding {
-            path: FilePath::from("a.md"),
-            line: 10,
-            col: 3,
-            message: "second".to_owned(),
-        },
-        Finding {
+        FileFindings {
             path: FilePath::from("b.rs"),
-            line: 4,
-            col: 1,
-            message: "third".to_owned(),
+            findings: vec![Finding {
+                line: 4,
+                col: 1,
+                problem: Problem::Grade {
+                    mean: Num::decimal(105, -1),
+                    over: 4,
+                    limit: &limit,
+                    snippet: String::from("Long one."),
+                },
+            }],
         },
     ];
     verify_that!(
-        report(&findings, Format::Stylish),
+        report(&files, Format::Stylish)?,
         eq(
-            "a.md\n  1:2   error  first\n  10:3  error  second\n\nb.rs\n  4:1  error  third\n\n3 problems\n"
+            "a.md\n  1:2   error  unknown word \"first\"\n  10:3  error  symbol '\u{e9}' not allowed\n\nb.rs\n  4:1  error  grade 10.5 (4/5 formulas over 9): \"Long one.\"\n\n3 problems\n"
         )
     )?;
     verify_that!(
-        report(&findings[2..], Format::Compact),
-        eq("b.rs: line 4, col 1, Error - third\n")
+        report(&files[1..], Format::Compact)?,
+        eq("b.rs: line 4, col 1, Error - grade 10.5 (4/5 formulas over 9): \"Long one.\"\n")
     )?;
     verify_that!(
-        report(&findings[2..], Format::Unix),
-        eq("b.rs:4:1: third\n")
+        report(&files[..1], Format::Unix)?,
+        eq("a.md:1:2: unknown word \"first\"\na.md:10:3: symbol '\u{e9}' not allowed\n")
     )?;
-    verify_that!(report(&[], Format::Stylish), eq(""))
+    verify_that!(report(&[], Format::Stylish)?, eq(""))
 }
 
 #[gtest]
@@ -99,10 +124,10 @@ fn sentences_skip_code_tables_and_front_matter() -> Result<()> {
     verify_that!(
         texts,
         eq(&vec![
-            (4, "Heading".to_owned()),
-            (6, "One two.".to_owned()),
-            (6, "Three four!".to_owned()),
-            (13, "Use and the docs.".to_owned()),
+            (4, String::from("Heading")),
+            (6, String::from("One two.")),
+            (6, String::from("Three four!")),
+            (13, String::from("Use and the docs.")),
         ])
     )
 }
@@ -119,13 +144,13 @@ fn split_words_handles_case_and_apostrophes() -> Result<()> {
     verify_that!(
         split_words("parseHTTPServer don't snake_case \\nname"),
         eq(&vec![
-            (1, "parse".to_owned()),
-            (6, "http".to_owned()),
-            (10, "server".to_owned()),
-            (17, "don't".to_owned()),
-            (23, "snake".to_owned()),
-            (29, "case".to_owned()),
-            (36, "name".to_owned()),
+            (1, String::from("parse")),
+            (6, String::from("http")),
+            (10, String::from("server")),
+            (17, String::from("don't")),
+            (23, String::from("snake")),
+            (29, String::from("case")),
+            (36, String::from("name")),
         ])
     )
 }
@@ -162,16 +187,12 @@ fn symbols_outside_list_are_reported() -> Result<()> {
         min_word_length: 4,
         prose: None,
         symbols: Set::from(['\u{2026}', '\u{e9}']),
-        words: Set::from(["caf\u{e9}".to_owned()]),
+        words: Set::from([String::from("caf\u{e9}")]),
     };
-    let found = lint.check(&FilePath::from("a.md"), "caf\u{e9}\u{2026} na\u{ef}ve");
-    let messages: Vec<String> = found.into_iter().map(|item| item.to_string()).collect();
+    let found = lint.check(FilePath::from("a.md"), "caf\u{e9}\u{2026} na\u{ef}ve");
     verify_that!(
-        messages,
-        eq(&vec![
-            "a.md:1:7: unknown word \"na\u{ef}ve\"".to_owned(),
-            "a.md:1:9: symbol '\u{ef}' not allowed".to_owned()
-        ])
+        report(&[found], Format::Unix)?,
+        eq("a.md:1:7: unknown word \"na\u{ef}ve\"\na.md:1:9: symbol '\u{ef}' not allowed\n")
     )
 }
 

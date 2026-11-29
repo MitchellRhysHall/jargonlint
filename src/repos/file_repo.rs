@@ -1,15 +1,15 @@
-use crate::{AppError, FilePath, FileRepo, Globs};
+use crate::{AppError, FilePath, FileRepo, Globs, Report, Source};
 
 impl FileRepo {
-    pub(crate) fn read(path: &FilePath) -> AppError<String> {
+    pub(crate) fn read(path: FilePath) -> AppError<Source> {
         path.read()
     }
 
-    pub(crate) fn walk(globs: &Globs, paths: &[FilePath]) -> AppError<Vec<FilePath>> {
+    pub(crate) fn walk(globs: Globs, paths: &[FilePath]) -> AppError<Vec<FilePath>> {
         globs.walk(paths)
     }
 
-    pub(crate) fn write(path: &FilePath, text: &str) -> AppError<()> {
-        path.write(text)
+    pub(crate) fn write(path: FilePath, report: &Report<'_>) -> AppError<()> {
+        path.write(report)
     }
 }

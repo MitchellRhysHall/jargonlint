@@ -1,10 +1,15 @@
+use core::error::Error as _;
+use core::iter;
 use std::io;
 
-use crate::Log;
+use crate::{Log, RunError};
 
 impl Log {
-    pub(crate) fn error(line: &str) {
-        tracing::error!("{line}");
+    pub(crate) fn failed(error: &RunError) {
+        tracing::error!("jargonlint: {error}");
+        for inner in iter::successors(error.source(), |&inner| inner.source()) {
+            tracing::error!("  caused by: {inner}");
+        }
     }
 
     pub fn init() {

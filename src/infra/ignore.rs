@@ -20,12 +20,13 @@ impl Globs {
             let _: &mut OverrideBuilder = builder.add(glob).map_err(Self::error)?;
         }
         for glob in exclude {
-            let _: &mut OverrideBuilder = builder.add(&format!("!{glob}")).map_err(Self::error)?;
+            let _: &mut OverrideBuilder =
+                builder.add(&["!", glob].concat()).map_err(Self::error)?;
         }
         Ok(Self(builder.build().map_err(Self::error)?))
     }
 
-    pub(crate) fn walk(&self, paths: &[FilePath]) -> AppError<Vec<FilePath>> {
+    pub(crate) fn walk(self, paths: &[FilePath]) -> AppError<Vec<FilePath>> {
         let mut found = Vec::new();
         let Some((first, rest)) = paths.split_first() else {
             return Ok(found);
@@ -37,7 +38,7 @@ impl Globs {
         let walker = walk
             .hidden(false)
             .filter_entry(|entry| entry.file_name() != ".git")
-            .overrides(self.0.clone())
+            .overrides(self.0)
             .build();
         for entry in walker {
             let entry = entry.map_err(Self::error)?;

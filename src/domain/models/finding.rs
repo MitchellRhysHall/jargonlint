@@ -1,9 +1,8 @@
-use super::FilePath;
+use crate::Problem;
 
 #[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub struct Finding {
-    pub path: FilePath,
+pub struct Finding<'lint> {
     pub line: usize,
     pub col: usize,
-    pub message: String,
+    pub problem: Problem<'lint>,
 }

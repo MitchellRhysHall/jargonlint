@@ -4,12 +4,13 @@ mod infra;
 mod repos;
 mod services;
 
-pub use domain::enums::{Exit, Format};
+pub use domain::enums::{Exit, Format, Problem};
 pub use domain::errors::{AppError, Cause, RunError};
 pub use domain::models::{
-    Cli, Config, ConsoleRepo, FilePath, FileRepo, Finding, Globs, Lint, LintController,
-    LintService, Log, Num, Prose, Readability, ReadingLevel, Sentence, Set,
+    Cli, Config, ConsoleRepo, FileFindings, FilePath, FileRepo, Finding, Globs, Input, Lint,
+    LintController, LintService, Log, Num, Prose, Readability, ReadingLevel, Report, Sentence, Set,
+    Source,
 };
 pub use domain::rules::{
-    FORMULAS, report, sentences, snippet, split_words, strip_inline, syllables,
+    FORMULAS, digits, sentences, snippet, split_words, strip_inline, syllables,
 };

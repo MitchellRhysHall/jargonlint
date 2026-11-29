@@ -2,13 +2,15 @@ use core::error::Error;
 use core::fmt::{self, Display, Formatter};
 use core::hash::Hash;
 use std::collections::HashSet;
-use std::ffi::OsString;
-use std::fs;
-use std::io::{self, Read as _, Write as _};
+use std::fs::{self, File};
+use std::io::{self, BufWriter, Read as _, Write as _};
 use std::path::PathBuf;
 use std::process::{ExitCode, Termination};
 
-use crate::{AppError, Cause, Exit, FilePath, Finding, RunError, Set};
+use crate::{
+    AppError, Cause, Exit, FORMULAS, FilePath, Finding, Format, Problem, Report, RunError, Set,
+    Source, digits,
+};
 
 impl Display for Cause {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
@@ -33,37 +35,45 @@ impl Termination for Exit {
 }
 
 impl FilePath {
-    pub(crate) fn read(&self) -> AppError<String> {
-        fs::read_to_string(&self.0).map_err(|source| RunError::Read {
-            path: self.clone(),
-            source: Cause(Box::new(source)),
-        })
-    }
-
-    pub(crate) fn read_stdin(&self) -> AppError<String> {
-        let mut text = String::new();
-        let _: usize = io::stdin()
-            .read_to_string(&mut text)
-            .map_err(|source| RunError::Read {
-                path: self.clone(),
+    pub(crate) fn read(self) -> AppError<Source> {
+        match fs::read_to_string(&self.0) {
+            Ok(text) => Ok(Source { path: self, text }),
+            Err(source) => Err(RunError::Read {
+                path: self,
                 source: Cause(Box::new(source)),
-            })?;
-        Ok(text)
+            }),
+        }
     }
 
-    pub(crate) fn write(&self, text: &str) -> AppError<()> {
-        fs::write(&self.0, text).map_err(|source| RunError::Write {
-            path: self.clone(),
+    pub(crate) fn read_stdin(self) -> AppError<Source> {
+        let mut text = String::new();
+        match io::stdin().read_to_string(&mut text) {
+            Ok(_) => Ok(Source { path: self, text }),
+            Err(source) => Err(RunError::Read {
+                path: self,
+                source: Cause(Box::new(source)),
+            }),
+        }
+    }
+
+    pub(crate) fn write(self, report: &Report<'_>) -> AppError<()> {
+        let written = File::create(&self.0).and_then(|file| {
+            let mut out = BufWriter::new(file);
+            write!(out, "{report}")?;
+            out.flush()
+        });
+        written.map_err(|source| RunError::Write {
+            path: self,
             source: Cause(Box::new(source)),
         })
     }
 
-    pub(crate) fn write_stdout(&self, text: &str) -> AppError<()> {
-        io::stdout()
-            .lock()
-            .write_all(text.as_bytes())
+    pub(crate) fn write_stdout(self, report: &Report<'_>) -> AppError<()> {
+        let mut out = io::stdout().lock();
+        write!(out, "{report}")
+            .and_then(|()| out.flush())
             .map_err(|source| RunError::Write {
-                path: self.clone(),
+                path: self,
                 source: Cause(Box::new(source)),
             })
     }
@@ -81,31 +91,69 @@ impl From<&str> for FilePath {
     }
 }
 
-impl From<OsString> for FilePath {
-    fn from(path: OsString) -> Self {
-        Self(PathBuf::from(path))
-    }
-}
-
-impl Display for Finding {
+impl Display for Problem<'_> {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
-        write!(
-            f,
-            "{}:{}:{}: {}",
-            self.path, self.line, self.col, self.message
-        )
+        match self {
+            Self::Grade {
+                mean,
+                over,
+                limit,
+                snippet,
+            } => write!(
+                f,
+                "grade {mean:.1} ({over}/{FORMULAS} formulas over {limit}): \"{snippet}\""
+            ),
+            Self::Symbol(symbol) => write!(f, "symbol '{symbol}' not allowed"),
+            Self::UnknownWord(word) => write!(f, "unknown word \"{word}\""),
+        }
     }
 }
 
-impl RunError {
-    pub(crate) fn causes(&self) -> Vec<String> {
-        let mut found = Vec::new();
-        let mut cause = self.source();
-        while let Some(inner) = cause {
-            found.push(inner.to_string());
-            cause = inner.source();
+impl Display for Report<'_> {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        let all = self
+            .files
+            .iter()
+            .flat_map(|file| file.findings.iter().map(move |found| (&file.path, found)));
+        match self.format {
+            Format::Compact => {
+                for (path, found) in all {
+                    writeln!(
+                        f,
+                        "{path}: line {}, col {}, Error - {}",
+                        found.line, found.col, found.problem
+                    )?;
+                }
+            }
+            Format::Stylish => {
+                for file in self.files {
+                    let place = |found: &Finding<'_>| digits(found.line) + 1 + digits(found.col);
+                    let width = file.findings.iter().map(place).max().unwrap_or_default();
+                    writeln!(f, "{}", file.path)?;
+                    for found in &file.findings {
+                        let pad = width - place(found);
+                        writeln!(
+                            f,
+                            "  {}:{}{:pad$}  error  {}",
+                            found.line, found.col, "", found.problem
+                        )?;
+                    }
+                    writeln!(f)?;
+                }
+                let count: usize = self.files.iter().map(|file| file.findings.len()).sum();
+                match count {
+                    0 => {}
+                    1 => writeln!(f, "1 problem")?,
+                    _ => writeln!(f, "{count} problems")?,
+                }
+            }
+            Format::Unix => {
+                for (path, found) in all {
+                    writeln!(f, "{path}:{}:{}: {}", found.line, found.col, found.problem)?;
+                }
+            }
         }
-        found
+        Ok(())
     }
 }
 

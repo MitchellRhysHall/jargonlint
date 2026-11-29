@@ -1,28 +1,37 @@
 use crate::{
-    AppError, Cli, Config, ConsoleRepo, FilePath, FileRepo, Finding, Globs, Lint, LintService,
+    AppError, Config, ConsoleRepo, FileFindings, FilePath, FileRepo, Globs, Input, Lint,
+    LintService,
 };
 
 impl LintService {
-    pub(crate) fn lint(cli: &Cli) -> AppError<Vec<Finding>> {
-        let mut config = Config::parse(&FileRepo::read(&cli.config)?, &cli.config)?;
-        config.exclude.extend(cli.ignore_patterns.iter().cloned());
-        let mut findings = if cli.stdin {
-            let path = cli
-                .stdin_filename
-                .clone()
-                .unwrap_or_else(|| FilePath::from("<text>"));
-            let text = ConsoleRepo::read_stdin(&path)?;
-            Lint::new(config)?.check(&path, &text)
-        } else {
-            let paths = FileRepo::walk(&Globs::new(&config.include, &config.exclude)?, &cli.paths)?;
+    pub(crate) fn lint<Out, Finish>(input: Input, finish: Finish) -> AppError<Out>
+    where
+        Finish: FnOnce(&[FileFindings<'_>]) -> AppError<Out>,
+    {
+        let mut config = Config::parse(FileRepo::read(FilePath(input.config))?)?;
+        config.exclude.extend(input.ignore_patterns);
+        let mut files = Vec::new();
+        if input.stdin {
+            let source = ConsoleRepo::read_stdin(
+                input
+                    .stdin_filename
+                    .map_or_else(|| FilePath::from("<text>"), FilePath),
+            )?;
             let lint = Lint::new(config)?;
-            let mut found = Vec::new();
-            for path in paths {
-                found.extend(lint.check(&path, &FileRepo::read(&path)?));
+            files.push(lint.check(source.path, &source.text));
+            return finish(&files);
+        }
+        let roots: Vec<FilePath> = input.paths.into_iter().map(FilePath).collect();
+        let paths = FileRepo::walk(Globs::new(&config.include, &config.exclude)?, &roots)?;
+        let lint = Lint::new(config)?;
+        for path in paths {
+            let source = FileRepo::read(path)?;
+            let found = lint.check(source.path, &source.text);
+            if !found.findings.is_empty() {
+                files.push(found);
             }
-            found
-        };
-        findings.sort();
-        Ok(findings)
+        }
+        files.sort_by(|left, right| left.path.cmp(&right.path));
+        finish(&files)
     }
 }
