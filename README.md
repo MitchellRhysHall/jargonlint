@@ -15,6 +15,11 @@ You list the words you allow in `jargonlint.toml`. Any other word of four or
 more letters is a finding. Five formulas give each sentence of prose a grade,
 and a sentence fails when three of them put it over grade 9.
 
+A grade is the US school grade at which people can read the sentence.
+Sentences with fewer than five words are skipped. Grades stay off until
+`readability.files` names the files to check, and this repo grades its
+Markdown.
+
 ## Usage
 
 ```sh
