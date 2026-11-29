@@ -1,4 +1,4 @@
-use super::{sentences, split_words};
+use super::sentences;
 use crate::models::{
     AppError, Config, Dictionary, FileFindings, FilePath, Finding, Globs, Lint, Num, Problem,
     Prose, ReadingLevel, Str,
@@ -10,7 +10,7 @@ impl Lint {
     pub fn check(&self, path: FilePath, text: &str) -> FileFindings<'_> {
         let mut findings = Vec::new();
         for (index, line) in text.lines().enumerate() {
-            for (col, word) in split_words(line) {
+            for (col, word) in Str::words(line) {
                 if word.chars().count() >= self.min_word_length && !self.words.contains(&word) {
                     findings.push(Finding {
                         line: index + 1,

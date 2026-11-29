@@ -3,7 +3,7 @@ use core::fmt::Write as _;
 use googletest::prelude::*;
 use jargonlint::{
     Config, FileFindings, FilePath, Finding, Format, Globs, Lint, Num, Problem, Prose,
-    ReadingLevel, Report, Set, Str, StrBuf, SyllableRepo, sentences, split_words, syllables,
+    ReadingLevel, Report, Set, Str, StrBuf, SyllableRepo, sentences, syllables,
 };
 
 fn report(files: &[FileFindings<'_>], format: Format) -> Result<Str> {
@@ -160,7 +160,7 @@ fn grade_findings_cut_long_sentences() -> Result<()> {
 #[gtest]
 fn split_words_handles_case_and_apostrophes() -> Result<()> {
     verify_that!(
-        split_words("parseHTTPServer don't snake_case \\nname"),
+        Str::words("parseHTTPServer don't snake_case \\nname"),
         eq(&vec![
             (1, Str::from("parse")),
             (6, Str::from("http")),
