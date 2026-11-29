@@ -5,14 +5,14 @@ use jargonlint::{
 };
 
 #[gtest]
-fn grades_match_hand_counts() {
+fn grades_match_hand_counts() -> Result<()> {
     let [kincaid, fog, smog, coleman, ari] =
         ReadingLevel::grades("The service restarts when the config file changes.");
-    expect_eq!(kincaid, Num::decimal(523, -2));
-    expect_eq!(fog, Num::decimal(32, -1));
-    expect_eq!(smog, Num::decimal(31291, -4));
-    expect_eq!(coleman, Num::decimal(1137, -2));
-    expect_eq!(ari, Num::decimal(72975, -4));
+    verify_that!(kincaid, eq(&Num::decimal(523, -2)))?;
+    verify_that!(fog, eq(&Num::decimal(32, -1)))?;
+    verify_that!(smog, eq(&Num::decimal(31291, -4)))?;
+    verify_that!(coleman, eq(&Num::decimal(1137, -2)))?;
+    verify_that!(ari, eq(&Num::decimal(72975, -4)))
 }
 
 #[gtest]
@@ -33,11 +33,11 @@ fn hard_sentences_fail_and_short_ones_are_skipped() -> Result<()> {
         .into_iter()
         .map(|item| item.line)
         .collect();
-    verify_eq!(lines, vec![3])
+    verify_that!(lines, eq(&vec![3]))
 }
 
 #[gtest]
-fn readability_grade_parse() {
+fn readability_grade_parse() -> Result<()> {
     let grade = |value: &str| {
         toml::from_str::<Config>(&format!(
             "include = []\nwords = []\n[readability]\nfiles = []\ngrade = {value}\nthreshold = 3\n"
@@ -45,13 +45,13 @@ fn readability_grade_parse() {
         .map(|config| config.readability.map(|readability| readability.grade))
         .ok()
     };
-    expect_eq!(grade("9"), Some(Some(Num::from(9))));
-    expect_eq!(grade("8.5"), Some(Some(Num::decimal(85, -1))));
-    expect_eq!(grade("nan"), None);
+    verify_that!(grade("9"), eq(&Some(Some(Num::from(9)))))?;
+    verify_that!(grade("8.5"), eq(&Some(Some(Num::decimal(85, -1)))))?;
+    verify_that!(grade("nan"), eq(&None))
 }
 
 #[gtest]
-fn report_formats() {
+fn report_formats() -> Result<()> {
     let findings = [
         Finding {
             path: FilePath::from("a.md"),
@@ -72,48 +72,53 @@ fn report_formats() {
             message: "third".to_owned(),
         },
     ];
-    expect_eq!(
+    verify_that!(
         report(&findings, Format::Stylish),
-        "a.md\n  1:2   error  first\n  10:3  error  second\n\nb.rs\n  4:1  error  third\n\n3 problems\n"
-    );
-    expect_eq!(
+        eq(
+            "a.md\n  1:2   error  first\n  10:3  error  second\n\nb.rs\n  4:1  error  third\n\n3 problems\n"
+        )
+    )?;
+    verify_that!(
         report(&findings[2..], Format::Compact),
-        "b.rs: line 4, col 1, Error - third\n"
-    );
-    expect_eq!(report(&findings[2..], Format::Unix), "b.rs:4:1: third\n");
-    expect_eq!(report(&[], Format::Stylish), "");
+        eq("b.rs: line 4, col 1, Error - third\n")
+    )?;
+    verify_that!(
+        report(&findings[2..], Format::Unix),
+        eq("b.rs:4:1: third\n")
+    )?;
+    verify_that!(report(&[], Format::Stylish), eq(""))
 }
 
 #[gtest]
-fn sentences_skip_code_tables_and_front_matter() {
+fn sentences_skip_code_tables_and_front_matter() -> Result<()> {
     let markdown = "---\ntitle: x\n---\n# Heading\n\nOne two. Three\nfour!\n\n```\nnot prose.\n```\n| a | b |\nUse `cargo run` and [the docs](https://example.com).\n";
     let texts: Vec<(usize, String)> = sentences(markdown)
         .into_iter()
         .map(|found| (found.line, found.text))
         .collect();
-    expect_eq!(
+    verify_that!(
         texts,
-        vec![
+        eq(&vec![
             (4, "Heading".to_owned()),
             (6, "One two.".to_owned()),
             (6, "Three four!".to_owned()),
             (13, "Use and the docs.".to_owned()),
-        ]
-    );
+        ])
+    )
 }
 
 #[gtest]
-fn snippet_cuts_long_sentences() {
+fn snippet_cuts_long_sentences() -> Result<()> {
     let long = "word ".repeat(20);
-    expect_eq!(snippet("Short one."), "Short one.");
-    expect_that!(snippet(&long), ends_with("\u{2026}"));
+    verify_that!(snippet("Short one."), eq("Short one."))?;
+    verify_that!(snippet(&long), ends_with("\u{2026}"))
 }
 
 #[gtest]
-fn split_words_handles_case_and_apostrophes() {
-    expect_eq!(
+fn split_words_handles_case_and_apostrophes() -> Result<()> {
+    verify_that!(
         split_words("parseHTTPServer don't snake_case \\nname"),
-        vec![
+        eq(&vec![
             (1, "parse".to_owned()),
             (6, "http".to_owned()),
             (10, "server".to_owned()),
@@ -121,20 +126,20 @@ fn split_words_handles_case_and_apostrophes() {
             (23, "snake".to_owned()),
             (29, "case".to_owned()),
             (36, "name".to_owned()),
-        ]
-    );
+        ])
+    )
 }
 
 #[gtest]
-fn strip_inline_drops_code_and_links() {
-    expect_eq!(
+fn strip_inline_drops_code_and_links() -> Result<()> {
+    verify_that!(
         strip_inline("Run `x` see [docs](a.md) at https://x.io **now**"),
-        "Run see docs at now"
-    );
+        eq("Run see docs at now")
+    )
 }
 
 #[gtest]
-fn syllable_counts() {
+fn syllable_counts() -> Result<()> {
     let expected: [(&str, usize); 7] = [
         ("the", 1),
         ("make", 1),
@@ -148,11 +153,11 @@ fn syllable_counts() {
         .iter()
         .map(|&(word, _)| (word, syllables(word)))
         .collect();
-    expect_eq!(counts, expected);
+    verify_that!(counts, eq(&expected))
 }
 
 #[gtest]
-fn symbols_outside_list_are_reported() {
+fn symbols_outside_list_are_reported() -> Result<()> {
     let lint = Lint {
         min_word_length: 4,
         prose: None,
@@ -161,13 +166,13 @@ fn symbols_outside_list_are_reported() {
     };
     let found = lint.check(&FilePath::from("a.md"), "caf\u{e9}\u{2026} na\u{ef}ve");
     let messages: Vec<String> = found.into_iter().map(|item| item.to_string()).collect();
-    expect_eq!(
+    verify_that!(
         messages,
-        vec![
+        eq(&vec![
             "a.md:1:7: unknown word \"na\u{ef}ve\"".to_owned(),
             "a.md:1:9: symbol '\u{ef}' not allowed".to_owned()
-        ]
-    );
+        ])
+    )
 }
 
 #[gtest]
