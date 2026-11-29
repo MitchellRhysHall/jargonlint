@@ -1,4 +1,7 @@
-use crate::{AppError, ConsoleRepo, FilePath, Report, Source};
+use crate::models::{AppError, FilePath, Report, Source};
+
+#[derive(Debug)]
+pub struct ConsoleRepo;
 
 impl ConsoleRepo {
     pub(crate) fn read_stdin(path: FilePath) -> AppError<Source> {

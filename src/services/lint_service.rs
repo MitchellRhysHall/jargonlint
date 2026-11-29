@@ -1,7 +1,8 @@
-use crate::{
-    AppError, Config, ConsoleRepo, FileFindings, FilePath, FileRepo, Globs, Input, Lint,
-    LintService,
-};
+use crate::models::{AppError, Config, FileFindings, FilePath, Globs, Input, Lint};
+use crate::repos::{ConsoleRepo, FileRepo};
+
+#[derive(Debug)]
+pub struct LintService;
 
 impl LintService {
     pub(crate) fn lint<Out, Finish>(input: Input, finish: Finish) -> AppError<Out>

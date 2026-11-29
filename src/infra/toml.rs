@@ -1,4 +1,4 @@
-use crate::{AppError, Cause, Config, RunError, Source};
+use crate::models::{AppError, Cause, Config, RunError, Source};
 
 impl Config {
     pub(crate) fn parse(source: Source) -> AppError<Self> {

@@ -1,4 +1,9 @@
-use crate::{Cli, ConsoleRepo, Exit, FilePath, FileRepo, LintController, LintService, Log, Report};
+use crate::models::{Cli, Exit, FilePath, Log, Report};
+use crate::repos::{ConsoleRepo, FileRepo};
+use crate::services::LintService;
+
+#[derive(Debug)]
+pub struct LintController;
 
 impl LintController {
     pub fn lint(cli: Cli) -> Exit {

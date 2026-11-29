@@ -7,7 +7,7 @@ use dashu::{Decimal, Integer};
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer};
 
-use crate::Num;
+use crate::models::Num;
 
 const PRECISION: usize = 30;
 

@@ -3,7 +3,7 @@ use std::path::PathBuf;
 use clap::Parser;
 
 use super::Input;
-use crate::Format;
+use crate::models::Format;
 
 #[derive(Debug, Parser)]
 #[command(

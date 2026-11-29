@@ -1,4 +1,4 @@
-use crate::Problem;
+use crate::models::Problem;
 
 #[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Finding<'lint> {

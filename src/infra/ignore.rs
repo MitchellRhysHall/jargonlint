@@ -1,7 +1,7 @@
 use ignore::WalkBuilder;
 use ignore::overrides::OverrideBuilder;
 
-use crate::{AppError, Cause, FilePath, Globs, RunError};
+use crate::models::{AppError, Cause, FilePath, Globs, RunError};
 
 impl Globs {
     pub(crate) fn error(source: ignore::Error) -> RunError {
