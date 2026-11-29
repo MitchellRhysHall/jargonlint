@@ -17,5 +17,21 @@ jargonlint --stdin [--stdin-filename PATH] < file.md
 | `--stdin` | Lint text from stdin |
 | `--stdin-filename PATH` | Name for stdin text in the report |
 
+Each setting has a default in `assets/defaults.toml`. A key in
+`jargonlint.toml` wins over the default, and a flag wins over both.
+
+| Key | Default | Flag |
+| --- | --- | --- |
+| `format` | `stylish` | `-f, --format` |
+| `min_word_length` | `4` | `--min-word-length` |
+| `snippet_chars` | `60` | `--snippet-chars` |
+| `readability.grade` | `9` | `--grade` |
+| `readability.threshold` | `3` | `--threshold` |
+| `readability.min_words` | `5` | `--min-words` |
+| `readability.files` | none | |
+| `exclude`, `symbols` | none | |
+
+`include` and `words` must be set in the config.
+
 Exit code 0 means clean, 1 means findings, and 2 means a config, read or
 write error.
