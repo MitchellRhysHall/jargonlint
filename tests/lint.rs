@@ -3,14 +3,14 @@ use core::fmt::Write as _;
 use googletest::prelude::*;
 use jargonlint::{
     Config, FileFindings, FilePath, Finding, Format, Globs, Lint, Num, Problem, Prose,
-    ReadingLevel, Report, Set, SyllableRepo, sentences, snippet, split_words, strip_inline,
-    syllables,
+    ReadingLevel, Report, Set, Str, StrBuf, SyllableRepo, sentences, snippet, split_words,
+    strip_inline, syllables,
 };
 
-fn report(files: &[FileFindings<'_>], format: Format) -> Result<String> {
-    let mut text = String::new();
+fn report(files: &[FileFindings<'_>], format: Format) -> Result<Str> {
+    let mut text = StrBuf::new();
     write!(text, "{}", Report { files, format }).or_fail()?;
-    Ok(text)
+    Ok(text.take())
 }
 
 #[gtest]
@@ -32,7 +32,7 @@ fn hard_sentences_fail_and_short_ones_are_skipped() -> Result<()> {
         dictionary: SyllableRepo::dictionary(),
         min_word_length: 100,
         prose: Some(Prose {
-            files: Globs::new(&[String::from("*.md")], &[]).or_fail()?,
+            files: Globs::new(&[Str::from("*.md")], &[]).or_fail()?,
             grade: Num::from(8),
             threshold: 3,
         }),
@@ -52,16 +52,13 @@ fn hard_sentences_fail_and_short_ones_are_skipped() -> Result<()> {
 #[gtest]
 fn readability_grade_parse() -> Result<()> {
     let grade = |value: &str| {
-        toml::from_str::<Config>(
-            &[
-                "include = []\nwords = []\n[readability]\nfiles = []\ngrade = ",
-                value,
-                "\nthreshold = 3\n",
-            ]
-            .concat(),
-        )
-        .map(|config| config.readability.map(|readability| readability.grade))
-        .ok()
+        let mut text = StrBuf::new();
+        text.push_str("include = []\nwords = []\n[readability]\nfiles = []\ngrade = ");
+        text.push_str(value);
+        text.push_str("\nthreshold = 3\n");
+        toml::from_str::<Config>(text.as_str())
+            .map(|config| config.readability.map(|readability| readability.grade))
+            .ok()
     };
     verify_that!(grade("9"), eq(&Some(Some(Num::from(9)))))?;
     verify_that!(grade("8.5"), eq(&Some(Some(Num::decimal(85, -1)))))?;
@@ -78,7 +75,7 @@ fn report_formats() -> Result<()> {
                 Finding {
                     line: 1,
                     col: 2,
-                    problem: Problem::UnknownWord(String::from("first")),
+                    problem: Problem::UnknownWord(Str::from("first")),
                 },
                 Finding {
                     line: 10,
@@ -96,7 +93,7 @@ fn report_formats() -> Result<()> {
                     mean: Num::decimal(105, -1),
                     over: 4,
                     limit: &limit,
-                    snippet: String::from("Long one."),
+                    snippet: Str::from("Long one."),
                 },
             }],
         },
@@ -121,26 +118,27 @@ fn report_formats() -> Result<()> {
 #[gtest]
 fn sentences_skip_code_tables_and_front_matter() -> Result<()> {
     let markdown = "---\ntitle: x\n---\n# Heading\n\nOne two. Three\nfour!\n\n```\nnot prose.\n```\n| a | b |\nUse `cargo run` and [the docs](https://example.com).\n";
-    let texts: Vec<(usize, String)> = sentences(markdown)
+    let texts: Vec<(usize, Str)> = sentences(markdown)
         .into_iter()
         .map(|found| (found.line, found.text))
         .collect();
     verify_that!(
         texts,
         eq(&vec![
-            (4, String::from("Heading")),
-            (6, String::from("One two.")),
-            (6, String::from("Three four!")),
-            (13, String::from("Use and the docs.")),
+            (4, Str::from("Heading")),
+            (6, Str::from("One two.")),
+            (6, Str::from("Three four!")),
+            (13, Str::from("Use and the docs.")),
         ])
     )
 }
 
 #[gtest]
 fn snippet_cuts_long_sentences() -> Result<()> {
-    let long = "word ".repeat(20);
+    let mut long = StrBuf::new();
+    (0..20).for_each(|_| long.push_str("word "));
     verify_that!(snippet("Short one."), eq("Short one."))?;
-    verify_that!(snippet(&long), ends_with("\u{2026}"))
+    verify_that!(snippet(long.as_str()), ends_with("\u{2026}"))
 }
 
 #[gtest]
@@ -148,13 +146,13 @@ fn split_words_handles_case_and_apostrophes() -> Result<()> {
     verify_that!(
         split_words("parseHTTPServer don't snake_case \\nname"),
         eq(&vec![
-            (1, String::from("parse")),
-            (6, String::from("http")),
-            (10, String::from("server")),
-            (17, String::from("don't")),
-            (23, String::from("snake")),
-            (29, String::from("case")),
-            (36, String::from("name")),
+            (1, Str::from("parse")),
+            (6, Str::from("http")),
+            (10, Str::from("server")),
+            (17, Str::from("don't")),
+            (23, Str::from("snake")),
+            (29, Str::from("case")),
+            (36, Str::from("name")),
         ])
     )
 }
@@ -194,7 +192,7 @@ fn symbols_outside_list_are_reported() -> Result<()> {
         min_word_length: 4,
         prose: None,
         symbols: Set::from(['\u{2026}', '\u{e9}']),
-        words: Set::from([String::from("caf\u{e9}")]),
+        words: Set::from([Str::from("caf\u{e9}")]),
     };
     let found = lint.check(FilePath::from("a.md"), "caf\u{e9}\u{2026} na\u{ef}ve");
     verify_that!(
