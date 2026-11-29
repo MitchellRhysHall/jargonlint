@@ -11,14 +11,15 @@ It lints this repo, 124 files, in 7 ms.
 
 ## How it works
 
-You list the words you allow in `jargonlint.toml`. Any other word of four or
-more letters is a finding. Five formulas give each sentence of prose a grade,
-and a sentence fails when three of them put it over grade 9.
+List the words you allow in `jargonlint.toml`. Any other word of four or more
+letters is a finding.
 
-A grade is the US school grade at which people can read the sentence.
-Sentences with fewer than five words are skipped. Grades stay off until
-`readability.files` names the files to check, and this repo grades its
-Markdown.
+Five formulas each give a sentence of prose a US school grade, and the
+sentence fails when three of them put it over 9. Sentences with fewer than
+five words are skipped.
+
+Grades only run on files that match `readability.files`. This repo sets it to
+`**/*.md`.
 
 ## Usage
 
