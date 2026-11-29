@@ -1,6 +1,6 @@
 use crate::models::{
-    AppError, Config, FileFindings, FilePath, Format, Globs, Input, Lint, LintResponse, Log,
-    Overrides, Prose, Report, Rules, Str,
+    AppError, Config, FileFindings, FilePath, Format, Globs, Input, Lint, LintRequest,
+    LintResponse, Log, Overrides, Prose, Report, Rules, Str,
 };
 use crate::repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo};
 
@@ -8,86 +8,35 @@ use crate::repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo};
 pub struct LintService;
 
 impl LintService {
-    pub(crate) fn config(
-        input: &mut Input,
-        overrides: Overrides,
-        builtin: &Rules,
-    ) -> AppError<Config> {
-        let config_path = input
-            .config
-            .take()
-            .map_or_else(|| FilePath::from(builtin.files.config.as_ref()), FilePath);
-        let mut config = Config::layered(SettingsRepo::defaults(), FileRepo::read(config_path)?)?;
-        apply(&mut config, overrides);
-        config.exclude.append(&mut input.ignore_patterns);
-        Ok(config)
-    }
-
-    pub(crate) fn lint(
-        format: Option<Format>,
-        input: Input,
-        output: Option<FilePath>,
-        config: Config,
-    ) -> AppError<LintResponse> {
-        let format = match format {
-            Some(format) => format,
-            None => config.format,
-        };
-        let file_rules = &config.rules.files;
-        let stdout = FilePath::from(file_rules.stdout.as_ref());
-        let mut files = Vec::new();
-        if input.stdin {
-            let source = ConsoleRepo::read_stdin(
-                input
-                    .stdin_filename
-                    .map_or_else(|| FilePath::from(file_rules.stdin.as_ref()), FilePath),
-            )?;
-            let lint = build(config)?;
-            let found = lint.check(source.path, &source.text);
-            if !found.findings.is_empty() {
-                files.push(found);
+    pub(crate) fn lint(request: LintRequest) -> LintResponse {
+        let builtin = match SettingsRepo::rules() {
+            Ok(builtin) => builtin,
+            Err(error) => {
+                Log::failed(&error);
+                return LintResponse::Broken;
             }
-            return Ok(exit(report(&files, format, output, stdout)?));
-        }
-        let roots: Vec<FilePath> = if input.paths.is_empty() {
-            file_rules
-                .paths
-                .iter()
-                .map(|path| FilePath::from(path.as_ref()))
-                .collect()
-        } else {
-            input.paths.into_iter().map(FilePath).collect()
         };
-        let globs = Globs::new(file_rules, &config.include, &config.exclude)?;
-        let paths = FileRepo::walk(globs, file_rules, &roots)?;
+        let LintRequest {
+            format,
+            mut input,
+            output_file,
+            overrides,
+        } = request;
+        let config = match config(&mut input, overrides, &builtin) {
+            Ok(config) => config,
+            Err(error) => {
+                Log::failed(&error);
+                return LintResponse::Failed(builtin.exit_failed);
+            }
+        };
         let failed = config.rules.exit_failed;
-        let lint = build(config)?;
-        let mut broken = false;
-        for path in paths {
-            let source = match FileRepo::read(path) {
-                Ok(source) => source,
-                Err(error) => {
-                    Log::failed(&error);
-                    broken = true;
-                    continue;
-                }
-            };
-            let found = lint.check(source.path, &source.text);
-            if !found.findings.is_empty() {
-                files.push(found);
+        match run(format, input, output_file.map(FilePath), config) {
+            Ok(response) => response,
+            Err(error) => {
+                Log::failed(&error);
+                LintResponse::Failed(failed)
             }
         }
-        files.sort_by(|left, right| left.path.cmp(&right.path));
-        let clean = report(&files, format, output, stdout)?;
-        Ok(if broken {
-            LintResponse::Failed(failed)
-        } else {
-            exit(clean)
-        })
-    }
-
-    pub(crate) fn rules() -> AppError<Rules> {
-        SettingsRepo::rules()
     }
 }
 
@@ -145,6 +94,17 @@ fn build(config: Config) -> AppError<Lint> {
     })
 }
 
+fn config(input: &mut Input, overrides: Overrides, builtin: &Rules) -> AppError<Config> {
+    let config_path = input
+        .config
+        .take()
+        .map_or_else(|| FilePath::from(builtin.files.config.as_ref()), FilePath);
+    let mut config = Config::layered(SettingsRepo::defaults(), FileRepo::read(config_path)?)?;
+    apply(&mut config, overrides);
+    config.exclude.append(&mut input.ignore_patterns);
+    Ok(config)
+}
+
 const fn exit(clean: bool) -> LintResponse {
     if clean {
         LintResponse::Clean
@@ -165,4 +125,67 @@ fn report(
         None => ConsoleRepo::stdout(stdout, &report)?,
     }
     Ok(files.is_empty())
+}
+
+fn run(
+    format: Option<Format>,
+    input: Input,
+    output: Option<FilePath>,
+    config: Config,
+) -> AppError<LintResponse> {
+    let format = match format {
+        Some(format) => format,
+        None => config.format,
+    };
+    let file_rules = &config.rules.files;
+    let stdout = FilePath::from(file_rules.stdout.as_ref());
+    let mut files = Vec::new();
+    if input.stdin {
+        let source = ConsoleRepo::read_stdin(
+            input
+                .stdin_filename
+                .map_or_else(|| FilePath::from(file_rules.stdin.as_ref()), FilePath),
+        )?;
+        let lint = build(config)?;
+        let found = lint.check(source.path, &source.text);
+        if !found.findings.is_empty() {
+            files.push(found);
+        }
+        return Ok(exit(report(&files, format, output, stdout)?));
+    }
+    let roots: Vec<FilePath> = if input.paths.is_empty() {
+        file_rules
+            .paths
+            .iter()
+            .map(|path| FilePath::from(path.as_ref()))
+            .collect()
+    } else {
+        input.paths.into_iter().map(FilePath).collect()
+    };
+    let globs = Globs::new(file_rules, &config.include, &config.exclude)?;
+    let paths = FileRepo::walk(globs, file_rules, &roots)?;
+    let failed = config.rules.exit_failed;
+    let lint = build(config)?;
+    let mut broken = false;
+    for path in paths {
+        let source = match FileRepo::read(path) {
+            Ok(source) => source,
+            Err(error) => {
+                Log::failed(&error);
+                broken = true;
+                continue;
+            }
+        };
+        let found = lint.check(source.path, &source.text);
+        if !found.findings.is_empty() {
+            files.push(found);
+        }
+    }
+    files.sort_by(|left, right| left.path.cmp(&right.path));
+    let clean = report(&files, format, output, stdout)?;
+    Ok(if broken {
+        LintResponse::Failed(failed)
+    } else {
+        exit(clean)
+    })
 }
