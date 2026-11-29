@@ -1,4 +1,4 @@
-use super::Num;
+use crate::models::Num;
 
 #[derive(Debug)]
 pub struct ReadingLevel {

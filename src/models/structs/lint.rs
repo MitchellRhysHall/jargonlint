@@ -1,4 +1,4 @@
-use super::{Dictionary, Prose, Rules, Set, Str};
+use crate::models::{Dictionary, Prose, Rules, Set, Str};
 
 #[derive(Debug)]
 pub struct Lint {

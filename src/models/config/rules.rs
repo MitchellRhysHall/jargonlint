@@ -1,6 +1,6 @@
 use serde::Deserialize;
 
-use super::{FileRules, Formulas, Num, SyllableRules, TextRules};
+use crate::models::{FileRules, Formulas, Num, SyllableRules, TextRules};
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]

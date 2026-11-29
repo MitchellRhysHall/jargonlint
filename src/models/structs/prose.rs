@@ -1,4 +1,4 @@
-use super::{Globs, Num};
+use crate::models::{Globs, Num};
 
 #[derive(Debug)]
 pub struct Prose {

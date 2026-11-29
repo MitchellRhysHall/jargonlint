@@ -1,6 +1,6 @@
 use serde::Deserialize;
 
-use super::Rules;
+use crate::models::Rules;
 
 #[derive(Debug, Deserialize)]
 pub(crate) struct Defaults {

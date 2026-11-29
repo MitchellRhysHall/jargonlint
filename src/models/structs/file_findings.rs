@@ -1,4 +1,4 @@
-use super::{FilePath, Finding};
+use crate::models::{FilePath, Finding};
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct FileFindings<'lint> {

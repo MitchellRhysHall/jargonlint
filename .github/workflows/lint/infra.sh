@@ -13,7 +13,7 @@ fi
 std="(^|[^:[:alnum:]_])(std|core|alloc)::"
 git grep -nE "${std}" -- 'src/*.rs' ':!src/infra/' ':!src/models/' && status=1
 git grep -nE "${std}" -- 'src/models/*.rs' | grep -vE '^[^:]+:[0-9]+:use ' && status=1
-if git grep -nwE 'String' -- '*.rs' ':!src/infra/' ':!src/models/str.rs' ':!src/models/str_buf.rs'; then
+if git grep -nwE 'String' -- '*.rs' ':!src/infra/' ':!src/models/structs/str.rs' ':!src/models/structs/str_buf.rs'; then
     echo "infra: String only inside the Str and StrBuf adapters; use Str or StrBuf" >&2
     status=1
 fi
