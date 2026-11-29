@@ -14,7 +14,7 @@ use std::string::FromUtf8Error;
 use std::sync::LazyLock;
 
 use crate::models::{
-    AppError, Cause, Dictionary, Exit, FilePath, Finding, Format, Lazy, Problem, ReadingLevel,
+    AppError, Cause, Dictionary, Exit, FilePath, Finding, Format, Lazy, Num, Problem, ReadingLevel,
     Report, RunError, Set, Source, Str, StrBuf,
 };
 
@@ -33,8 +33,34 @@ impl Error for Cause {
 }
 
 impl Dictionary {
-    pub(crate) fn get(&self, word: &str) -> Option<usize> {
-        self.0.get(word).copied()
+    pub(crate) fn level(&self, sentence: &str) -> ReadingLevel {
+        let words: Vec<&str> = sentence
+            .split_whitespace()
+            .filter(|word| word.chars().any(char::is_alphabetic))
+            .collect();
+        ReadingLevel {
+            letters: Num::from(
+                words
+                    .iter()
+                    .map(|word| word.chars().filter(|ch| ch.is_alphabetic()).count())
+                    .sum::<usize>(),
+            ),
+            polysyllables: Num::from(
+                words
+                    .iter()
+                    .filter(|word| self.syllables(word) >= 3)
+                    .count(),
+            ),
+            syllables: Num::from(words.iter().map(|word| self.syllables(word)).sum::<usize>()),
+            words: Num::from(words.len().max(1)),
+        }
+    }
+
+    pub fn syllables(&self, word: &str) -> usize {
+        self.0
+            .get(Str::lowercase(word).as_ref())
+            .copied()
+            .unwrap_or_else(|| estimate(word))
     }
 }
 
@@ -375,6 +401,43 @@ fn digits(value: usize) -> usize {
         .checked_ilog10()
         .and_then(|log| usize::try_from(log).ok())
         .map_or(1, |log| log + 1)
+}
+
+fn estimate(word: &str) -> usize {
+    let letters: Vec<char> = word
+        .chars()
+        .filter(char::is_ascii_alphabetic)
+        .map(|ch| ch.to_ascii_lowercase())
+        .collect();
+    let mut count = 0_usize;
+    let mut prev_vowel = false;
+    for &letter in &letters {
+        let vowel = is_vowel(letter);
+        if vowel && !prev_vowel {
+            count += 1;
+        }
+        prev_vowel = vowel;
+    }
+    if letters.last() == Some(&'e') && count > 1 {
+        count -= 1;
+    }
+    if let [.., before, 'e', 's' | 'd'] = letters.as_slice()
+        && !is_vowel(*before)
+        && !matches!(before, 's' | 'x' | 'z' | 'c' | 'g' | 'h' | 't' | 'd')
+        && count > 1
+    {
+        count -= 1;
+    }
+    if let [.., before, 'l', 'e'] = letters.as_slice()
+        && !is_vowel(*before)
+    {
+        count += 1;
+    }
+    count.max(1)
+}
+
+const fn is_vowel(letter: char) -> bool {
+    matches!(letter, 'a' | 'e' | 'i' | 'o' | 'u' | 'y')
 }
 
 fn snippet(sentence: &str) -> Str {
