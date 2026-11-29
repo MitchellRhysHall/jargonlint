@@ -192,8 +192,9 @@ fn sentences_drop_code_links_and_list_marks() -> Result<()> {
 
 #[gtest]
 fn syllable_counts() -> Result<()> {
-    let expected: [(&str, usize); 9] = [
+    let expected: [(&str, usize); 10] = [
         ("create", 2),
+        ("Create", 2),
         ("jargonlint", 3),
         ("the", 1),
         ("make", 1),
