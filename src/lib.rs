@@ -1,16 +1,16 @@
 mod controllers;
 mod domain;
 mod infra;
+mod models;
 mod repos;
 mod services;
 
-pub use domain::enums::{Exit, Format, Problem};
-pub use domain::errors::{AppError, Cause, RunError};
-pub use domain::models::{
-    Cli, Config, ConsoleRepo, Dictionary, FileFindings, FilePath, FileRepo, Finding, Globs, Input,
-    Lazy, Lint, LintController, LintService, Log, Num, Prose, Readability, ReadingLevel, Report,
-    Sentence, Set, Source, SyllableRepo,
+pub use controllers::LintController;
+pub use domain::{FORMULAS, digits, sentences, snippet, split_words, strip_inline, syllables};
+pub use models::{
+    AppError, Cause, Cli, Config, Dictionary, Exit, FileFindings, FilePath, Finding, Format, Globs,
+    Input, Lazy, Lint, Log, Num, Problem, Prose, Readability, ReadingLevel, Report, RunError,
+    Sentence, Set, Source,
 };
-pub use domain::rules::{
-    FORMULAS, digits, sentences, snippet, split_words, strip_inline, syllables,
-};
+pub use repos::{ConsoleRepo, FileRepo, SyllableRepo};
+pub use services::LintService;

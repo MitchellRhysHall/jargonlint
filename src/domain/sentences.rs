@@ -1,5 +1,5 @@
 use super::strip_inline;
-use crate::Sentence;
+use crate::models::Sentence;
 
 pub fn sentences(markdown: &str) -> Vec<Sentence> {
     let mut found = Vec::new();

@@ -1,6 +1,6 @@
 use clap::Parser as _;
 
-use crate::Cli;
+use crate::models::Cli;
 
 impl Cli {
     pub fn from_env() -> Self {

@@ -1,5 +1,5 @@
 use super::syllables;
-use crate::{Num, ReadingLevel};
+use crate::models::{Num, ReadingLevel};
 
 pub const FORMULAS: usize = 5;
 

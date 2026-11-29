@@ -1,6 +1,9 @@
-use crate::{Dictionary, Lazy, SyllableRepo};
+use crate::models::{Dictionary, Lazy};
 
 static CMUDICT: Lazy<Dictionary> = Lazy::new(SyllableRepo::parse);
+
+#[derive(Debug)]
+pub struct SyllableRepo;
 
 impl SyllableRepo {
     pub(crate) fn count(word: &str) -> Option<usize> {

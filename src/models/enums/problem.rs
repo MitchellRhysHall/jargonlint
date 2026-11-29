@@ -1,4 +1,4 @@
-use crate::Num;
+use crate::models::Num;
 
 #[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Problem<'lint> {

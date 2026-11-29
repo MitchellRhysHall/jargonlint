@@ -21,7 +21,7 @@ ls-lint *args:
 inline-tests:
     ./.github/workflows/lint/inline-tests.sh
 
-# Structs only in src/domain/models, enums only in src/domain/enums or src/domain/errors, one per file
+# Structs only in src/models, enums only in src/models/enums or src/models/errors, one per file
 types:
     ./.github/workflows/lint/types.sh
 

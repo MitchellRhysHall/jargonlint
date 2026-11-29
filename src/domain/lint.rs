@@ -1,5 +1,5 @@
 use super::{FORMULAS, sentences, snippet, split_words};
-use crate::{
+use crate::models::{
     AppError, Config, FileFindings, FilePath, Finding, Globs, Lint, Num, Problem, Prose,
     ReadingLevel,
 };

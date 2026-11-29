@@ -1,4 +1,7 @@
-use crate::{AppError, FilePath, FileRepo, Globs, Report, Source};
+use crate::models::{AppError, FilePath, Globs, Report, Source};
+
+#[derive(Debug)]
+pub struct FileRepo;
 
 impl FileRepo {
     pub(crate) fn read(path: FilePath) -> AppError<Source> {

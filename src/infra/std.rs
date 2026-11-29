@@ -9,9 +9,10 @@ use std::path::PathBuf;
 use std::process::{ExitCode, Termination};
 use std::sync::LazyLock;
 
-use crate::{
-    AppError, Cause, Dictionary, Exit, FORMULAS, FilePath, Finding, Format, Lazy, Problem, Report,
-    RunError, Set, Source, digits,
+use crate::domain::{FORMULAS, digits};
+use crate::models::{
+    AppError, Cause, Dictionary, Exit, FilePath, Finding, Format, Lazy, Problem, Report, RunError,
+    Set, Source,
 };
 
 impl Display for Cause {

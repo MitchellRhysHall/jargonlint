@@ -1,7 +1,7 @@
 use thiserror::Error;
 
 use super::Cause;
-use crate::FilePath;
+use crate::models::FilePath;
 
 #[derive(Debug, Error)]
 pub enum RunError {

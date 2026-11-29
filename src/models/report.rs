@@ -1,5 +1,5 @@
 use super::FileFindings;
-use crate::Format;
+use crate::models::Format;
 
 #[derive(Debug)]
 pub struct Report<'run> {

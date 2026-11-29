@@ -2,7 +2,7 @@ use core::error::Error as _;
 use core::iter;
 use std::io;
 
-use crate::{Log, RunError};
+use crate::models::{Log, RunError};
 
 impl Log {
     pub(crate) fn failed(error: &RunError) {

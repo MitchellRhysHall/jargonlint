@@ -1,4 +1,4 @@
-use crate::SyllableRepo;
+use crate::repos::SyllableRepo;
 
 fn estimate(word: &str) -> usize {
     let letters: Vec<char> = word
