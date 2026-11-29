@@ -1,4 +1,4 @@
-use std::io::{self, Read as _};
+use std::io::{self, Read as _, Write as _};
 
 use crate::{AppError, Cause, ConsoleRepo, FilePath, RunError};
 
@@ -14,11 +14,13 @@ impl ConsoleRepo {
         Ok(text)
     }
 
-    pub(crate) fn stderr(line: &str) {
-        eprintln!("{line}");
-    }
-
-    pub(crate) fn stdout(text: &str) {
-        print!("{text}");
+    pub(crate) fn stdout(text: &str) -> AppError<()> {
+        io::stdout()
+            .lock()
+            .write_all(text.as_bytes())
+            .map_err(|source| RunError::Write {
+                path: FilePath::from("-"),
+                source: Cause(Box::new(source)),
+            })
     }
 }
