@@ -1,4 +1,3 @@
-use super::syllables;
 use crate::models::{Dictionary, Num, ReadingLevel};
 
 impl ReadingLevel {
@@ -21,7 +20,7 @@ impl ReadingLevel {
     }
 
     pub fn grades(sentence: &str, dictionary: &Dictionary) -> [Num; Self::FORMULAS] {
-        let level = Self::new(sentence, dictionary);
+        let level = dictionary.level(sentence);
         [
             level.flesch_kincaid(),
             level.gunning_fog(),
@@ -33,34 +32,6 @@ impl ReadingLevel {
 
     fn gunning_fog(&self) -> Num {
         Num::decimal(4, -1) * (Num::from(100) * (&self.polysyllables / &self.words) + &self.words)
-    }
-
-    fn new(sentence: &str, dictionary: &Dictionary) -> Self {
-        let words: Vec<&str> = sentence
-            .split_whitespace()
-            .filter(|word| word.chars().any(char::is_alphabetic))
-            .collect();
-        Self {
-            letters: Num::from(
-                words
-                    .iter()
-                    .map(|word| word.chars().filter(|ch| ch.is_alphabetic()).count())
-                    .sum::<usize>(),
-            ),
-            polysyllables: Num::from(
-                words
-                    .iter()
-                    .filter(|word| syllables(word, dictionary) >= 3)
-                    .count(),
-            ),
-            syllables: Num::from(
-                words
-                    .iter()
-                    .map(|word| syllables(word, dictionary))
-                    .sum::<usize>(),
-            ),
-            words: Num::from(words.len().max(1)),
-        }
     }
 
     fn smog(&self) -> Num {

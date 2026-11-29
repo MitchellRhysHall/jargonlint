@@ -3,7 +3,7 @@ use core::fmt::Write as _;
 use googletest::prelude::*;
 use jargonlint::{
     Config, FileFindings, FilePath, Finding, Format, Globs, Lint, Num, Problem, Prose,
-    ReadingLevel, Report, Sentence, Set, Str, StrBuf, SyllableRepo, syllables,
+    ReadingLevel, Report, Sentence, Set, Str, StrBuf, SyllableRepo,
 };
 
 fn report(files: &[FileFindings<'_>], format: Format) -> Result<Str> {
@@ -205,7 +205,7 @@ fn syllable_counts() -> Result<()> {
     ];
     let counts: Vec<(&str, usize)> = expected
         .iter()
-        .map(|&(word, _)| (word, syllables(word, SyllableRepo::dictionary())))
+        .map(|&(word, _)| (word, SyllableRepo::dictionary().syllables(word)))
         .collect();
     verify_that!(counts, eq(&expected))
 }
