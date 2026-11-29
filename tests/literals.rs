@@ -108,7 +108,7 @@ fn gate_flags_planted_literals() -> Result<()> {
             let word = "x";
             let zero = 0;
             let one = 1;
-            let text = include_str!("../assets/rules.toml");
+            let text = include_str!("../assets/defaults.toml");
             tracing::error!("failed {five}");
             let dot = matches!(ch, '.' | '!');
             let field = out.0;
@@ -132,7 +132,5 @@ fn src_has_no_literals() -> Result<()> {
         write!(name, "{}", file.strip_prefix(root).or_fail()?.display()).or_fail()?;
         found.extend(literals(name.as_str(), &source)?);
     }
-    verify_that!(found, is_empty()).failure_message(
-        "move each value to assets/defaults.toml (settings) or assets/rules.toml (definitions)",
-    )
+    verify_that!(found, is_empty()).failure_message("move each value to assets/defaults.toml")
 }

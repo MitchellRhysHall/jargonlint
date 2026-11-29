@@ -1,6 +1,6 @@
 words = [
     "about", "above", "actual", "adds", "after", "against", "alias", "alloc",
-    "allow", "allowed", "alphabetic", "also", "always", "analyzer", "another", "apache",
+    "allow", "allowed", "alphabetic", "also", "always", "analyzer", "another", "apache", "append",
     "apostrophe", "apostrophes", "approximation", "arbitrary", "args", "arithmetic", "ascii",
     "assert", "assets", "attributes", "automated", "back", "backslash", "banning", "base",
     "based", "because", "before", "below", "bench", "bencher", "benches",

@@ -278,3 +278,38 @@ fn unknown_config_key_is_rejected() -> Result<()> {
     write!(text, "{source}").or_fail()?;
     verify_that!(text.as_str(), contains_substring("unknown field"))
 }
+
+#[gtest]
+fn user_config_overrides_rules() -> Result<()> {
+    let config =
+        config("include = []\nwords = []\n[rules.text]\nsentence_ends = \".\"\n").or_fail()?;
+    verify_that!(config.rules.text.sentence_ends.as_ref(), eq("."))?;
+    verify_that!(config.rules.formulas.fog_weight, eq(&Num::decimal(4, -1)))
+}
+
+#[gtest]
+fn unknown_rules_key_is_rejected() -> Result<()> {
+    let error = config("include = []\nwords = []\n[rules.formulas]\nsilent = 1\n")
+        .err()
+        .or_fail()?;
+    let mut text = StrBuf::new();
+    let source = Error::source(&error).or_fail()?;
+    write!(text, "{source}").or_fail()?;
+    verify_that!(text.as_str(), contains_substring("unknown field"))
+}
+
+#[gtest]
+fn exit_failed_must_not_shadow_clean_or_findings() -> Result<()> {
+    let code = |value: &str| {
+        let mut text = StrBuf::new();
+        text.push_str("include = []\nwords = []\n[rules]\nexit_failed = ");
+        text.push_str(value);
+        text.push_str("\n");
+        config(text.as_str())
+            .map(|config| config.rules.exit_failed)
+            .ok()
+    };
+    verify_that!(code("0"), eq(None))?;
+    verify_that!(code("1"), eq(None))?;
+    verify_that!(code("7"), eq(Some(7)))
+}

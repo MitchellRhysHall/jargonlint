@@ -33,5 +33,10 @@ Each setting has a default in `assets/defaults.toml`. A key in
 
 `include` and `words` must be set in the config.
 
+The `[rules]` table sets the formulas and the syllable, text and file
+rules. You can set each one in `jargonlint.toml` too. Only
+`rules.files.config` keeps its default, because it names the config file.
+An `exit_failed` of 0 or 1 is rejected.
+
 Exit code 0 means clean, 1 means findings, and 2 means a config, read or
 write error.
