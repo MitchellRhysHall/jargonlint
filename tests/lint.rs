@@ -9,7 +9,7 @@ use jargonlint::{
 #[test]
 fn grades_match_hand_counts() {
     let [kincaid, fog, smog, coleman, ari] =
-        ReadingLevel::all("The service restarts when the config file changes.");
+        ReadingLevel::grades("The service restarts when the config file changes.");
     assert_eq!(kincaid, Num::decimal(523, -2), "Flesch-Kincaid");
     assert_eq!(fog, Num::decimal(32, -1), "Gunning fog");
     assert_eq!(smog, Num::decimal(31291, -4), "SMOG");
