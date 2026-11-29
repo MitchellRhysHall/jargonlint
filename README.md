@@ -59,7 +59,9 @@ Each setting has a default in `assets/defaults.toml`. A key in
 | `readability.grade` | `9` | `--grade` |
 | `readability.threshold` | `3` | `--threshold` |
 | `readability.min_words` | `5` | `--min-words` |
+| `include` | `**/*.md` | |
 | `readability.files` | none | |
-| `exclude`, `symbols` | none | |
+| `exclude`, `symbols`, `words` | none | |
 
-`include` and `words` must be set in the config.
+With no `jargonlint.toml`, the defaults apply and every word of four or more
+letters is a finding.

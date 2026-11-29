@@ -95,11 +95,11 @@ fn build(config: Config) -> AppError<Lint> {
 }
 
 fn config(input: &mut Input, overrides: Overrides, builtin: &Rules) -> AppError<Config> {
-    let config_path = input
-        .config
-        .take()
-        .map_or_else(|| FilePath::from(builtin.files.config.as_ref()), FilePath);
-    let mut config = Config::layered(SettingsRepo::defaults(), FileRepo::read(config_path)?)?;
+    let user = match input.config.take() {
+        Some(path) => FileRepo::read(FilePath(path))?,
+        None => FileRepo::read_or_empty(FilePath::from(builtin.files.config.as_ref()))?,
+    };
+    let mut config = Config::layered(SettingsRepo::defaults(), user)?;
     apply(&mut config, overrides);
     config.exclude.append(&mut input.ignore_patterns);
     Ok(config)

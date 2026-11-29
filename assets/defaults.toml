@@ -1,8 +1,10 @@
 exclude = []
 format = "stylish"
+include = ["**/*.md"]
 min_word_length = 4
 snippet_chars = 60
 symbols = []
+words = []
 
 [readability]
 files = []

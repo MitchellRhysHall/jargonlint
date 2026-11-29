@@ -2,7 +2,7 @@ use core::error::Error as _;
 use core::iter;
 use std::io;
 
-use crate::models::{Log, RunError};
+use crate::models::{FilePath, Log, RunError};
 
 impl Log {
     pub(crate) fn failed(error: &RunError) {
@@ -20,5 +20,9 @@ impl Log {
             .with_level(false)
             .try_init()
             .ok();
+    }
+
+    pub(crate) fn no_config(path: &FilePath) {
+        tracing::warn!("jargonlint: no {path} found, so the defaults apply");
     }
 }

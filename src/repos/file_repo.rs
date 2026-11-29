@@ -8,6 +8,10 @@ impl FileRepo {
         path.read()
     }
 
+    pub(crate) fn read_or_empty(path: FilePath) -> AppError<Source> {
+        path.read_or_empty()
+    }
+
     pub(crate) fn walk(
         globs: Globs,
         files: &FileRules,
