@@ -88,3 +88,9 @@ jobs:
 
       - name: Clippy
         run: cargo clippy --all-targets --locked -- -D warnings
+
+      - name: Tests
+        run: cargo test --locked
+
+      - name: Lint own repo
+        run: cargo run --locked --release
