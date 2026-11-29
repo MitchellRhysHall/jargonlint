@@ -5,7 +5,12 @@ use phf::Map;
 use crate::models::{Dictionary, Num, ReadingLevel, Rules, Str, SyllableRules};
 
 impl Dictionary {
-    pub(crate) fn level(&self, sentence: &str, rules: &Rules) -> ReadingLevel {
+    pub(crate) fn level(
+        &self,
+        sentence: &str,
+        rules: &Rules,
+        estimate: fn(&str, &SyllableRules) -> usize,
+    ) -> ReadingLevel {
         let count = |value| Num::count(value, rules.precision);
         let words: Vec<&str> = sentence
             .split_whitespace()
@@ -13,7 +18,7 @@ impl Dictionary {
             .collect();
         let (total, polysyllables) = words
             .iter()
-            .map(|word| self.syllables(word, &rules.syllables))
+            .map(|word| self.syllables(word, &rules.syllables, estimate))
             .fold((usize::MIN, usize::MIN), |(total, many), syllables| {
                 (
                     total + syllables,
@@ -45,7 +50,12 @@ impl Dictionary {
         })
     }
 
-    pub fn syllables(&self, word: &str, rules: &SyllableRules) -> usize {
+    pub fn syllables(
+        &self,
+        word: &str,
+        rules: &SyllableRules,
+        estimate: fn(&str, &SyllableRules) -> usize,
+    ) -> usize {
         let found = if word.is_ascii() && !word.bytes().any(|byte| byte.is_ascii_uppercase()) {
             self.0.get(word)
         } else {
@@ -56,34 +66,4 @@ impl Dictionary {
             None => estimate(word, rules),
         }
     }
-}
-
-fn estimate(word: &str, rules: &SyllableRules) -> usize {
-    let letters: Vec<char> = word
-        .chars()
-        .filter(char::is_ascii_alphabetic)
-        .map(|ch| ch.to_ascii_lowercase())
-        .collect();
-    let vowel = |letter: &char| rules.vowels.contains(letter);
-    let mut count = letters
-        .iter()
-        .scan(false, |prev, letter| {
-            let starts = vowel(letter) && !*prev;
-            *prev = vowel(letter);
-            Some(starts)
-        })
-        .filter(|starts| *starts)
-        .count();
-    count -= usize::from(letters.last() == Some(&rules.silent) && count > rules.least);
-    if let [.., before, middle, last] = letters.as_slice() {
-        count -= usize::from(
-            *middle == rules.silent
-                && rules.plural_ends.contains(last)
-                && !vowel(before)
-                && !rules.keep_before.contains(before)
-                && count > rules.least,
-        );
-        count += usize::from(*middle == rules.before_le && *last == rules.silent && !vowel(before));
-    }
-    count.max(rules.least)
 }

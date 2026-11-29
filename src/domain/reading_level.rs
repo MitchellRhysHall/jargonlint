@@ -1,4 +1,4 @@
-use crate::models::{Dictionary, Formulas, Num, ReadingLevel, Rules};
+use crate::models::{Dictionary, Formulas, Num, ReadingLevel, Rules, SyllableRules};
 
 impl ReadingLevel {
     fn automated_readability(&self, rules: &Formulas) -> Num {
@@ -19,7 +19,7 @@ impl ReadingLevel {
     }
 
     pub fn grades(sentence: &str, dictionary: &Dictionary, rules: &Rules) -> Vec<Num> {
-        let level = dictionary.level(sentence, rules);
+        let level = dictionary.level(sentence, rules, estimate);
         let formulas = &rules.formulas;
         vec![
             level.flesch_kincaid(formulas),
@@ -37,4 +37,38 @@ impl ReadingLevel {
     fn smog(&self, rules: &Formulas) -> Num {
         &rules.smog_weight * (&self.polysyllables * &rules.smog_sample).sqrt() + &rules.smog_offset
     }
+
+    pub fn syllables(word: &str, dictionary: &Dictionary, rules: &SyllableRules) -> usize {
+        dictionary.syllables(word, rules, estimate)
+    }
+}
+
+fn estimate(word: &str, rules: &SyllableRules) -> usize {
+    let letters: Vec<char> = word
+        .chars()
+        .filter(char::is_ascii_alphabetic)
+        .map(|ch| ch.to_ascii_lowercase())
+        .collect();
+    let vowel = |letter: &char| rules.vowels.contains(letter);
+    let mut count = letters
+        .iter()
+        .scan(false, |prev, letter| {
+            let starts = vowel(letter) && !*prev;
+            *prev = vowel(letter);
+            Some(starts)
+        })
+        .filter(|starts| *starts)
+        .count();
+    count -= usize::from(letters.last() == Some(&rules.silent) && count > rules.least);
+    if let [.., before, middle, last] = letters.as_slice() {
+        count -= usize::from(
+            *middle == rules.silent
+                && rules.plural_ends.contains(last)
+                && !vowel(before)
+                && !rules.keep_before.contains(before)
+                && count > rules.least,
+        );
+        count += usize::from(*middle == rules.before_le && *last == rules.silent && !vowel(before));
+    }
+    count.max(rules.least)
 }
