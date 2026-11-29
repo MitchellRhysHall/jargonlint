@@ -6,7 +6,7 @@ pub enum Problem<'lint> {
         mean: Num,
         over: usize,
         limit: &'lint Num,
-        snippet: Str,
+        sentence: Str,
     },
     Symbol(char),
     UnknownWord(Str),

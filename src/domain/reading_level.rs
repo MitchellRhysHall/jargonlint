@@ -1,9 +1,9 @@
 use super::syllables;
 use crate::models::{Dictionary, Num, ReadingLevel};
 
-pub const FORMULAS: usize = 5;
-
 impl ReadingLevel {
+    pub const FORMULAS: usize = 5;
+
     fn automated_readability(&self) -> Num {
         Num::decimal(471, -2) * (&self.letters / &self.words) + Num::decimal(5, -1) * &self.words
             - Num::decimal(2143, -2)
@@ -20,7 +20,7 @@ impl ReadingLevel {
             - Num::decimal(1559, -2)
     }
 
-    pub fn grades(sentence: &str, dictionary: &Dictionary) -> [Num; FORMULAS] {
+    pub fn grades(sentence: &str, dictionary: &Dictionary) -> [Num; Self::FORMULAS] {
         let level = Self::new(sentence, dictionary);
         [
             level.flesch_kincaid(),

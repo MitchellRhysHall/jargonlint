@@ -33,7 +33,7 @@ commits range="HEAD":
 infra:
     ./.github/workflows/lint/infra.sh
 
-# Domain uses only models; repos, services and controllers only the layers below them
+# Domain and infra use only models; repos, services and controllers only the layers below them
 layers:
     ./.github/workflows/lint/layers.sh
 

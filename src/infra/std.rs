@@ -13,11 +13,12 @@ use std::process::{ExitCode, Termination};
 use std::string::FromUtf8Error;
 use std::sync::LazyLock;
 
-use crate::domain::{FORMULAS, digits};
 use crate::models::{
-    AppError, Cause, Dictionary, Exit, FilePath, Finding, Format, Lazy, Problem, Report, RunError,
-    Set, Source, Str, StrBuf,
+    AppError, Cause, Dictionary, Exit, FilePath, Finding, Format, Lazy, Problem, ReadingLevel,
+    Report, RunError, Set, Source, Str, StrBuf,
 };
+
+const SNIPPET_CHARS: usize = 60;
 
 impl Display for Cause {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
@@ -138,10 +139,12 @@ impl Display for Problem<'_> {
                 mean,
                 over,
                 limit,
-                snippet,
+                sentence,
             } => write!(
                 f,
-                "grade {mean:.1} ({over}/{FORMULAS} formulas over {limit}): \"{snippet}\""
+                "grade {mean:.1} ({over}/{} formulas over {limit}): \"{}\"",
+                ReadingLevel::FORMULAS,
+                snippet(sentence)
             ),
             Self::Symbol(symbol) => write!(f, "symbol '{symbol}' not allowed"),
             Self::UnknownWord(word) => write!(f, "unknown word \"{word}\""),
@@ -324,4 +327,23 @@ impl fmt::Write for StrBuf {
         self.0.push_str(s);
         Ok(())
     }
+}
+
+fn digits(value: usize) -> usize {
+    value
+        .checked_ilog10()
+        .and_then(|log| usize::try_from(log).ok())
+        .map_or(1, |log| log + 1)
+}
+
+fn snippet(sentence: &str) -> Str {
+    let mut short = StrBuf::new();
+    sentence
+        .chars()
+        .take(SNIPPET_CHARS)
+        .for_each(|ch| short.push(ch));
+    if sentence.chars().count() > SNIPPET_CHARS {
+        short.push('\u{2026}');
+    }
+    short.take()
 }

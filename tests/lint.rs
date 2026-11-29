@@ -3,8 +3,8 @@ use core::fmt::Write as _;
 use googletest::prelude::*;
 use jargonlint::{
     Config, FileFindings, FilePath, Finding, Format, Globs, Lint, Num, Problem, Prose,
-    ReadingLevel, Report, Set, Str, StrBuf, SyllableRepo, sentences, snippet, split_words,
-    strip_inline, syllables,
+    ReadingLevel, Report, Set, Str, StrBuf, SyllableRepo, sentences, split_words, strip_inline,
+    syllables,
 };
 
 fn report(files: &[FileFindings<'_>], format: Format) -> Result<Str> {
@@ -93,7 +93,7 @@ fn report_formats() -> Result<()> {
                     mean: Num::decimal(105, -1),
                     over: 4,
                     limit: &limit,
-                    snippet: Str::from("Long one."),
+                    sentence: Str::from("Long one."),
                 },
             }],
         },
@@ -134,11 +134,28 @@ fn sentences_skip_code_tables_and_front_matter() -> Result<()> {
 }
 
 #[gtest]
-fn snippet_cuts_long_sentences() -> Result<()> {
+fn grade_findings_cut_long_sentences() -> Result<()> {
+    let limit = Num::from(9);
     let mut long = StrBuf::new();
     (0..20).for_each(|_| long.push_str("word "));
-    verify_that!(snippet("Short one."), eq("Short one."))?;
-    verify_that!(snippet(long.as_str()), ends_with("\u{2026}"))
+    let mut expected = StrBuf::new();
+    expected.push_str("a.md:1:1: grade 10.0 (5/5 formulas over 9): \"");
+    (0..12).for_each(|_| expected.push_str("word "));
+    expected.push_str("\u{2026}\"\n");
+    let files = [FileFindings {
+        path: FilePath::from("a.md"),
+        findings: vec![Finding {
+            line: 1,
+            col: 1,
+            problem: Problem::Grade {
+                mean: Num::from(10),
+                over: 5,
+                limit: &limit,
+                sentence: long.take(),
+            },
+        }],
+    }];
+    verify_that!(report(&files, Format::Unix)?, eq(expected.as_str()))
 }
 
 #[gtest]
