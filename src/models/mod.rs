@@ -9,8 +9,8 @@ pub(crate) use config::Defaults;
 pub use config::{Config, FileRules, Formulas, Readability, Rules, SyllableRules, TextRules};
 pub use enums::{Format, Problem};
 pub use errors::{AppError, Cause, RunError};
-pub use requests::{Cli, Input, Overrides};
-pub use responses::Exit;
+pub use requests::{Input, LintRequest, Overrides};
+pub use responses::LintResponse;
 pub use structs::{
     Dictionary, FileFindings, FilePath, Finding, Globs, Lint, Log, Num, Paragraph, Prose,
     ReadingLevel, Report, Sentence, Set, Source, Str, StrBuf,

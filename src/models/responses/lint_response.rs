@@ -1,5 +1,5 @@
 #[derive(Clone, Copy, Debug)]
-pub enum Exit {
+pub enum LintResponse {
     Broken,
     Clean,
     Failed(u8),

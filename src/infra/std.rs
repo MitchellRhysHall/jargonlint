@@ -17,8 +17,8 @@ use std::process::{ExitCode, Termination};
 use std::string::FromUtf8Error;
 
 use crate::models::{
-    AppError, Cause, Exit, FileFindings, FilePath, Finding, Format, Num, Problem, Report, RunError,
-    Set, Source, Str, StrBuf, TextRules,
+    AppError, Cause, FileFindings, FilePath, Finding, Format, LintResponse, Num, Problem, Report,
+    RunError, Set, Source, Str, StrBuf, TextRules,
 };
 
 impl Display for Cause {
@@ -30,16 +30,6 @@ impl Display for Cause {
 impl Error for Cause {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
         self.0.source()
-    }
-}
-
-impl Termination for Exit {
-    fn report(self) -> ExitCode {
-        match self {
-            Self::Clean => ExitCode::SUCCESS,
-            Self::Broken | Self::Findings => ExitCode::FAILURE,
-            Self::Failed(code) => ExitCode::from(code),
-        }
     }
 }
 
@@ -104,6 +94,16 @@ impl Display for FilePath {
 impl From<&str> for FilePath {
     fn from(path: &str) -> Self {
         Self(PathBuf::from(path))
+    }
+}
+
+impl Termination for LintResponse {
+    fn report(self) -> ExitCode {
+        match self {
+            Self::Clean => ExitCode::SUCCESS,
+            Self::Broken | Self::Findings => ExitCode::FAILURE,
+            Self::Failed(code) => ExitCode::from(code),
+        }
     }
 }
 

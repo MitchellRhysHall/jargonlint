@@ -1,8 +1,8 @@
 use clap::Parser as _;
 
-use crate::models::Cli;
+use crate::models::LintRequest;
 
-impl Cli {
+impl LintRequest {
     pub fn from_env() -> Self {
         Self::parse()
     }
