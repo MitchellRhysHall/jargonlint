@@ -165,7 +165,9 @@ fn strip_inline_drops_code_and_links() -> Result<()> {
 
 #[gtest]
 fn syllable_counts() -> Result<()> {
-    let expected: [(&str, usize); 7] = [
+    let expected: [(&str, usize); 9] = [
+        ("create", 2),
+        ("jargonlint", 3),
         ("the", 1),
         ("make", 1),
         ("table", 2),
