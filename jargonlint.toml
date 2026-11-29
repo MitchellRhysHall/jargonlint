@@ -96,6 +96,8 @@ words = [
     "absolute", "applies", "area", "child", "created", "exists", "exits", "part", "piped",
     "prints", "reports", "spawn", "status", "stdio", "symlink", "symlinked", "tmpdir",
     "unreadable", "wait",
+    "english", "extremely", "fast", "fill", "fixed", "holds", "jargon", "know",
+    "linter", "love", "stray", "they", "works",
 ]
 symbols = []
 min_word_length = 4
