@@ -1,0 +1,9 @@
+ls:
+  .dir: kebab-case
+  .*: kebab-case
+  .md: SCREAMING_SNAKE_CASE
+  .rs: snake_case
+ignore:
+  - Cargo.toml
+  - Cargo.lock
+  - .githooks
