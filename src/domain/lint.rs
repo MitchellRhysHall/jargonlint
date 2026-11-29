@@ -1,6 +1,5 @@
 use crate::models::{
-    AppError, Config, Dictionary, FileFindings, FilePath, Finding, Globs, Lint, Num, Problem,
-    Prose, ReadingLevel, Sentence, Str,
+    FileFindings, FilePath, Finding, Lint, Num, Problem, ReadingLevel, Sentence, Str,
 };
 
 const MIN_WORDS: usize = 5;
@@ -52,29 +51,6 @@ impl Lint {
                 }
             }
         }
-        findings.sort();
-        FileFindings { path, findings }
-    }
-
-    pub(crate) fn new(config: Config, dictionary: &'static Dictionary) -> AppError<Self> {
-        let prose = match config.readability {
-            Some(readability) => Some(Prose {
-                files: Globs::new(&readability.files, &[])?,
-                grade: readability.grade,
-                threshold: readability.threshold,
-            }),
-            None => None,
-        };
-        Ok(Self {
-            dictionary,
-            min_word_length: config.min_word_length,
-            prose,
-            symbols: config.symbols.into_iter().collect(),
-            words: config
-                .words
-                .iter()
-                .map(|word| Str::lowercase(word))
-                .collect(),
-        })
+        FileFindings::new(path, findings)
     }
 }

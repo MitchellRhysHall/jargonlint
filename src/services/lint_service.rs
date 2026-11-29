@@ -1,4 +1,7 @@
-use crate::models::{AppError, Cli, Config, FileFindings, FilePath, Format, Globs, Lint, Report};
+use crate::models::{
+    AppError, Cli, Config, Dictionary, FileFindings, FilePath, Format, Globs, Lint, Prose, Report,
+    Str,
+};
 use crate::repos::{ConsoleRepo, FileRepo, SyllableRepo};
 
 #[derive(Debug)]
@@ -21,13 +24,13 @@ impl LintService {
                     .stdin_filename
                     .map_or_else(|| FilePath::from("<text>"), FilePath),
             )?;
-            let lint = Lint::new(config, SyllableRepo::dictionary())?;
+            let lint = build(config, SyllableRepo::dictionary())?;
             files.push(lint.check(source.path, &source.text));
             return report(&files, format, output);
         }
         let roots: Vec<FilePath> = input.paths.into_iter().map(FilePath).collect();
         let paths = FileRepo::walk(Globs::new(&config.include, &config.exclude)?, &roots)?;
-        let lint = Lint::new(config, SyllableRepo::dictionary())?;
+        let lint = build(config, SyllableRepo::dictionary())?;
         for path in paths {
             let source = FileRepo::read(path)?;
             let found = lint.check(source.path, &source.text);
@@ -38,6 +41,28 @@ impl LintService {
         files.sort_by(|left, right| left.path.cmp(&right.path));
         report(&files, format, output)
     }
+}
+
+fn build(config: Config, dictionary: &'static Dictionary) -> AppError<Lint> {
+    let prose = match config.readability {
+        Some(readability) => Some(Prose {
+            files: Globs::new(&readability.files, &[])?,
+            grade: readability.grade,
+            threshold: readability.threshold,
+        }),
+        None => None,
+    };
+    Ok(Lint {
+        dictionary,
+        min_word_length: config.min_word_length,
+        prose,
+        symbols: config.symbols.into_iter().collect(),
+        words: config
+            .words
+            .iter()
+            .map(|word| Str::lowercase(word))
+            .collect(),
+    })
 }
 
 fn report(files: &[FileFindings<'_>], format: Format, output: Option<FilePath>) -> AppError<bool> {

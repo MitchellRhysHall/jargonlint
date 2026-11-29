@@ -14,8 +14,8 @@ use std::string::FromUtf8Error;
 use std::sync::LazyLock;
 
 use crate::models::{
-    AppError, Cause, Dictionary, Exit, FilePath, Finding, Format, Lazy, Num, Problem, ReadingLevel,
-    Report, RunError, Set, Source, Str, StrBuf,
+    AppError, Cause, Dictionary, Exit, FileFindings, FilePath, Finding, Format, Lazy, Num, Problem,
+    ReadingLevel, Report, RunError, Set, Source, Str, StrBuf,
 };
 
 const SNIPPET_CHARS: usize = 60;
@@ -84,6 +84,13 @@ impl Termination for Exit {
             Self::Findings => ExitCode::from(1),
             Self::Failed => ExitCode::from(2),
         }
+    }
+}
+
+impl<'lint> FileFindings<'lint> {
+    pub fn new(path: FilePath, mut findings: Vec<Finding<'lint>>) -> Self {
+        findings.sort();
+        Self { path, findings }
     }
 }
 
