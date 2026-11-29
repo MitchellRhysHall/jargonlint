@@ -77,6 +77,9 @@ jobs:
       - name: Shell scripts
         run: ./.github/workflows/lint/shellcheck.sh
 
+      - name: No inline lint exemptions
+        run: ./.github/workflows/lint/exemptions.sh
+
       - name: Format
         run: cargo fmt --check
 

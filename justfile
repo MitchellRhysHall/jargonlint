@@ -5,7 +5,7 @@ default:
     @just --list
 
 # Every tree-wide lint
-lint: uncomment ls-lint inline-tests types infra shellcheck
+lint: uncomment ls-lint inline-tests types infra shellcheck exemptions
 
 # Refuse comments in code files
 [positional-arguments]
@@ -36,3 +36,7 @@ infra:
 # Lint shell scripts with every ShellCheck check on
 shellcheck:
     ./.github/workflows/lint/shellcheck.sh
+
+# Refuse inline lint exemptions and #[must_use]
+exemptions:
+    ./.github/workflows/lint/exemptions.sh
