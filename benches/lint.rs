@@ -39,7 +39,7 @@ fn bench(criterion: &mut Criterion) {
         })
         .bench_function("grades", |bencher| {
             bencher.iter(|| {
-                ReadingLevel::all(black_box(
+                ReadingLevel::grades(black_box(
                     "The service restarts when the config file changes.",
                 ))
             });
