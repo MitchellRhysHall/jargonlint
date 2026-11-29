@@ -244,7 +244,12 @@ fn syllable_counts() -> Result<()> {
     let dictionary = SyllableRepo::dictionary();
     let counts: Vec<(&str, usize)> = expected
         .iter()
-        .map(|&(word, _)| (word, dictionary.syllables(word, &rules.syllables)))
+        .map(|&(word, _)| {
+            (
+                word,
+                ReadingLevel::syllables(word, dictionary, &rules.syllables),
+            )
+        })
         .collect();
     verify_that!(counts, eq(&expected))
 }
