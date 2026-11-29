@@ -13,17 +13,8 @@ fn bench(criterion: &mut Criterion) {
         return;
     };
     let dictionary = SyllableRepo::dictionary();
-    let words: Set<Str> = [CODE, PROSE]
-        .iter()
-        .flat_map(|text| text.lines())
-        .flat_map(|line| Str::words(line, &rules.text))
-        .map(|(_, word)| word)
-        .collect();
-    let Ok(rules_for_lint) = SettingsRepo::rules() else {
-        return;
-    };
-    let lint = Lint {
-        dictionary: SyllableRepo::dictionary(),
+    let mut lint = Lint {
+        dictionary,
         min_word_length: 4,
         prose: Globs::new(&rules.files, &[Str::from("*.md")], &[])
             .ok()
@@ -33,11 +24,17 @@ fn bench(criterion: &mut Criterion) {
                 min_words: 5,
                 threshold: 3,
             }),
-        rules: rules_for_lint,
+        rules,
         snippet_chars: 60,
         symbols: Set::new(),
-        words,
+        words: Set::new(),
     };
+    lint.words = [CODE, PROSE]
+        .iter()
+        .flat_map(|text| text.lines())
+        .flat_map(|line| Str::words(line, &lint.rules.text))
+        .map(|(_, word)| word)
+        .collect();
     let _: &mut Criterion = criterion
         .bench_function("check code", |bencher| {
             bencher.iter(|| lint.check(FilePath::from("lib.rs"), black_box(CODE)));
@@ -46,14 +43,14 @@ fn bench(criterion: &mut Criterion) {
             bencher.iter(|| lint.check(FilePath::from("README.md"), black_box(PROSE)));
         })
         .bench_function("sentences", |bencher| {
-            bencher.iter(|| Sentence::parse(black_box(PROSE), &rules.text));
+            bencher.iter(|| Sentence::parse(black_box(PROSE), &lint.rules.text));
         })
         .bench_function("grades", |bencher| {
             bencher.iter(|| {
                 ReadingLevel::grades(
                     black_box("The service restarts when the config file changes."),
                     dictionary,
-                    &rules,
+                    &lint.rules,
                 )
             });
         });
