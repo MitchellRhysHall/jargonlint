@@ -43,7 +43,10 @@ impl<Rhs: Borrow<Num>> Add<Rhs> for &Num {
 }
 
 impl<'de> Deserialize<'de> for Num {
-    fn deserialize<De: Deserializer<'de>>(deserializer: De) -> Result<Self, De::Error> {
+    fn deserialize<De>(deserializer: De) -> Result<Self, De::Error>
+    where
+        De: Deserializer<'de>,
+    {
         let value = f64::deserialize(deserializer)?;
         if !value.is_finite() {
             return Err(De::Error::custom("number must be finite"));
@@ -117,7 +120,10 @@ impl<Rhs: Borrow<Num>> Sub<Rhs> for &Num {
 }
 
 impl Sum for Num {
-    fn sum<Iter: Iterator<Item = Self>>(iter: Iter) -> Self {
+    fn sum<Iter>(iter: Iter) -> Self
+    where
+        Iter: Iterator<Item = Self>,
+    {
         iter.fold(Self::from(0_usize), |total, value| total + value)
     }
 }
