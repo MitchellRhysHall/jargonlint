@@ -93,6 +93,7 @@ words = [
     "polysyllable", "prefix", "proc", "punct", "quoted", "reach", "rename", "root",
     "sample", "scan", "setting", "settings", "slot", "span", "stream", "template",
     "templates", "tree", "trees", "user", "variant", "vowels", "weight", "wins", "zero",
+    "area", "created",
 ]
 symbols = []
 min_word_length = 4
