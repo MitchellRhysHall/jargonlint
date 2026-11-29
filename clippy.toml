@@ -55,6 +55,19 @@ disallowed-macros = [
 ]
 
 disallowed-methods = [
+    { path = "std::fs::read_to_string", reason = "use Str" },
+    { path = "std::io::BufRead::read_line", reason = "use Str" },
+    { path = "std::io::Read::read_to_string", reason = "use Str" },
+    { path = "std::io::read_to_string", reason = "use Str" },
+    { path = "slice::concat", reason = "use Str" },
+    { path = "slice::join", reason = "use Str" },
+    { path = "str::repeat", reason = "use Str" },
+    { path = "str::replace", reason = "use Str" },
+    { path = "str::replacen", reason = "use Str" },
+    { path = "str::to_ascii_lowercase", reason = "use Str" },
+    { path = "str::to_ascii_uppercase", reason = "use Str" },
+    { path = "str::to_lowercase", reason = "use Str" },
+    { path = "str::to_uppercase", reason = "use Str" },
     { path = "alloc::borrow::ToOwned::to_owned", reason = "move, borrow, or convert with From" },
     { path = "alloc::string::ToString::to_string", reason = "write the Display value to its sink" },
     { path = "core::clone::Clone::clone", reason = "move or borrow" },
