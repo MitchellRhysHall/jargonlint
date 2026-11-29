@@ -85,6 +85,14 @@ words = [
     "while", "whitelist", "whitespace", "whole", "width", "windows", "with",
     "within", "without", "word", "words", "would", "write", "writeln", "writer", "written",
     "wrods", "yaml",
+    "apply", "attribute", "base", "both", "bracket", "broken", "built", "builtin",
+    "column", "comment", "definitions", "delimiter", "escape", "extension", "failure",
+    "fewer", "five", "flag", "flags", "gate", "ident", "joiner", "keep", "labelled",
+    "labels", "layered", "least", "literals", "locations", "manifest", "merge",
+    "merged", "middle", "names", "negate", "newline", "percent", "planted", "plural",
+    "polysyllable", "prefix", "proc", "punct", "quoted", "reach", "rename", "root",
+    "sample", "scan", "setting", "settings", "slot", "span", "stream", "template",
+    "templates", "tree", "trees", "user", "variant", "vowels", "weight", "wins", "zero",
 ]
 symbols = []
 min_word_length = 4
