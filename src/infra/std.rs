@@ -3,10 +3,12 @@ use core::fmt::{self, Display, Formatter};
 use core::hash::Hash;
 use std::collections::HashSet;
 use std::ffi::OsString;
+use std::fs;
+use std::io::{self, Read as _, Write as _};
 use std::path::PathBuf;
 use std::process::{ExitCode, Termination};
 
-use crate::{Cause, Exit, FilePath, Finding, RunError, Set};
+use crate::{AppError, Cause, Exit, FilePath, Finding, RunError, Set};
 
 impl Display for Cause {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
@@ -27,6 +29,43 @@ impl Termination for Exit {
             Self::Findings => ExitCode::from(1),
             Self::Failed => ExitCode::from(2),
         }
+    }
+}
+
+impl FilePath {
+    pub(crate) fn read(&self) -> AppError<String> {
+        fs::read_to_string(&self.0).map_err(|source| RunError::Read {
+            path: self.clone(),
+            source: Cause(Box::new(source)),
+        })
+    }
+
+    pub(crate) fn read_stdin(&self) -> AppError<String> {
+        let mut text = String::new();
+        let _: usize = io::stdin()
+            .read_to_string(&mut text)
+            .map_err(|source| RunError::Read {
+                path: self.clone(),
+                source: Cause(Box::new(source)),
+            })?;
+        Ok(text)
+    }
+
+    pub(crate) fn write(&self, text: &str) -> AppError<()> {
+        fs::write(&self.0, text).map_err(|source| RunError::Write {
+            path: self.clone(),
+            source: Cause(Box::new(source)),
+        })
+    }
+
+    pub(crate) fn write_stdout(&self, text: &str) -> AppError<()> {
+        io::stdout()
+            .lock()
+            .write_all(text.as_bytes())
+            .map_err(|source| RunError::Write {
+                path: self.clone(),
+                source: Cause(Box::new(source)),
+            })
     }
 }
 
