@@ -20,7 +20,6 @@ impl Num {
         Self(value.with_precision(PRECISION).value())
     }
 
-    #[must_use]
     pub fn sqrt(&self) -> Self {
         Self(self.0.sqrt())
     }
