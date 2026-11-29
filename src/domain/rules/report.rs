@@ -6,10 +6,7 @@ pub fn report(findings: &[Finding], format: Format) -> String {
         Format::Compact => lines.extend(findings.iter().map(|found| {
             format!(
                 "{}: line {}, col {}, Error - {}",
-                found.path.display(),
-                found.line,
-                found.col,
-                found.message
+                found.path, found.line, found.col, found.message
             )
         })),
         Format::Stylish => {
@@ -20,7 +17,7 @@ pub fn report(findings: &[Finding], format: Format) -> String {
                     .collect();
                 let width = places.iter().map(String::len).max().unwrap_or_default();
                 if let Some(first) = group.first() {
-                    lines.push(first.path.display().to_string());
+                    lines.push(first.path.to_string());
                 }
                 for (place, found) in places.iter().zip(group) {
                     lines.push(format!("  {place:<width$}  error  {}", found.message));

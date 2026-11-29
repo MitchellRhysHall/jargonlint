@@ -1,6 +1,6 @@
-use std::path::PathBuf;
-
-use crate::{AppError, Cli, Config, ConsoleRepo, FileRepo, Finding, Globs, Lint, LintService};
+use crate::{
+    AppError, Cli, Config, ConsoleRepo, FilePath, FileRepo, Finding, Globs, Lint, LintService,
+};
 
 impl LintService {
     pub(crate) fn lint(cli: &Cli) -> AppError<Vec<Finding>> {
@@ -10,7 +10,7 @@ impl LintService {
             let path = cli
                 .stdin_filename
                 .clone()
-                .unwrap_or_else(|| PathBuf::from("<text>"));
+                .unwrap_or_else(|| FilePath::from("<text>"));
             let text = ConsoleRepo::read_stdin(&path)?;
             Lint::new(config)?.check(&path, &text)
         } else {

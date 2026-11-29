@@ -1,6 +1,7 @@
 mod cli;
 mod config;
 mod console_repo;
+mod file_path;
 mod file_repo;
 mod finding;
 mod globs;
@@ -12,10 +13,12 @@ mod prose;
 mod readability;
 mod reading_level;
 mod sentence;
+mod set;
 
 pub use cli::Cli;
 pub use config::Config;
 pub use console_repo::ConsoleRepo;
+pub use file_path::FilePath;
 pub use file_repo::FileRepo;
 pub use finding::Finding;
 pub use globs::Globs;
@@ -27,3 +30,4 @@ pub use prose::Prose;
 pub use readability::Readability;
 pub use reading_level::ReadingLevel;
 pub use sentence::Sentence;
+pub use set::Set;

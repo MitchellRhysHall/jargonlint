@@ -1,10 +1,7 @@
-use core::error::Error as _;
-use std::process::ExitCode;
-
-use crate::{Cli, ConsoleRepo, FileRepo, LintController, LintService, report};
+use crate::{Cli, ConsoleRepo, Exit, FileRepo, LintController, LintService, report};
 
 impl LintController {
-    pub fn lint(cli: &Cli) -> ExitCode {
+    pub fn lint(cli: &Cli) -> Exit {
         let outcome = LintService::lint(cli).and_then(|findings| {
             let text = report(&findings, cli.format);
             match &cli.output_file {
@@ -14,16 +11,14 @@ impl LintController {
             Ok(findings.is_empty())
         });
         match outcome {
-            Ok(true) => ExitCode::SUCCESS,
-            Ok(false) => ExitCode::from(1),
+            Ok(true) => Exit::Clean,
+            Ok(false) => Exit::Findings,
             Err(error) => {
                 ConsoleRepo::stderr(&format!("jargonlint: {error}"));
-                let mut cause = error.source();
-                while let Some(inner) = cause {
+                for inner in error.causes() {
                     ConsoleRepo::stderr(&format!("  caused by: {inner}"));
-                    cause = inner.source();
                 }
-                ExitCode::from(2)
+                Exit::Failed
             }
         }
     }

@@ -1,7 +1,5 @@
-use std::process::ExitCode;
+use jargonlint::{Cli, Exit, LintController};
 
-use jargonlint::{Cli, LintController};
-
-fn main() -> ExitCode {
+fn main() -> Exit {
     LintController::lint(&Cli::from_env())
 }

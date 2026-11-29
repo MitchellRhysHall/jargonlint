@@ -1,26 +1,25 @@
 use std::fs;
-use std::path::{Path, PathBuf};
 
 use ignore::WalkBuilder;
 
-use crate::{AppError, FileRepo, Globs, RunError};
+use crate::{AppError, Cause, FilePath, FileRepo, Globs, RunError};
 
 impl FileRepo {
-    pub(crate) fn read(path: &Path) -> AppError<String> {
-        fs::read_to_string(path).map_err(|source| RunError::Read {
-            path: path.to_path_buf(),
-            source: Box::new(source),
+    pub(crate) fn read(path: &FilePath) -> AppError<String> {
+        fs::read_to_string(&path.0).map_err(|source| RunError::Read {
+            path: path.clone(),
+            source: Cause(Box::new(source)),
         })
     }
 
-    pub(crate) fn walk(globs: &Globs, paths: &[PathBuf]) -> AppError<Vec<PathBuf>> {
+    pub(crate) fn walk(globs: &Globs, paths: &[FilePath]) -> AppError<Vec<FilePath>> {
         let mut found = Vec::new();
         let Some((first, rest)) = paths.split_first() else {
             return Ok(found);
         };
-        let mut walk = WalkBuilder::new(first);
+        let mut walk = WalkBuilder::new(&first.0);
         for path in rest {
-            let _: &mut WalkBuilder = walk.add(path);
+            let _: &mut WalkBuilder = walk.add(&path.0);
         }
         let walker = walk
             .hidden(false)
@@ -30,16 +29,16 @@ impl FileRepo {
         for entry in walker {
             let entry = entry.map_err(Globs::error)?;
             if entry.file_type().is_some_and(|kind| !kind.is_dir()) {
-                found.push(entry.into_path());
+                found.push(FilePath(entry.into_path()));
             }
         }
         Ok(found)
     }
 
-    pub(crate) fn write(path: &Path, text: &str) -> AppError<()> {
-        fs::write(path, text).map_err(|source| RunError::Write {
-            path: path.to_path_buf(),
-            source: Box::new(source),
+    pub(crate) fn write(path: &FilePath, text: &str) -> AppError<()> {
+        fs::write(&path.0, text).map_err(|source| RunError::Write {
+            path: path.clone(),
+            source: Cause(Box::new(source)),
         })
     }
 }

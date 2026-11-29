@@ -1,16 +1,15 @@
 use std::io::{self, Read as _};
-use std::path::Path;
 
-use crate::{AppError, ConsoleRepo, RunError};
+use crate::{AppError, Cause, ConsoleRepo, FilePath, RunError};
 
 impl ConsoleRepo {
-    pub(crate) fn read_stdin(path: &Path) -> AppError<String> {
+    pub(crate) fn read_stdin(path: &FilePath) -> AppError<String> {
         let mut text = String::new();
         let _: usize = io::stdin()
             .read_to_string(&mut text)
             .map_err(|source| RunError::Read {
-                path: path.to_path_buf(),
-                source: Box::new(source),
+                path: path.clone(),
+                source: Cause(Box::new(source)),
             })?;
         Ok(text)
     }

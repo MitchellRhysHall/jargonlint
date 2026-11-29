@@ -1,27 +1,16 @@
-use core::error::Error as StdError;
-use std::path::PathBuf;
-
 use thiserror::Error;
+
+use super::Cause;
+use crate::FilePath;
 
 #[derive(Debug, Error)]
 pub enum RunError {
-    #[error("cannot parse {}", path.display())]
-    Config {
-        path: PathBuf,
-        source: Box<dyn StdError + Send + Sync>,
-    },
-    #[error("cannot read {}", path.display())]
-    Read {
-        path: PathBuf,
-        source: Box<dyn StdError + Send + Sync>,
-    },
+    #[error("cannot parse {path}")]
+    Config { path: FilePath, source: Cause },
+    #[error("cannot read {path}")]
+    Read { path: FilePath, source: Cause },
     #[error("cannot list files")]
-    Walk {
-        source: Box<dyn StdError + Send + Sync>,
-    },
-    #[error("cannot write {}", path.display())]
-    Write {
-        path: PathBuf,
-        source: Box<dyn StdError + Send + Sync>,
-    },
+    Walk { source: Cause },
+    #[error("cannot write {path}")]
+    Write { path: FilePath, source: Cause },
 }

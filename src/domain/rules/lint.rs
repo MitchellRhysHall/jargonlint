@@ -1,12 +1,10 @@
-use std::path::Path;
-
 use super::{FORMULAS, sentences, snippet, split_words};
-use crate::{AppError, Config, Finding, Globs, Lint, Num, Prose, ReadingLevel};
+use crate::{AppError, Config, FilePath, Finding, Globs, Lint, Num, Prose, ReadingLevel};
 
 const MIN_WORDS: usize = 5;
 
 impl Lint {
-    pub fn check(&self, path: &Path, text: &str) -> Vec<Finding> {
+    pub fn check(&self, path: &FilePath, text: &str) -> Vec<Finding> {
         let mut findings = Vec::new();
         for (index, line) in text.lines().enumerate() {
             for (col, word) in split_words(line) {
@@ -75,9 +73,9 @@ impl Lint {
     }
 }
 
-fn finding(path: &Path, line: usize, col: usize, message: String) -> Finding {
+fn finding(path: &FilePath, line: usize, col: usize, message: String) -> Finding {
     Finding {
-        path: path.to_path_buf(),
+        path: path.clone(),
         line,
         col,
         message,
