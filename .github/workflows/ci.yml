@@ -74,6 +74,9 @@ jobs:
       - name: Crates and std through adapters
         run: ./.github/workflows/lint/infra.sh
 
+      - name: Shell scripts
+        run: ./.github/workflows/lint/shellcheck.sh
+
       - name: Format
         run: cargo fmt --check
 

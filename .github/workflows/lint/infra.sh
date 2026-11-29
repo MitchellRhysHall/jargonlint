@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
-cd "$(git rev-parse --show-toplevel)" || exit 2
+top="$(git rev-parse --show-toplevel)" || exit 2
+cd "${top}" || exit 2
 
 crates=$(sed -n '/^\[dependencies\]/,/^\[/{s/^\([A-Za-z0-9_-]*\)\s*=.*/\1/p}' Cargo.toml | tr '-' '_' | paste -sd '|')
 status=0
