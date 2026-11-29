@@ -3,7 +3,7 @@
 help_text() {
   cat <<'EOF'
 Refuses a file or directory name that breaks the naming rules in
-.ls-lint.yml: kebab-case by default, snake_case for Rust,
+.github/workflows/lint/ls-lint.yml: kebab-case by default, snake_case for Rust,
 SCREAMING_SNAKE_CASE for Markdown.
 
 Usage: just ls-lint [--staged]
@@ -39,7 +39,7 @@ case "${1:-}" in
 esac
 
 VERSION=2.3.2
-source "${PWD}/scripts/lib-fetch.sh"
+source "${PWD}/.github/workflows/lint/lib-fetch.sh"
 
 find_ls_lint() {
   local found=""
@@ -83,7 +83,7 @@ for f in "${FILES[@]}"; do [[ "${f}" == */* ]] && DIRS+=("${TREE}/${f%/*}"); don
 mkdir -p -- "${DIRS[@]}" || exit 2
 for f in "${FILES[@]}"; do : >"${TREE}/${f}" || exit 2; done
 
-"${LS_LINT}" -config "${PWD}/.ls-lint.yml" -workdir "${TREE}" && exit 0
+"${LS_LINT}" -config "${PWD}/.github/workflows/lint/ls-lint.yml" -workdir "${TREE}" && exit 0
 
 echo "ls-lint: rename the paths above (git mv) to match .ls-lint.yml." >&2
 exit 1

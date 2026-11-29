@@ -7,3 +7,4 @@ ignore:
   - Cargo.toml
   - Cargo.lock
   - .githooks
+  - .github

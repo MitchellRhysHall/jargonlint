@@ -5,7 +5,7 @@ help_text() {
 Refuses a comment in a code file, doc comments (///, //!, /** */)
 included: the why behind a line goes in the commit message or the README.
 Kept: SAFETY: reasons on unsafe blocks and the ShellCheck hints listed in
-.uncomment.toml. uncomment's own keep-list is off: it matches words such as
+.github/workflows/lint/uncomment.toml. uncomment's own keep-list is off: it matches words such as
 "debug" and "preview" anywhere in a comment.
 
 Usage: just uncomment [--staged|--fix]
@@ -42,7 +42,7 @@ esac
 VERSION=3.10.4
 SCOPE=('*.rs' '*.sh' '*.toml')
 
-source "${PWD}/scripts/lib-fetch.sh"
+source "${PWD}/.github/workflows/lint/lib-fetch.sh"
 
 find_uncomment() {
   local found=""
@@ -78,7 +78,7 @@ rm -f "${FILE_LIST}"
 ((${#FILES[@]})) || exit 0
 
 UNCOMMENT="$(find_uncomment)" || exit 2
-CONFIG="${PWD}/.uncomment.toml"
+CONFIG="${PWD}/.github/workflows/lint/uncomment.toml"
 
 if [[ "${MODE}" == staged ]]; then
   STAGE="$(mktemp -d)" || exit 2
@@ -102,5 +102,5 @@ case $? in
     ;;
 esac
 
-echo "uncomment-lint: move the why into the commit message or the docs; scripts/uncomment-lint.sh --fix drops the rest." >&2
+echo "uncomment-lint: move the why into the commit message or the docs; .github/workflows/lint/uncomment.sh --fix drops the rest." >&2
 exit 1
