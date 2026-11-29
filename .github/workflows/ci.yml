@@ -71,7 +71,7 @@ jobs:
       - name: Type layout
         run: ./.github/workflows/lint/types.sh
 
-      - name: Third-party crates in src/infra
+      - name: Crates and std through adapters
         run: ./.github/workflows/lint/infra.sh
 
       - name: Format
