@@ -1,9 +1,9 @@
 use super::strip_inline;
-use crate::models::Sentence;
+use crate::models::{Sentence, Str, StrBuf};
 
 pub fn sentences(markdown: &str) -> Vec<Sentence> {
     let mut found = Vec::new();
-    let mut paragraph: Vec<(usize, String)> = Vec::new();
+    let mut paragraph: Vec<(usize, Str)> = Vec::new();
     let mut in_code = false;
     let mut in_front_matter = markdown.starts_with("---");
     for (index, raw) in markdown.lines().enumerate() {
@@ -41,8 +41,8 @@ pub fn sentences(markdown: &str) -> Vec<Sentence> {
     found
 }
 
-fn split_paragraph(paragraph: &mut Vec<(usize, String)>, found: &mut Vec<Sentence>) {
-    let mut current = String::new();
+fn split_paragraph(paragraph: &mut Vec<(usize, Str)>, found: &mut Vec<Sentence>) {
+    let mut current = StrBuf::new();
     let mut start = 0;
     for (line, text) in paragraph.drain(..) {
         let mut chars = text.chars().peekable();
@@ -58,17 +58,17 @@ fn split_paragraph(paragraph: &mut Vec<(usize, String)>, found: &mut Vec<Sentenc
             {
                 found.push(Sentence {
                     line: start,
-                    text: String::from(current.trim()),
+                    text: Str::from(current.as_str().trim()),
                 });
                 current.clear();
             }
         }
         current.push(' ');
     }
-    if current.chars().any(char::is_alphabetic) {
+    if current.as_str().chars().any(char::is_alphabetic) {
         found.push(Sentence {
             line: start,
-            text: String::from(current.trim()),
+            text: Str::from(current.as_str().trim()),
         });
     }
 }

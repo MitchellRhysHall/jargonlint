@@ -1,6 +1,8 @@
-pub fn split_words(line: &str) -> Vec<(usize, String)> {
+use crate::models::{Str, StrBuf};
+
+pub fn split_words(line: &str) -> Vec<(usize, Str)> {
     let mut found = Vec::new();
-    let mut current = String::new();
+    let mut current = StrBuf::new();
     let mut start = 0;
     let mut prev: Option<char> = None;
     let mut chars = line.chars().enumerate().peekable();
@@ -39,9 +41,9 @@ pub fn split_words(line: &str) -> Vec<(usize, String)> {
     found
 }
 
-fn take_word(current: &mut String, start: usize, found: &mut Vec<(usize, String)>) {
+fn take_word(current: &mut StrBuf, start: usize, found: &mut Vec<(usize, Str)>) {
     if !current.is_empty() {
-        found.push((start, current.to_lowercase()));
+        found.push((start, Str::lowercase(current.as_str())));
         current.clear();
     }
 }

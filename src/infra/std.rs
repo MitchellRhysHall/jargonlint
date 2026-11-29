@@ -1,18 +1,22 @@
+use core::convert::Infallible;
 use core::error::Error;
 use core::fmt::{self, Display, Formatter};
 use core::hash::Hash;
+use core::mem;
 use core::ops::Deref;
+use core::str::FromStr;
 use std::collections::{HashMap, HashSet};
 use std::fs::{self, File};
 use std::io::{self, BufWriter, Read as _, Write as _};
 use std::path::PathBuf;
 use std::process::{ExitCode, Termination};
+use std::string::FromUtf8Error;
 use std::sync::LazyLock;
 
 use crate::domain::{FORMULAS, digits};
 use crate::models::{
     AppError, Cause, Dictionary, Exit, FilePath, Finding, Format, Lazy, Problem, Report, RunError,
-    Set, Source,
+    Set, Source, Str, StrBuf,
 };
 
 impl Display for Cause {
@@ -57,25 +61,25 @@ impl Termination for Exit {
 }
 
 impl FilePath {
-    pub(crate) fn read(self) -> AppError<Source> {
-        match fs::read_to_string(&self.0) {
+    fn decode(self, read: io::Result<Vec<u8>>) -> AppError<Source> {
+        let text = read
+            .map_err(|source| Cause(Box::new(source)))
+            .and_then(|bytes| Str::from_utf8(bytes).map_err(|source| Cause(Box::new(source))));
+        match text {
             Ok(text) => Ok(Source { path: self, text }),
-            Err(source) => Err(RunError::Read {
-                path: self,
-                source: Cause(Box::new(source)),
-            }),
+            Err(source) => Err(RunError::Read { path: self, source }),
         }
     }
 
+    pub(crate) fn read(self) -> AppError<Source> {
+        let read = fs::read(&self.0);
+        self.decode(read)
+    }
+
     pub(crate) fn read_stdin(self) -> AppError<Source> {
-        let mut text = String::new();
-        match io::stdin().read_to_string(&mut text) {
-            Ok(_) => Ok(Source { path: self, text }),
-            Err(source) => Err(RunError::Read {
-                path: self,
-                source: Cause(Box::new(source)),
-            }),
-        }
+        let mut bytes = Vec::new();
+        let read = io::stdin().read_to_end(&mut bytes).map(|_| bytes);
+        self.decode(read)
     }
 
     pub(crate) fn write(self, report: &Report<'_>) -> AppError<()> {
@@ -221,5 +225,103 @@ impl<Item: Eq + Hash> FromIterator<Item> for Set<Item> {
         Iter: IntoIterator<Item = Item>,
     {
         Self(iter.into_iter().collect())
+    }
+}
+
+impl Str {
+    pub fn from_utf8(bytes: Vec<u8>) -> Result<Self, FromUtf8Error> {
+        String::from_utf8(bytes).map(Self)
+    }
+
+    pub fn lowercase(text: &str) -> Self {
+        if !text.is_ascii() {
+            return Self(text.chars().flat_map(char::to_lowercase).collect());
+        }
+        let mut lower = String::from(text);
+        lower.make_ascii_lowercase();
+        Self(lower)
+    }
+}
+
+impl AsRef<str> for Str {
+    fn as_ref(&self) -> &str {
+        self.0.as_str()
+    }
+}
+
+impl Clone for Str {
+    fn clone(&self) -> Self {
+        Self(String::from(self.0.as_str()))
+    }
+}
+
+impl Deref for Str {
+    type Target = str;
+
+    fn deref(&self) -> &str {
+        self.0.as_str()
+    }
+}
+
+impl Display for Str {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        Display::fmt(&self.0, f)
+    }
+}
+
+impl From<&str> for Str {
+    fn from(text: &str) -> Self {
+        Self(String::from(text))
+    }
+}
+
+impl FromStr for Str {
+    type Err = Infallible;
+
+    fn from_str(text: &str) -> Result<Self, Infallible> {
+        Ok(Self::from(text))
+    }
+}
+
+impl PartialEq<str> for Str {
+    fn eq(&self, other: &str) -> bool {
+        self.0 == other
+    }
+}
+
+impl StrBuf {
+    pub const fn as_str(&self) -> &str {
+        self.0.as_str()
+    }
+
+    pub fn clear(&mut self) {
+        self.0.clear();
+    }
+
+    pub const fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+
+    pub const fn new() -> Self {
+        Self(String::new())
+    }
+
+    pub fn push(&mut self, ch: char) {
+        self.0.push(ch);
+    }
+
+    pub fn push_str(&mut self, text: &str) {
+        self.0.push_str(text);
+    }
+
+    pub fn take(&mut self) -> Str {
+        Str(mem::take(&mut self.0))
+    }
+}
+
+impl fmt::Write for StrBuf {
+    fn write_str(&mut self, s: &str) -> fmt::Result {
+        self.0.push_str(s);
+        Ok(())
     }
 }

@@ -19,6 +19,8 @@ mod report;
 mod sentence;
 mod set;
 mod source;
+mod str;
+mod str_buf;
 
 pub use cli::Cli;
 pub use config::Config;
@@ -41,3 +43,5 @@ pub use report::Report;
 pub use sentence::Sentence;
 pub use set::Set;
 pub use source::Source;
+pub use str::Str;
+pub use str_buf::StrBuf;

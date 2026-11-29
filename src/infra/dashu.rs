@@ -7,7 +7,7 @@ use dashu::{Decimal, Integer};
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer};
 
-use crate::models::Num;
+use crate::models::{Num, StrBuf};
 
 const PRECISION: usize = 30;
 
@@ -50,9 +50,10 @@ impl<'de> Deserialize<'de> for Num {
         if !value.is_finite() {
             return Err(De::Error::custom("number must be finite"));
         }
-        let mut text = String::new();
+        let mut text = StrBuf::new();
         write!(text, "{value}").map_err(De::Error::custom)?;
-        text.parse::<Decimal>()
+        text.as_str()
+            .parse::<Decimal>()
             .map(Self::exact)
             .map_err(De::Error::custom)
     }

@@ -1,7 +1,7 @@
 use ignore::WalkBuilder;
 use ignore::overrides::OverrideBuilder;
 
-use crate::models::{AppError, Cause, FilePath, Globs, RunError};
+use crate::models::{AppError, Cause, FilePath, Globs, RunError, Str, StrBuf};
 
 impl Globs {
     pub(crate) fn error(source: ignore::Error) -> RunError {
@@ -14,14 +14,16 @@ impl Globs {
         self.0.matched(&path.0, false).is_whitelist()
     }
 
-    pub fn new(include: &[String], exclude: &[String]) -> AppError<Self> {
+    pub fn new(include: &[Str], exclude: &[Str]) -> AppError<Self> {
         let mut builder = OverrideBuilder::new(".");
         for glob in include {
             let _: &mut OverrideBuilder = builder.add(glob).map_err(Self::error)?;
         }
         for glob in exclude {
-            let _: &mut OverrideBuilder =
-                builder.add(&["!", glob].concat()).map_err(Self::error)?;
+            let mut negated = StrBuf::new();
+            negated.push('!');
+            negated.push_str(glob);
+            let _: &mut OverrideBuilder = builder.add(negated.as_str()).map_err(Self::error)?;
         }
         Ok(Self(builder.build().map_err(Self::error)?))
     }

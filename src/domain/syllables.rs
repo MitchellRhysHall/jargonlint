@@ -1,4 +1,4 @@
-use crate::models::Dictionary;
+use crate::models::{Dictionary, Str};
 
 fn estimate(word: &str) -> usize {
     let letters: Vec<char> = word
@@ -39,6 +39,6 @@ const fn is_vowel(letter: char) -> bool {
 
 pub fn syllables(word: &str, dictionary: &Dictionary) -> usize {
     dictionary
-        .get(&word.to_lowercase())
+        .get(&Str::lowercase(word))
         .unwrap_or_else(|| estimate(word))
 }

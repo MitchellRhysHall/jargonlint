@@ -2,6 +2,8 @@ use std::path::PathBuf;
 
 use clap::Args;
 
+use super::Str;
+
 #[derive(Args, Debug)]
 pub struct Input {
     #[arg(
@@ -17,7 +19,7 @@ pub struct Input {
         value_name = "GLOB",
         help = "Skip files matching this glob, on top of the config exclude list"
     )]
-    pub ignore_patterns: Vec<String>,
+    pub ignore_patterns: Vec<Str>,
     #[arg(
         default_value = ".",
         conflicts_with = "stdin",

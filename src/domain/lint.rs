@@ -1,7 +1,7 @@
 use super::{FORMULAS, sentences, snippet, split_words};
 use crate::models::{
     AppError, Config, Dictionary, FileFindings, FilePath, Finding, Globs, Lint, Num, Problem,
-    Prose, ReadingLevel,
+    Prose, ReadingLevel, Str,
 };
 
 const MIN_WORDS: usize = 5;
@@ -74,7 +74,7 @@ impl Lint {
             words: config
                 .words
                 .iter()
-                .map(|word| word.to_lowercase())
+                .map(|word| Str::lowercase(word))
                 .collect(),
         })
     }

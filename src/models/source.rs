@@ -1,7 +1,7 @@
-use super::FilePath;
+use super::{FilePath, Str};
 
 #[derive(Debug)]
 pub struct Source {
     pub path: FilePath,
-    pub text: String,
+    pub text: Str,
 }

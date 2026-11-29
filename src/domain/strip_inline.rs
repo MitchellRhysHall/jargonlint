@@ -1,5 +1,7 @@
-pub fn strip_inline(line: &str) -> String {
-    let mut out = String::new();
+use crate::models::{Str, StrBuf};
+
+pub fn strip_inline(line: &str) -> Str {
+    let mut out = StrBuf::new();
     let mut chars = line.chars().peekable();
     while let Some(ch) = chars.next() {
         if ch == '`' {
@@ -17,8 +19,16 @@ pub fn strip_inline(line: &str) -> String {
             out.push(ch);
         }
     }
-    out.split_whitespace()
+    let mut joined = StrBuf::new();
+    for word in out
+        .as_str()
+        .split_whitespace()
         .filter(|word| !word.contains("://"))
-        .collect::<Vec<_>>()
-        .join(" ")
+    {
+        if !joined.is_empty() {
+            joined.push(' ');
+        }
+        joined.push_str(word);
+    }
+    joined.take()
 }

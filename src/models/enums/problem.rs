@@ -1,4 +1,4 @@
-use crate::models::Num;
+use crate::models::{Num, Str};
 
 #[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Problem<'lint> {
@@ -6,8 +6,8 @@ pub enum Problem<'lint> {
         mean: Num,
         over: usize,
         limit: &'lint Num,
-        snippet: String,
+        snippet: Str,
     },
     Symbol(char),
-    UnknownWord(String),
+    UnknownWord(Str),
 }

@@ -1,13 +1,15 @@
 use core::hint::black_box;
 
 use criterion::{Criterion, criterion_group, criterion_main};
-use jargonlint::{FilePath, Globs, Lint, Num, Prose, ReadingLevel, Set, SyllableRepo, sentences};
+use jargonlint::{
+    FilePath, Globs, Lint, Num, Prose, ReadingLevel, Set, Str, SyllableRepo, sentences,
+};
 
 const CODE: &str = include_str!("../src/lib.rs");
 const PROSE: &str = include_str!("../README.md");
 
 fn bench(criterion: &mut Criterion) {
-    let words: Set<String> = [CODE, PROSE]
+    let words: Set<Str> = [CODE, PROSE]
         .iter()
         .flat_map(|text| text.lines())
         .flat_map(jargonlint::split_words)
@@ -16,7 +18,7 @@ fn bench(criterion: &mut Criterion) {
     let lint = Lint {
         dictionary: SyllableRepo::dictionary(),
         min_word_length: 4,
-        prose: Globs::new(&[String::from("*.md")], &[])
+        prose: Globs::new(&[Str::from("*.md")], &[])
             .ok()
             .map(|files| Prose {
                 files,
