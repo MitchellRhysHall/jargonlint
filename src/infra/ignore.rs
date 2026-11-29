@@ -1,18 +1,16 @@
-use std::path::Path;
-
 use ignore::overrides::OverrideBuilder;
 
-use crate::{AppError, Globs, RunError};
+use crate::{AppError, Cause, FilePath, Globs, RunError};
 
 impl Globs {
     pub(crate) fn error(source: ignore::Error) -> RunError {
         RunError::Walk {
-            source: Box::new(source),
+            source: Cause(Box::new(source)),
         }
     }
 
-    pub fn matches(&self, path: &Path) -> bool {
-        self.0.matched(path, false).is_whitelist()
+    pub fn matches(&self, path: &FilePath) -> bool {
+        self.0.matched(&path.0, false).is_whitelist()
     }
 
     pub fn new(include: &[String], exclude: &[String]) -> AppError<Self> {

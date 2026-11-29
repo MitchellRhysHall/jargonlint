@@ -1,10 +1,7 @@
-use std::collections::HashSet;
-use std::path::{Path, PathBuf};
-
 use googletest::prelude::*;
 use jargonlint::{
-    Config, Finding, Format, Globs, Lint, Num, Prose, ReadingLevel, report, sentences, snippet,
-    split_words, strip_inline, syllables,
+    Config, FilePath, Finding, Format, Globs, Lint, Num, Prose, ReadingLevel, Set, report,
+    sentences, snippet, split_words, strip_inline, syllables,
 };
 
 #[gtest]
@@ -27,12 +24,12 @@ fn hard_sentences_fail_and_short_ones_are_skipped() -> Result<()> {
             grade: Num::from(8),
             threshold: 3,
         }),
-        symbols: HashSet::new(),
-        words: HashSet::new(),
+        symbols: Set::new(),
+        words: Set::new(),
     };
     let text = "# Extraordinarily\n\nUnquestionably sophisticated institutional terminology overwhelms readers.\n";
     let lines: Vec<usize> = lint
-        .check(Path::new("a.md"), text)
+        .check(&FilePath::from("a.md"), text)
         .into_iter()
         .map(|item| item.line)
         .collect();
@@ -57,19 +54,19 @@ fn readability_grade_parse() {
 fn report_formats() {
     let findings = [
         Finding {
-            path: PathBuf::from("a.md"),
+            path: FilePath::from("a.md"),
             line: 1,
             col: 2,
             message: "first".to_owned(),
         },
         Finding {
-            path: PathBuf::from("a.md"),
+            path: FilePath::from("a.md"),
             line: 10,
             col: 3,
             message: "second".to_owned(),
         },
         Finding {
-            path: PathBuf::from("b.rs"),
+            path: FilePath::from("b.rs"),
             line: 4,
             col: 1,
             message: "third".to_owned(),
@@ -159,10 +156,10 @@ fn symbols_outside_list_are_reported() {
     let lint = Lint {
         min_word_length: 4,
         prose: None,
-        symbols: HashSet::from(['\u{2026}', '\u{e9}']),
-        words: HashSet::from(["caf\u{e9}".to_owned()]),
+        symbols: Set::from(['\u{2026}', '\u{e9}']),
+        words: Set::from(["caf\u{e9}".to_owned()]),
     };
-    let found = lint.check(Path::new("a.md"), "caf\u{e9}\u{2026} na\u{ef}ve");
+    let found = lint.check(&FilePath::from("a.md"), "caf\u{e9}\u{2026} na\u{ef}ve");
     let messages: Vec<String> = found.into_iter().map(|item| item.to_string()).collect();
     expect_eq!(
         messages,

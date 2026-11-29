@@ -1,7 +1,6 @@
-use std::path::PathBuf;
-
 use clap::Parser;
 
+use super::FilePath;
 use crate::Format;
 
 #[derive(Debug, Parser)]
@@ -18,7 +17,7 @@ pub struct Cli {
         default_value = "jargonlint.toml",
         help = "Use this config file"
     )]
-    pub config: PathBuf,
+    pub config: FilePath,
     #[arg(short, long, value_enum, default_value_t = Format::Stylish, help = "Output format")]
     pub format: Format,
     #[arg(
@@ -33,13 +32,13 @@ pub struct Cli {
         value_name = "PATH",
         help = "Write the report to this file instead of stdout"
     )]
-    pub output_file: Option<PathBuf>,
+    pub output_file: Option<FilePath>,
     #[arg(
         default_value = ".",
         conflicts_with = "stdin",
         help = "Files and folders to lint"
     )]
-    pub paths: Vec<PathBuf>,
+    pub paths: Vec<FilePath>,
     #[arg(long, help = "Lint text read from stdin")]
     pub stdin: bool,
     #[arg(
@@ -48,5 +47,5 @@ pub struct Cli {
         requires = "stdin",
         help = "Path to report for stdin text; picks the readability files match"
     )]
-    pub stdin_filename: Option<PathBuf>,
+    pub stdin_filename: Option<FilePath>,
 }
