@@ -1,7 +1,7 @@
 use thiserror::Error;
 
 use super::Cause;
-use crate::models::FilePath;
+use crate::models::{FilePath, Str};
 
 #[derive(Debug, Error)]
 pub enum RunError {
@@ -11,6 +11,8 @@ pub enum RunError {
     Config { path: FilePath, source: Cause },
     #[error("{path} sets rules.exit_failed to {code}, which clean or findings use")]
     ExitFailed { path: FilePath, code: u8 },
+    #[error("{text} is not a finite number")]
+    NotFinite { text: Str },
     #[error("cannot read {path}")]
     Read { path: FilePath, source: Cause },
     #[error("cannot list files")]

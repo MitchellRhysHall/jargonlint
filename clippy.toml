@@ -85,7 +85,5 @@ disallowed-methods = [
     { path = "core::result::Result::unwrap_err_unchecked", reason = "match, if let, or ? with an error" },
     { path = "alloc::rc::Rc::unwrap_or_clone", reason = "match, if let, or ? with an error" },
     { path = "alloc::sync::Arc::unwrap_or_clone", reason = "match, if let, or ? with an error" },
-    { path = "dashu::base::Approximation::unwrap", reason = "match, if let, or ? with an error" },
-    { path = "dashu::float::Context::unwrap_fp", reason = "match, if let, or ? with an error" },
     { path = "core::option::Option::cloned", reason = "move or borrow" },
 ]

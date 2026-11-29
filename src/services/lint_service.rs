@@ -91,7 +91,7 @@ impl LintService {
     }
 }
 
-fn apply(config: &mut Config, overrides: Overrides) {
+const fn apply(config: &mut Config, overrides: Overrides) {
     let Overrides {
         grade,
         min_words,

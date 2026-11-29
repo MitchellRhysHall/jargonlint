@@ -37,8 +37,8 @@ impl Lint {
                 let over = grades.iter().filter(|grade| **grade > prose.grade).count();
                 if over >= prose.threshold {
                     let formulas = grades.len();
-                    let mean = grades.into_iter().sum::<Num>()
-                        / Num::count(formulas, self.rules.precision);
+                    let mean = (grades.into_iter().sum::<Num>() / Num::from(formulas))
+                        .round(&self.rules.scale);
                     findings.push(Finding {
                         line: sentence.line,
                         col: rules.first_col,

@@ -21,13 +21,16 @@ impl ReadingLevel {
     pub fn grades(sentence: &str, dictionary: &Dictionary, rules: &Rules) -> Vec<Num> {
         let level = dictionary.level(sentence, rules, estimate);
         let formulas = &rules.formulas;
-        vec![
+        [
             level.flesch_kincaid(formulas),
             level.gunning_fog(formulas),
             level.smog(formulas),
             level.coleman_liau(formulas),
             level.automated_readability(formulas),
         ]
+        .iter()
+        .map(|grade| grade.round(&rules.scale))
+        .collect()
     }
 
     fn gunning_fog(&self, rules: &Formulas) -> Num {
