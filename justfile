@@ -5,7 +5,7 @@ default:
     @just --list
 
 # Every tree-wide lint
-lint: uncomment ls-lint inline-tests types infra shellcheck exemptions
+lint: uncomment ls-lint inline-tests types infra layers shellcheck exemptions
 
 # Refuse comments in code files
 [positional-arguments]
@@ -32,6 +32,10 @@ commits range="HEAD":
 # Third-party crates and std only through src/infra
 infra:
     ./.github/workflows/lint/infra.sh
+
+# Domain uses only models; repos, services and controllers only the layers below them
+layers:
+    ./.github/workflows/lint/layers.sh
 
 # Lint shell scripts with every ShellCheck check on
 shellcheck:
