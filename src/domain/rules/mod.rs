@@ -9,7 +9,7 @@ mod strip_inline;
 mod syllables;
 
 pub use globs::globs;
-pub use reading_level::{FORMULAS, ReadingLevel};
+pub use reading_level::FORMULAS;
 pub use report::report;
 pub use sentences::sentences;
 pub use snippet::snippet;

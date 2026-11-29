@@ -6,6 +6,7 @@ mod lint_controller;
 mod lint_service;
 mod prose;
 mod readability;
+mod reading_level;
 mod sentence;
 
 pub use cli::Cli;
@@ -16,4 +17,5 @@ pub use lint_controller::LintController;
 pub use lint_service::LintService;
 pub use prose::Prose;
 pub use readability::Readability;
+pub use reading_level::ReadingLevel;
 pub use sentence::Sentence;
