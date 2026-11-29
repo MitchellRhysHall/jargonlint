@@ -1,0 +1,15 @@
+use serde::Deserialize;
+
+use super::Str;
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FileRules {
+    pub config: Str,
+    pub negate: char,
+    pub paths: Vec<Str>,
+    pub root: Str,
+    pub skip: Str,
+    pub stdin: Str,
+    pub stdout: Str,
+}

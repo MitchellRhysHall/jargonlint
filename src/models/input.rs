@@ -6,25 +6,15 @@ use super::Str;
 
 #[derive(Args, Debug)]
 pub struct Input {
-    #[arg(
-        short,
-        long,
-        value_name = "PATH",
-        default_value = "jargonlint.toml",
-        help = "Use this config file"
-    )]
-    pub config: PathBuf,
+    #[arg(short, long, value_name = "PATH", help = "Use this config file")]
+    pub config: Option<PathBuf>,
     #[arg(
         long = "ignore-pattern",
         value_name = "GLOB",
         help = "Skip files matching this glob, on top of the config exclude list"
     )]
     pub ignore_patterns: Vec<Str>,
-    #[arg(
-        default_value = ".",
-        conflicts_with = "stdin",
-        help = "Files and folders to lint"
-    )]
+    #[arg(conflicts_with = "stdin", help = "Files and folders to lint")]
     pub paths: Vec<PathBuf>,
     #[arg(long, help = "Lint text read from stdin")]
     pub stdin: bool,

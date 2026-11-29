@@ -1,7 +1,7 @@
 use ignore::WalkBuilder;
 use ignore::overrides::OverrideBuilder;
 
-use crate::models::{AppError, Cause, FilePath, Globs, RunError, Str, StrBuf};
+use crate::models::{AppError, Cause, FilePath, FileRules, Globs, RunError, Str, StrBuf};
 
 impl Globs {
     pub(crate) fn error(source: ignore::Error) -> RunError {
@@ -14,21 +14,21 @@ impl Globs {
         self.0.matched(&path.0, false).is_whitelist()
     }
 
-    pub fn new(include: &[Str], exclude: &[Str]) -> AppError<Self> {
-        let mut builder = OverrideBuilder::new(".");
+    pub fn new(files: &FileRules, include: &[Str], exclude: &[Str]) -> AppError<Self> {
+        let mut builder = OverrideBuilder::new(files.root.as_ref());
         for glob in include {
             let _: &mut OverrideBuilder = builder.add(glob).map_err(Self::error)?;
         }
         for glob in exclude {
             let mut negated = StrBuf::new();
-            negated.push('!');
+            negated.push(files.negate);
             negated.push_str(glob);
             let _: &mut OverrideBuilder = builder.add(negated.as_str()).map_err(Self::error)?;
         }
         Ok(Self(builder.build().map_err(Self::error)?))
     }
 
-    pub(crate) fn walk(self, paths: &[FilePath]) -> AppError<Vec<FilePath>> {
+    pub(crate) fn walk(self, files: &FileRules, paths: &[FilePath]) -> AppError<Vec<FilePath>> {
         let mut found = Vec::new();
         let Some((first, rest)) = paths.split_first() else {
             return Ok(found);
@@ -37,9 +37,10 @@ impl Globs {
         for path in rest {
             let _: &mut WalkBuilder = walk.add(&path.0);
         }
+        let skip = Str::from(files.skip.as_ref());
         let walker = walk
             .hidden(false)
-            .filter_entry(|entry| entry.file_name() != ".git")
+            .filter_entry(move |entry| entry.file_name() != skip.as_ref())
             .overrides(self.0)
             .build();
         for entry in walker {

@@ -1,29 +1,35 @@
+use core::num::NonZeroUsize;
+
 use phf::Map;
 
-use crate::models::{Dictionary, Num, ReadingLevel, Str};
+use crate::models::{Dictionary, Num, ReadingLevel, Rules, Str, SyllableRules};
 
 impl Dictionary {
-    pub(crate) fn level(&self, sentence: &str) -> ReadingLevel {
+    pub(crate) fn level(&self, sentence: &str, rules: &Rules) -> ReadingLevel {
+        let count = |value| Num::count(value, rules.precision);
         let words: Vec<&str> = sentence
             .split_whitespace()
             .filter(|word| word.chars().any(char::is_alphabetic))
             .collect();
         let (total, polysyllables) = words
             .iter()
-            .map(|word| self.syllables(word))
-            .fold((0, 0), |(total, many), count| {
-                (total + count, many + usize::from(count >= 3))
+            .map(|word| self.syllables(word, &rules.syllables))
+            .fold((usize::MIN, usize::MIN), |(total, many), syllables| {
+                (
+                    total + syllables,
+                    many + usize::from(syllables >= rules.formulas.polysyllable),
+                )
             });
         ReadingLevel {
-            letters: Num::from(
+            letters: count(
                 words
                     .iter()
                     .map(|word| word.chars().filter(|ch| ch.is_alphabetic()).count())
                     .sum::<usize>(),
             ),
-            polysyllables: Num::from(polysyllables),
-            syllables: Num::from(total),
-            words: Num::from(words.len().max(1)),
+            polysyllables: count(polysyllables),
+            syllables: count(total),
+            words: count(words.len().max(NonZeroUsize::MIN.get())),
         }
     }
 
@@ -39,7 +45,7 @@ impl Dictionary {
         })
     }
 
-    pub fn syllables(&self, word: &str) -> usize {
+    pub fn syllables(&self, word: &str, rules: &SyllableRules) -> usize {
         let found = if word.is_ascii() && !word.bytes().any(|byte| byte.is_ascii_uppercase()) {
             self.0.get(word)
         } else {
@@ -47,44 +53,37 @@ impl Dictionary {
         };
         match found {
             Some(&count) => usize::from(count),
-            None => estimate(word),
+            None => estimate(word, rules),
         }
     }
 }
 
-fn estimate(word: &str) -> usize {
+fn estimate(word: &str, rules: &SyllableRules) -> usize {
     let letters: Vec<char> = word
         .chars()
         .filter(char::is_ascii_alphabetic)
         .map(|ch| ch.to_ascii_lowercase())
         .collect();
-    let mut count = 0_usize;
-    let mut prev_vowel = false;
-    for &letter in &letters {
-        let vowel = is_vowel(letter);
-        if vowel && !prev_vowel {
-            count += 1;
-        }
-        prev_vowel = vowel;
+    let vowel = |letter: &char| rules.vowels.contains(letter);
+    let mut count = letters
+        .iter()
+        .scan(false, |prev, letter| {
+            let starts = vowel(letter) && !*prev;
+            *prev = vowel(letter);
+            Some(starts)
+        })
+        .filter(|starts| *starts)
+        .count();
+    count -= usize::from(letters.last() == Some(&rules.silent) && count > rules.least);
+    if let [.., before, middle, last] = letters.as_slice() {
+        count -= usize::from(
+            *middle == rules.silent
+                && rules.plural_ends.contains(last)
+                && !vowel(before)
+                && !rules.keep_before.contains(before)
+                && count > rules.least,
+        );
+        count += usize::from(*middle == rules.before_le && *last == rules.silent && !vowel(before));
     }
-    if letters.last() == Some(&'e') && count > 1 {
-        count -= 1;
-    }
-    if let [.., before, 'e', 's' | 'd'] = letters.as_slice()
-        && !is_vowel(*before)
-        && !matches!(before, 's' | 'x' | 'z' | 'c' | 'g' | 'h' | 't' | 'd')
-        && count > 1
-    {
-        count -= 1;
-    }
-    if let [.., before, 'l', 'e'] = letters.as_slice()
-        && !is_vowel(*before)
-    {
-        count += 1;
-    }
-    count.max(1)
-}
-
-const fn is_vowel(letter: char) -> bool {
-    matches!(letter, 'a' | 'e' | 'i' | 'o' | 'u' | 'y')
+    count.max(rules.least)
 }

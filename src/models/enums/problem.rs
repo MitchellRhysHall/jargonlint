@@ -5,6 +5,7 @@ pub enum Problem<'lint> {
     Grade {
         mean: Num,
         over: usize,
+        formulas: usize,
         limit: &'lint Num,
         sentence: Str,
     },

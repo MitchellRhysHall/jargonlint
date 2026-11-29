@@ -1,4 +1,4 @@
-use crate::models::{AppError, FilePath, Globs, Report, Source};
+use crate::models::{AppError, FilePath, FileRules, Globs, Report, Source};
 
 #[derive(Debug)]
 pub struct FileRepo;
@@ -8,8 +8,12 @@ impl FileRepo {
         path.read()
     }
 
-    pub(crate) fn walk(globs: Globs, paths: &[FilePath]) -> AppError<Vec<FilePath>> {
-        globs.walk(paths)
+    pub(crate) fn walk(
+        globs: Globs,
+        files: &FileRules,
+        paths: &[FilePath],
+    ) -> AppError<Vec<FilePath>> {
+        globs.walk(files, paths)
     }
 
     pub(crate) fn write(path: FilePath, report: &Report<'_>) -> AppError<()> {

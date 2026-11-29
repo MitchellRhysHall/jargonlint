@@ -7,5 +7,6 @@ use super::{Num, Str};
 pub struct Readability {
     pub files: Vec<Str>,
     pub grade: Num,
+    pub min_words: usize,
     pub threshold: usize,
 }

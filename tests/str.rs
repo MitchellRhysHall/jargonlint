@@ -34,8 +34,14 @@ fn str_buf_api() -> Result<()> {
 
 #[gtest]
 fn str_from_toml() -> Result<()> {
-    let config: jargonlint::Config =
-        toml::from_str("include = [\"*.md\"]\nwords = [\"Word\"]\n").or_fail()?;
+    let config = jargonlint::Config::layered(
+        jargonlint::SettingsRepo::defaults(),
+        jargonlint::Source {
+            path: jargonlint::FilePath::from("jargonlint.toml"),
+            text: Str::from("include = [\"*.md\"]\nwords = [\"Word\"]\n"),
+        },
+    )
+    .or_fail()?;
     verify_that!(config.include.first(), some(eq("*.md")))?;
     verify_that!(config.words.first(), some(eq("Word")))
 }

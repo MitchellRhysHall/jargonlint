@@ -2,22 +2,22 @@ use core::borrow::Borrow;
 use core::fmt::{self, Display, Formatter, Write as _};
 use core::iter::Sum;
 use core::ops::{Add, Div, Mul, Sub};
+use core::str::FromStr;
 
+use dashu::base::ParseError;
 use dashu::{Decimal, Integer};
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer};
 
 use crate::models::{Num, StrBuf};
 
-const PRECISION: usize = 30;
-
 impl Num {
-    pub fn decimal(significand: i64, exponent: isize) -> Self {
-        Self::exact(Decimal::from_parts(Integer::from(significand), exponent))
+    pub fn count(value: usize, precision: usize) -> Self {
+        Self(Decimal::from(value).with_precision(precision).value())
     }
 
-    fn exact(value: Decimal) -> Self {
-        Self(value.with_precision(PRECISION).value())
+    pub fn decimal(significand: i64, exponent: isize) -> Self {
+        Self(Decimal::from_parts(Integer::from(significand), exponent))
     }
 
     pub fn sqrt(&self) -> Self {
@@ -41,21 +41,21 @@ impl<Rhs: Borrow<Num>> Add<Rhs> for &Num {
     }
 }
 
+impl Clone for Num {
+    fn clone(&self) -> Self {
+        Self(Decimal::ZERO + &self.0)
+    }
+}
+
 impl<'de> Deserialize<'de> for Num {
     fn deserialize<De>(deserializer: De) -> Result<Self, De::Error>
     where
         De: Deserializer<'de>,
     {
         let value = f64::deserialize(deserializer)?;
-        if !value.is_finite() {
-            return Err(De::Error::custom("number must be finite"));
-        }
         let mut text = StrBuf::new();
         write!(text, "{value}").map_err(De::Error::custom)?;
-        text.as_str()
-            .parse::<Decimal>()
-            .map(Self::exact)
-            .map_err(De::Error::custom)
+        text.as_str().parse().map_err(De::Error::custom)
     }
 }
 
@@ -83,7 +83,15 @@ impl<Rhs: Borrow<Num>> Div<Rhs> for &Num {
 
 impl From<usize> for Num {
     fn from(value: usize) -> Self {
-        Self::exact(Decimal::from(value))
+        Self(Decimal::from(value))
+    }
+}
+
+impl FromStr for Num {
+    type Err = ParseError;
+
+    fn from_str(text: &str) -> Result<Self, ParseError> {
+        text.parse().map(Self)
     }
 }
 
@@ -124,6 +132,6 @@ impl Sum for Num {
     where
         Iter: Iterator<Item = Self>,
     {
-        iter.fold(Self::from(0_usize), |total, value| total + value)
+        iter.fold(Self(Decimal::ZERO), |total, value| total + value)
     }
 }

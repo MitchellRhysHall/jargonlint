@@ -8,7 +8,7 @@ impl ConsoleRepo {
         path.read_stdin()
     }
 
-    pub(crate) fn stdout(report: &Report<'_>) -> AppError<()> {
-        FilePath::from("-").write_stdout(report)
+    pub(crate) fn stdout(path: FilePath, report: &Report<'_>) -> AppError<()> {
+        path.write_stdout(report)
     }
 }
