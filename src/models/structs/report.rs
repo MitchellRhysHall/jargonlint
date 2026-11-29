@@ -1,4 +1,4 @@
-use super::FileFindings;
+use crate::models::FileFindings;
 use crate::models::Format;
 
 #[derive(Debug)]

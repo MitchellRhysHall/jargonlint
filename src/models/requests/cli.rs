@@ -2,8 +2,8 @@ use std::path::PathBuf;
 
 use clap::Parser;
 
-use super::{Input, Overrides};
 use crate::models::Format;
+use crate::models::{Input, Overrides};
 
 #[derive(Debug, Parser)]
 #[command(

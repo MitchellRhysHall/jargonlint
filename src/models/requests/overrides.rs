@@ -1,6 +1,6 @@
 use clap::Args;
 
-use super::Num;
+use crate::models::Num;
 
 #[derive(Args, Debug)]
 pub struct Overrides {
