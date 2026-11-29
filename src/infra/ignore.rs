@@ -1,3 +1,4 @@
+use ignore::WalkBuilder;
 use ignore::overrides::OverrideBuilder;
 
 use crate::{AppError, Cause, FilePath, Globs, RunError};
@@ -22,5 +23,28 @@ impl Globs {
             let _: &mut OverrideBuilder = builder.add(&format!("!{glob}")).map_err(Self::error)?;
         }
         Ok(Self(builder.build().map_err(Self::error)?))
+    }
+
+    pub(crate) fn walk(&self, paths: &[FilePath]) -> AppError<Vec<FilePath>> {
+        let mut found = Vec::new();
+        let Some((first, rest)) = paths.split_first() else {
+            return Ok(found);
+        };
+        let mut walk = WalkBuilder::new(&first.0);
+        for path in rest {
+            let _: &mut WalkBuilder = walk.add(&path.0);
+        }
+        let walker = walk
+            .hidden(false)
+            .filter_entry(|entry| entry.file_name() != ".git")
+            .overrides(self.0.clone())
+            .build();
+        for entry in walker {
+            let entry = entry.map_err(Self::error)?;
+            if entry.file_type().is_some_and(|kind| !kind.is_dir()) {
+                found.push(FilePath(entry.into_path()));
+            }
+        }
+        Ok(found)
     }
 }

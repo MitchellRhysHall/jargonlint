@@ -5,7 +5,7 @@ default:
     @just --list
 
 # Every tree-wide lint
-lint: uncomment ls-lint inline-tests types
+lint: uncomment ls-lint inline-tests types infra
 
 # Refuse comments in code files
 [positional-arguments]
@@ -28,3 +28,7 @@ types:
 # Lint commit messages in a range, every commit by default
 commits range="HEAD":
     ./.github/workflows/lint/commits.sh "{{range}}"
+
+# Third-party crates only through src/infra adapters
+infra:
+    ./.github/workflows/lint/infra.sh
