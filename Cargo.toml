@@ -27,6 +27,7 @@ harness = false
 clap = { version = "4.6.10", features = ["derive"] }
 dashu = "0.6.2"
 ignore = "0.4.35"
+phf = { version = "0.14.0", default-features = false }
 pulldown-cmark = { version = "0.13.6", default-features = false }
 serde = { version = "1.0.229", features = ["derive"] }
 thiserror = "2.0.21"
@@ -104,3 +105,6 @@ std_instead_of_alloc = "allow"
 shadow_reuse = "allow"
 arithmetic_side_effects = "allow"
 tests_outside_test_module = "allow"
+
+[build-dependencies]
+phf_generator = "0.14.0"

@@ -5,17 +5,16 @@ use core::hash::Hash;
 use core::mem;
 use core::ops::Deref;
 use core::str::FromStr;
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 use std::fs::{self, File};
 use std::io::{self, BufWriter, Read as _, Write as _};
 use std::path::PathBuf;
 use std::process::{ExitCode, Termination};
 use std::string::FromUtf8Error;
-use std::sync::LazyLock;
 
 use crate::models::{
-    AppError, Cause, Dictionary, Exit, FileFindings, FilePath, Finding, Format, Lazy, Num, Problem,
-    ReadingLevel, Report, RunError, Set, Source, Str, StrBuf,
+    AppError, Cause, Exit, FileFindings, FilePath, Finding, Format, Problem, ReadingLevel, Report,
+    RunError, Set, Source, Str, StrBuf,
 };
 
 const SNIPPET_CHARS: usize = 60;
@@ -29,51 +28,6 @@ impl Display for Cause {
 impl Error for Cause {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
         self.0.source()
-    }
-}
-
-impl Dictionary {
-    pub(crate) fn level(&self, sentence: &str) -> ReadingLevel {
-        let words: Vec<&str> = sentence
-            .split_whitespace()
-            .filter(|word| word.chars().any(char::is_alphabetic))
-            .collect();
-        ReadingLevel {
-            letters: Num::from(
-                words
-                    .iter()
-                    .map(|word| word.chars().filter(|ch| ch.is_alphabetic()).count())
-                    .sum::<usize>(),
-            ),
-            polysyllables: Num::from(
-                words
-                    .iter()
-                    .filter(|word| self.syllables(word) >= 3)
-                    .count(),
-            ),
-            syllables: Num::from(words.iter().map(|word| self.syllables(word)).sum::<usize>()),
-            words: Num::from(words.len().max(1)),
-        }
-    }
-
-    pub fn syllables(&self, word: &str) -> usize {
-        match self.0.get(Str::lowercase(word).as_ref()) {
-            Some(&count) => count,
-            None => estimate(word),
-        }
-    }
-}
-
-impl FromIterator<(&'static str, usize)> for Dictionary {
-    fn from_iter<Iter>(iter: Iter) -> Self
-    where
-        Iter: IntoIterator<Item = (&'static str, usize)>,
-    {
-        let mut words = HashMap::new();
-        for (word, count) in iter {
-            let _: &mut usize = words.entry(word).or_insert(count);
-        }
-        Self(words)
     }
 }
 
@@ -148,20 +102,6 @@ impl Display for FilePath {
 impl From<&str> for FilePath {
     fn from(path: &str) -> Self {
         Self(PathBuf::from(path))
-    }
-}
-
-impl<Item> Lazy<Item> {
-    pub(crate) const fn new(init: fn() -> Item) -> Self {
-        Self(LazyLock::new(init))
-    }
-}
-
-impl<Item> Deref for Lazy<Item> {
-    type Target = Item;
-
-    fn deref(&self) -> &Item {
-        &self.0
     }
 }
 
@@ -408,43 +348,6 @@ fn digits(value: usize) -> usize {
         .checked_ilog10()
         .and_then(|log| usize::try_from(log).ok())
         .map_or(1, |log| log + 1)
-}
-
-fn estimate(word: &str) -> usize {
-    let letters: Vec<char> = word
-        .chars()
-        .filter(char::is_ascii_alphabetic)
-        .map(|ch| ch.to_ascii_lowercase())
-        .collect();
-    let mut count = 0_usize;
-    let mut prev_vowel = false;
-    for &letter in &letters {
-        let vowel = is_vowel(letter);
-        if vowel && !prev_vowel {
-            count += 1;
-        }
-        prev_vowel = vowel;
-    }
-    if letters.last() == Some(&'e') && count > 1 {
-        count -= 1;
-    }
-    if let [.., before, 'e', 's' | 'd'] = letters.as_slice()
-        && !is_vowel(*before)
-        && !matches!(before, 's' | 'x' | 'z' | 'c' | 'g' | 'h' | 't' | 'd')
-        && count > 1
-    {
-        count -= 1;
-    }
-    if let [.., before, 'l', 'e'] = letters.as_slice()
-        && !is_vowel(*before)
-    {
-        count += 1;
-    }
-    count.max(1)
-}
-
-const fn is_vowel(letter: char) -> bool {
-    matches!(letter, 'a' | 'e' | 'i' | 'o' | 'u' | 'y')
 }
 
 fn snippet(sentence: &str) -> Str {
