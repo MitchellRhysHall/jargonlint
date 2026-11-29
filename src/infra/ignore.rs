@@ -50,7 +50,7 @@ impl Globs {
             .build();
         for entry in walker {
             let entry = entry.map_err(Self::error)?;
-            if entry.file_type().is_some_and(|kind| !kind.is_dir()) {
+            if entry.path().is_file() {
                 found.push(FilePath(entry.into_path()));
             }
         }
