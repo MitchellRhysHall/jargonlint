@@ -56,6 +56,7 @@ impl Dictionary {
         rules: &SyllableRules,
         estimate: fn(&str, &SyllableRules) -> usize,
     ) -> usize {
+        let word = word.trim_matches(|ch: char| !ch.is_alphabetic());
         let found = if word.is_ascii() && !word.bytes().any(|byte| byte.is_ascii_uppercase()) {
             self.0.get(word)
         } else {
