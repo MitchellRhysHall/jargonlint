@@ -29,6 +29,6 @@ types:
 commits range="HEAD":
     ./.github/workflows/lint/commits.sh "{{range}}"
 
-# Third-party crates only through src/infra, std also through src/repos
+# Third-party crates and std only through src/infra
 infra:
     ./.github/workflows/lint/infra.sh
