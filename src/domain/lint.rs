@@ -1,4 +1,4 @@
-use super::{FORMULAS, sentences, snippet, split_words};
+use super::{sentences, split_words};
 use crate::models::{
     AppError, Config, Dictionary, FileFindings, FilePath, Finding, Globs, Lint, Num, Problem,
     Prose, ReadingLevel, Str,
@@ -39,7 +39,7 @@ impl Lint {
                 let grades = ReadingLevel::grades(&sentence.text, self.dictionary);
                 let over = grades.iter().filter(|grade| **grade > prose.grade).count();
                 if over >= prose.threshold {
-                    let mean = grades.into_iter().sum::<Num>() / Num::from(FORMULAS);
+                    let mean = grades.into_iter().sum::<Num>() / Num::from(ReadingLevel::FORMULAS);
                     findings.push(Finding {
                         line: sentence.line,
                         col: 1,
@@ -47,7 +47,7 @@ impl Lint {
                             mean,
                             over,
                             limit: &prose.grade,
-                            snippet: snippet(&sentence.text),
+                            sentence: sentence.text,
                         },
                     });
                 }
