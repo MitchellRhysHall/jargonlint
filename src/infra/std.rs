@@ -3,14 +3,10 @@ use core::fmt::{self, Display, Formatter};
 use core::hash::Hash;
 use std::collections::HashSet;
 use std::ffi::OsString;
-use std::fs;
-use std::io::{self, Read as _, Write as _};
 use std::path::PathBuf;
 use std::process::{ExitCode, Termination};
 
-use crate::{
-    AppError, Cause, ConsoleRepo, Exit, FilePath, FileRepo, Finding, Globs, RunError, Set,
-};
+use crate::{Cause, Exit, FilePath, Finding, RunError, Set};
 
 impl Display for Cause {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
@@ -21,29 +17,6 @@ impl Display for Cause {
 impl Error for Cause {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
         self.0.source()
-    }
-}
-
-impl ConsoleRepo {
-    pub(crate) fn read_stdin(path: &FilePath) -> AppError<String> {
-        let mut text = String::new();
-        let _: usize = io::stdin()
-            .read_to_string(&mut text)
-            .map_err(|source| RunError::Read {
-                path: path.clone(),
-                source: Cause(Box::new(source)),
-            })?;
-        Ok(text)
-    }
-
-    pub(crate) fn stdout(text: &str) -> AppError<()> {
-        io::stdout()
-            .lock()
-            .write_all(text.as_bytes())
-            .map_err(|source| RunError::Write {
-                path: FilePath::from("-"),
-                source: Cause(Box::new(source)),
-            })
     }
 }
 
@@ -72,26 +45,6 @@ impl From<&str> for FilePath {
 impl From<OsString> for FilePath {
     fn from(path: OsString) -> Self {
         Self(PathBuf::from(path))
-    }
-}
-
-impl FileRepo {
-    pub(crate) fn read(path: &FilePath) -> AppError<String> {
-        fs::read_to_string(&path.0).map_err(|source| RunError::Read {
-            path: path.clone(),
-            source: Cause(Box::new(source)),
-        })
-    }
-
-    pub(crate) fn walk(globs: &Globs, paths: &[FilePath]) -> AppError<Vec<FilePath>> {
-        globs.walk(paths)
-    }
-
-    pub(crate) fn write(path: &FilePath, text: &str) -> AppError<()> {
-        fs::write(&path.0, text).map_err(|source| RunError::Write {
-            path: path.clone(),
-            source: Cause(Box::new(source)),
-        })
     }
 }
 

@@ -1,6 +1,7 @@
 mod controllers;
 mod domain;
 mod infra;
+mod repos;
 mod services;
 
 pub use domain::enums::{Exit, Format};
