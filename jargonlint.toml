@@ -111,6 +111,9 @@ words = [
     "bound", "bounds", "crates", "dive", "duplicate", "garde", "have", "invalid", "says",
     "simple", "validate", "values",
     "checks",
+    "ceil", "infinity", "lookup", "pick", "spoil", "spoiled", "unstable", "valid",
+    "weighted",
+    "integer",
 ]
 symbols = []
 min_word_length = 4
