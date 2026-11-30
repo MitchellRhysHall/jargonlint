@@ -47,6 +47,22 @@ Exit code 0 means clean, 1 means hits, and 2 means a config, read or
 write error. A value out of range is a config error: the message says
 "settings have invalid values" and names each bad key.
 
+### Init
+
+```sh
+jargonlint init [-c PATH]
+```
+
+`init` writes a config file whose `words` list holds about 10,000 common
+English words, one per line. If the file exists, it fails and leaves the file
+as it was. Next, run `jargonlint` to find the other words you need, then run
+`prune` to drop the ones never used.
+
+The list holds the 2,807 most common words of 12dicts by Alan Beale, with
+each form of those words. See `assets/12dicts/LICENSE` for its terms.
+
+To lint a folder named `init`, pass it as `./init`.
+
 ### Prune
 
 ```sh
@@ -90,7 +106,7 @@ In `[rules]`, `scale` must be at least 1, `formulas.smog_sample` at least 0,
 `syllables.vowels` and `text.sentence_ends` must not be empty.
 
 With no `jargonlint.toml`, the defaults apply and every word of four or more
-letters is a hit.
+letters is a hit. Run `jargonlint init` to start from a list of common words.
 
 ### Text patterns
 
