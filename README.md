@@ -38,13 +38,13 @@ jargonlint --stdin [--stdin-filename PATH] < file.md
 | --- | --- |
 | `-c, --config PATH` | Config file, `jargonlint.toml` by default |
 | `-f, --format FORMAT` | `stylish` (default), `compact` or `unix` |
-| `--ignore-pattern GLOB` | Skip more files; repeat as needed |
+| `--ignore-pattern GLOB` | Skip more files; may repeat |
 | `-o, --output-file PATH` | Write the report to a file |
 | `--stdin` | Lint text from stdin |
 | `--stdin-filename PATH` | Name for stdin text in the report |
 
 Exit code 0 means clean, 1 means hits, and 2 means a config, read or
-write error. A value out of range is a config error: the message says
+write error. A value out of range is a config error: the message is
 "settings have invalid values" and names each bad key.
 
 ### Init
@@ -53,7 +53,7 @@ write error. A value out of range is a config error: the message says
 jargonlint init [-c PATH]
 ```
 
-`init` writes a config file whose `words` list holds about 10,000 common
+`init` writes a config file with a `words` list of about 10,000 common
 English words, one per line. If the file exists, it fails and leaves the file
 as it was. Next, run `jargonlint` to find the other words you need, then run
 `prune` to drop the ones never used.
@@ -69,7 +69,7 @@ To lint a folder named `init`, pass it as `./init`.
 jargonlint prune [--max-count COUNT] [--longer-than LENGTH] [--more-syllables-than COUNT] [-c PATH] [PATH...]
 ```
 
-`prune` counts each use of each allowed word in the files it would lint.
+`prune` counts each use of each allowed word in the files it lints.
 It prints each word with its count, fewest first. Then it drops each word
 used `COUNT` times or fewer from the `words` list in the config. The default
 `COUNT` is 0, so only unused words go. Pass a count above 0 to drop rare words,
@@ -81,12 +81,12 @@ with more than `COUNT` syllables, used or not. Fog and SMOG count a word as
 hard at 3 syllables, so `2` drops each hard word. With more than one flag, it drops only
 the words that match all of them.
 
-The list in the config does not count. To lint a folder named `prune`, pass
+The list in the config is left out of the counts. To lint a folder named `prune`, pass
 it as `./prune`.
 
 ## Config
 
-Each setting has a default in `assets/defaults.toml`. A key in
+Each key has a default in `assets/defaults.toml`. A key in
 `jargonlint.toml` overrides the default, and a flag overrides both.
 
 | Key | Default | Range | Flag |
@@ -111,7 +111,7 @@ letters is a hit. Run `jargonlint init` to start from a list of common words.
 ### Text patterns
 
 Regex patterns in `[rules.text]` find words and prose. The defaults fit
-Markdown. Set new ones in `jargonlint.toml` to grade other file types.
+Markdown. Set new ones in `jargonlint.toml` to grade other files.
 
 | Key | Use |
 | --- | --- |
