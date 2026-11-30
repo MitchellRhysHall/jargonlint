@@ -494,10 +494,18 @@ impl<'words> Tally<'words> {
         }
     }
 
-    pub fn at_most(&self, max: usize) -> Set<&'words str> {
+    pub fn matching(
+        &self,
+        max_count: Option<usize>,
+        longer_than: Option<usize>,
+    ) -> Set<&'words str> {
+        let max_count = max_count.or_else(|| longer_than.is_none().then_some(usize::MIN));
         self.0
             .iter()
-            .filter(|&(_, count)| *count <= max)
+            .filter(|&(word, count)| {
+                max_count.is_none_or(|max| *count <= max)
+                    && longer_than.is_none_or(|length| word.chars().count() > length)
+            })
             .map(|(&word, _)| word)
             .collect()
     }

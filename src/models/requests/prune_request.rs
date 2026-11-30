@@ -9,8 +9,13 @@ pub struct PruneRequest {
     #[arg(
         long,
         value_name = "COUNT",
-        default_value_t = usize::MIN,
-        help = "Drop words used this many times or fewer"
+        help = "Drop words used this many times or fewer (0 if no other filter)"
     )]
-    pub max_count: usize,
+    pub max_count: Option<usize>,
+    #[arg(
+        long,
+        value_name = "LENGTH",
+        help = "Drop words with more characters than this"
+    )]
+    pub longer_than: Option<usize>,
 }

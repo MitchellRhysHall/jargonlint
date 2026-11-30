@@ -19,6 +19,7 @@ impl PruneService {
         let PruneRequest {
             mut input,
             max_count,
+            longer_than,
         } = request;
         let (config, user) = match config(&mut input, &builtin) {
             Ok(loaded) => loaded,
@@ -28,7 +29,7 @@ impl PruneService {
             }
         };
         let failed = config.rules.exit_failed;
-        match run(input, max_count, user, config) {
+        match run(input, max_count, longer_than, user, config) {
             Ok(()) => LintResponse::Clean,
             Err(error) => {
                 Log::failed(&error);
@@ -48,7 +49,13 @@ fn config(input: &mut Input, builtin: &Builtin) -> AppError<(Config, Source)> {
     Ok((config, user))
 }
 
-fn run(input: Input, max_count: usize, user: Source, config: Config) -> AppError<()> {
+fn run(
+    input: Input,
+    max_count: Option<usize>,
+    longer_than: Option<usize>,
+    user: Source,
+    config: Config,
+) -> AppError<()> {
     let file_rules = &config.rules.files;
     let stdout = FilePath::from(file_rules.stdout.as_ref());
     let mut sources = Vec::new();
@@ -70,7 +77,7 @@ fn run(input: Input, max_count: usize, user: Source, config: Config) -> AppError
         lint.tally(&source.text, &mut tally);
     }
     ConsoleRepo::tally(stdout, &tally)?;
-    let (pruned, removed) = user.prune(&lint.rules, &tally.at_most(max_count))?;
+    let (pruned, removed) = user.prune(&lint.rules, &tally.matching(max_count, longer_than))?;
     Log::pruned(removed, &pruned.path);
     FileRepo::save(pruned)
 }
