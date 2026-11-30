@@ -102,6 +102,7 @@ fn config(input: &mut Input, overrides: Overrides, builtin: &Builtin) -> AppErro
     };
     let (mut config, _) = Config::layered(SettingsRepo::defaults(), user)?;
     apply(&mut config, overrides);
+    config.check()?;
     config.exclude.append(&mut input.ignore_patterns);
     Ok(config)
 }

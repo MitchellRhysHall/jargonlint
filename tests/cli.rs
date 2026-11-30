@@ -104,6 +104,21 @@ fn exclude_applies_to_absolute_paths() -> Result<()> {
 }
 
 #[gtest]
+fn threshold_flag_out_of_range_exits_two() -> Result<()> {
+    let dir = folder("threshold", CONFIG)?;
+    let output = run(&dir, &["--stdin", "--threshold", "9"], b"word\n")?;
+    verify_that!(output.status.code(), some(eq(2)))?;
+    let stderr = Str::from_utf8(output.stderr).or_fail()?;
+    verify_that!(
+        stderr.as_ref(),
+        all!(
+            contains_substring("settings have invalid values"),
+            contains_substring("readability.threshold")
+        )
+    )
+}
+
+#[gtest]
 fn symlinked_folder_is_skipped() -> Result<()> {
     let dir = folder("symlink", CONFIG)?;
     fs::create_dir_all(dir.join("docs")).or_fail()?;

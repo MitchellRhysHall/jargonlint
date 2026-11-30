@@ -44,7 +44,8 @@ jargonlint --stdin [--stdin-filename PATH] < file.md
 | `--stdin-filename PATH` | Name for stdin text in the report |
 
 Exit code 0 means clean, 1 means findings, and 2 means a config, read or
-write error.
+write error. A value out of range is a config error: the message says
+"settings have invalid values" and names each bad key.
 
 ### Prune
 
@@ -70,17 +71,21 @@ it as `./prune`.
 Each setting has a default in `assets/defaults.toml`. A key in
 `jargonlint.toml` overrides the default, and a flag overrides both.
 
-| Key | Default | Flag |
-| --- | --- | --- |
-| `format` | `stylish` | `-f, --format` |
-| `min_word_length` | `4` | `--min-word-length` |
-| `snippet_chars` | `60` | `--snippet-chars` |
-| `readability.grade` | `9` | `--grade` |
-| `readability.threshold` | `3` | `--threshold` |
-| `readability.min_words` | `5` | `--min-words` |
-| `include` | `**/*.md` | |
-| `readability.files` | none | |
-| `exclude`, `symbols`, `words` | none | |
+| Key | Default | Range | Flag |
+| --- | --- | --- | --- |
+| `format` | `stylish` | | `-f, --format` |
+| `min_word_length` | `4` | | `--min-word-length` |
+| `snippet_chars` | `60` | 1 or more | `--snippet-chars` |
+| `readability.grade` | `9` | | `--grade` |
+| `readability.threshold` | `3` | 1 to 5 | `--threshold` |
+| `readability.min_words` | `5` | | `--min-words` |
+| `include` | `**/*.md` | | |
+| `readability.files` | none | | |
+| `exclude`, `symbols`, `words` | none | | |
+
+In `[rules]`, `scale` must be at least 1, `formulas.smog_sample` at least 0,
+`formulas.polysyllable` and `syllables.least` at least 1, and
+`syllables.vowels` and `text.sentence_ends` must not be empty.
 
 With no `jargonlint.toml`, the defaults apply and every word of four or more
 letters is a finding.

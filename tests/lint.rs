@@ -4,7 +4,8 @@ use core::fmt::Write as _;
 use googletest::prelude::*;
 use jargonlint::{
     Config, FileFindings, FilePath, Finding, Format, Globs, Lint, Num, Problem, Prose,
-    ReadingLevel, Report, Rules, Sentence, Set, SettingsRepo, Source, Str, StrBuf, SyllableRepo,
+    ReadingLevel, Report, Rules, RunError, Sentence, Set, SettingsRepo, Source, Str, StrBuf,
+    SyllableRepo,
 };
 
 fn config(text: &str) -> jargonlint::AppError<Config> {
@@ -402,6 +403,43 @@ fn user_config_sets_text_patterns() -> Result<()> {
     let source = Error::source(&error).or_fail()?;
     write!(text, "{source}").or_fail()?;
     verify_that!(text.as_str(), contains_substring("regex parse error"))
+}
+
+#[gtest]
+fn defaults_pass_the_value_checks() -> Result<()> {
+    config("").or_fail()?.check().or_fail()
+}
+
+#[gtest]
+fn values_out_of_range_are_invalid() -> Result<()> {
+    let cases = [
+        ("snippet_chars = 0", "snippet_chars"),
+        ("[readability]\nthreshold = 0", "readability.threshold"),
+        ("[readability]\nthreshold = 6", "readability.threshold"),
+        ("[rules]\nscale = 0.5", "rules.scale"),
+        (
+            "[rules.formulas]\nsmog_sample = -1.0",
+            "rules.formulas.smog_sample",
+        ),
+        (
+            "[rules.formulas]\npolysyllable = 0",
+            "rules.formulas.polysyllable",
+        ),
+        ("[rules.syllables]\nleast = 0", "rules.syllables.least"),
+        ("[rules.syllables]\nvowels = []", "rules.syllables.vowels"),
+        (
+            "[rules.text]\nsentence_ends = \"\"",
+            "rules.text.sentence_ends",
+        ),
+    ];
+    for (toml, key) in cases {
+        let mut text = StrBuf::new();
+        if let Err(RunError::Invalid { source }) = config(toml).or_fail()?.check() {
+            write!(text, "{}", source.0).or_fail()?;
+        }
+        verify_that!(text.as_str(), starts_with(key))?;
+    }
+    Ok(())
 }
 
 #[gtest]
