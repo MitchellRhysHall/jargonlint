@@ -89,11 +89,13 @@ fn run(
     let mut outside = Tally::new(&lint.words);
     for source in &sources {
         lint.tally(&source.text, &mut tally);
-        if only_in
+        let other_file = only_in
             .as_ref()
-            .is_some_and(|globs| !globs.matches(&source.path))
-        {
-            lint.tally(&source.text, &mut outside);
+            .is_some_and(|globs| !globs.matches(&source.path));
+        match (other_file, filter.only_text) {
+            (true, _) => lint.tally(&source.text, &mut outside),
+            (false, true) => lint.names(&source.path, &source.text, &mut outside),
+            (false, false) => {}
         }
     }
     ConsoleRepo::tally(FilePath::from(lint.rules.files.stdout.as_ref()), &tally)?;

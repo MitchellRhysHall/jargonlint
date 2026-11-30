@@ -18,7 +18,7 @@ use std::string::FromUtf8Error;
 
 use crate::models::{
     AppError, Cause, FileHits, FilePath, Format, Hit, LintResponse, Log, Num, Problem, PruneFilter,
-    PruneRules, Report, RunError, Set, Source, Str, StrBuf, Tally,
+    PruneRules, Report, RunError, Set, Source, Str, StrBuf, Tally, UseKind,
 };
 
 impl Display for Cause {
@@ -304,7 +304,7 @@ impl Display for Problem<'_> {
             ),
             Self::Symbol(symbol) => write!(f, "symbol '{symbol}' not allowed"),
             Self::UnknownWord(word) => write!(f, "unknown word \"{word}\""),
-            Self::Use(word) => write!(f, "use of \"{word}\""),
+            Self::Use { word, kind } => write!(f, "use of \"{word}\" ({kind})"),
         }
     }
 }
@@ -541,13 +541,15 @@ impl<'words> Tally<'words> {
             longer_than,
             more_syllables_than,
             only_in,
+            only_text,
             words,
         } = filter;
+        let within = !only_in.is_empty() || *only_text;
         let max_count = max_count.or_else(|| {
             (!has_base
                 && longer_than.is_none()
                 && more_syllables_than.is_none()
-                && only_in.is_empty()
+                && !within
                 && words.is_empty())
             .then_some(usize::MIN)
         });
@@ -557,7 +559,7 @@ impl<'words> Tally<'words> {
                 max_count.is_none_or(|max| *count <= max)
                     && longer_than.is_none_or(|length| word.chars().count() > length)
                     && more_syllables_than.is_none_or(|most| syllables(word) > most)
-                    && (only_in.is_empty()
+                    && (!within
                         || (*count > usize::MIN
                             && outside.0.get(word).is_none_or(|other| *other == usize::MIN)))
                     && (!has_base || self.has_base(word, &rules.ends))
@@ -587,6 +589,15 @@ impl Display for Tally<'_> {
             writeln!(f, "{count:>4} {word}")?;
         }
         Ok(())
+    }
+}
+
+impl Display for UseKind {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Name => write!(f, "name"),
+            Self::Text => write!(f, "text"),
+        }
     }
 }
 

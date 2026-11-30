@@ -9,7 +9,7 @@ pub(crate) use config::Defaults;
 pub use config::{
     Builtin, Config, FileRules, Formulas, PruneRules, Readability, Rules, SyllableRules, TextRules,
 };
-pub use enums::{Command, Format, Problem};
+pub use enums::{Command, Format, Problem, UseKind};
 pub use errors::{AppError, Cause, RunError};
 pub use requests::{InitRequest, Input, LintRequest, Overrides, PruneFilter, PruneRequest};
 pub use responses::LintResponse;

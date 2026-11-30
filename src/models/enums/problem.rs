@@ -1,4 +1,4 @@
-use crate::models::{Num, Str};
+use crate::models::{Num, Str, UseKind};
 
 #[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Problem<'lint> {
@@ -11,5 +11,8 @@ pub enum Problem<'lint> {
     },
     Symbol(char),
     UnknownWord(Str),
-    Use(Str),
+    Use {
+        word: Str,
+        kind: UseKind,
+    },
 }
