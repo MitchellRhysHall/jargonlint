@@ -10,7 +10,7 @@ use core::num::NonZeroUsize;
 use core::ops::{Add, Deref, Div, Mul, Sub};
 use core::str::FromStr;
 use std::collections::{HashMap, HashSet};
-use std::fs::{self, File};
+use std::fs::{self, File, OpenOptions};
 use std::io::{self, BufWriter, Read as _, Write as _};
 use std::path::PathBuf;
 use std::process::{ExitCode, Termination};
@@ -41,6 +41,29 @@ impl<'lint> FileHits<'lint> {
 }
 
 impl FilePath {
+    pub(crate) fn create(self, text: &str) -> AppError<Self> {
+        let open = OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&self.0);
+        let written = match open {
+            Ok(mut file) => file.write_all(text.as_bytes()).inspect_err(|_| {
+                let _: Option<()> = fs::remove_file(&self.0).ok();
+            }),
+            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {
+                return Err(RunError::Exists { path: self });
+            }
+            Err(error) => Err(error),
+        };
+        match written {
+            Ok(()) => Ok(self),
+            Err(source) => Err(RunError::Write {
+                path: self,
+                source: Cause(Box::new(source)),
+            }),
+        }
+    }
+
     fn decode(self, read: io::Result<Vec<u8>>) -> AppError<Source> {
         let text = read
             .map_err(|source| Cause(Box::new(source)))

@@ -19,6 +19,8 @@ pub struct TextRules {
     #[garde(skip)]
     pub hide: Vec<Pattern>,
     #[garde(skip)]
+    pub indent: Str,
+    #[garde(skip)]
     pub joiner: char,
     #[garde(skip)]
     pub markup: Vec<Pattern>,

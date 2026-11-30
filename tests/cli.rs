@@ -14,6 +14,15 @@ const RARE: &str = "# keep\ninclude = [\"**/*.md\"]\nwords = [\"Used\", \"rare\"
 const SYLLABLES: &str =
     "include = [\"**/*.md\"]\nwords = [\"short\", \"syllable\", \"unused\", \"used\"]\n";
 
+fn empty(case: &str) -> Result<PathBuf> {
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(case);
+    if dir.exists() {
+        fs::remove_dir_all(&dir).or_fail()?;
+    }
+    fs::create_dir_all(&dir).or_fail()?;
+    Ok(dir)
+}
+
 fn folder(case: &str, config: &str) -> Result<PathBuf> {
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(case);
     if dir.exists() {
@@ -22,6 +31,14 @@ fn folder(case: &str, config: &str) -> Result<PathBuf> {
     fs::create_dir_all(&dir).or_fail()?;
     fs::write(dir.join("jargonlint.toml"), config).or_fail()?;
     Ok(dir)
+}
+
+fn init(dir: &Path) -> Result<Output> {
+    Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+        .arg("init")
+        .current_dir(dir)
+        .output()
+        .or_fail()
 }
 
 fn lint_folder(dir: &Path) -> Result<Output> {
@@ -283,5 +300,57 @@ fn prune_keeps_each_line_of_the_list() -> Result<()> {
             .or_fail()?
             .as_ref(),
         eq("include = [\"**/*.md\"]\nwords = [\n    \"used\",\n    \"left\",\n]\n")
+    )
+}
+
+#[gtest]
+fn init_writes_the_base_words() -> Result<()> {
+    let dir = empty("init")?;
+    let output = init(&dir)?;
+    verify_that!(output.status.code(), some(eq(0)))?;
+    verify_that!(
+        Str::from_utf8(output.stderr).or_fail()?.as_ref(),
+        contains_substring("words to jargonlint.toml")
+    )?;
+    verify_that!(
+        Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
+            .or_fail()?
+            .as_ref(),
+        starts_with("words = [\n    \"'em\",\n    \"a\",\n")
+    )?;
+    fs::write(dir.join("a.md"), "The words used here are about it.\n").or_fail()?;
+    verify_that!(lint_folder(&dir)?.status.code(), some(eq(0)))?;
+    fs::write(dir.join("b.md"), "jargonlint\n").or_fail()?;
+    verify_that!(lint_folder(&dir)?.status.code(), some(eq(1)))
+}
+
+#[gtest]
+fn init_keeps_a_config_that_exists() -> Result<()> {
+    let dir = folder("init-exists", CONFIG)?;
+    let output = init(&dir)?;
+    verify_that!(output.status.code(), some(eq(2)))?;
+    verify_that!(
+        Str::from_utf8(output.stderr).or_fail()?.as_ref(),
+        contains_substring("already exists")
+    )?;
+    verify_that!(
+        Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
+            .or_fail()?
+            .as_ref(),
+        eq(CONFIG)
+    )
+}
+
+#[gtest]
+fn init_then_prune_keeps_the_used_words() -> Result<()> {
+    let dir = empty("init-prune")?;
+    verify_that!(init(&dir)?.status.code(), some(eq(0)))?;
+    fs::write(dir.join("a.md"), "keep the words\n").or_fail()?;
+    verify_that!(prune(&dir, &[])?.status.code(), some(eq(0)))?;
+    verify_that!(
+        Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
+            .or_fail()?
+            .as_ref(),
+        eq("words = [\n    \"keep\",\n    \"the\",\n    \"words\",\n]\n")
     )
 }

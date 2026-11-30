@@ -29,4 +29,8 @@ impl Log {
     pub(crate) fn pruned(count: usize, path: &FilePath) {
         tracing::info!("jargonlint: pruned {count} words from {path}");
     }
+
+    pub(crate) fn wrote(count: usize, path: &FilePath) {
+        tracing::info!("jargonlint: wrote {count} words to {path}");
+    }
 }
