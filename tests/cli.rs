@@ -8,6 +8,8 @@ use googletest::prelude::*;
 use jargonlint::{Str, StrBuf};
 
 const CONFIG: &str = "include = [\"**/*.md\"]\nwords = [\"word\"]\n";
+const LONG: &str =
+    "include = [\"**/*.md\"]\nwords = [\"short\", \"allowed\", \"used\", \"unknown\"]\n";
 const RARE: &str = "# keep\ninclude = [\"**/*.md\"]\nwords = [\"Used\", \"rare\", \"unused\"]\n";
 
 fn folder(case: &str, config: &str) -> Result<PathBuf> {
@@ -154,6 +156,40 @@ fn prune_max_count_drops_rare_words() -> Result<()> {
             .or_fail()?
             .as_ref(),
         eq("# keep\ninclude = [\"**/*.md\"]\nwords = [\"Used\"]\n")
+    )
+}
+
+#[gtest]
+fn prune_longer_than_drops_long_words() -> Result<()> {
+    let dir = folder("prune-long", LONG)?;
+    fs::write(dir.join("a.md"), "allowed used\n").or_fail()?;
+    verify_that!(
+        prune(&dir, &["--longer-than", "5"])?.status.code(),
+        some(eq(0))
+    )?;
+    verify_that!(
+        Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
+            .or_fail()?
+            .as_ref(),
+        eq("include = [\"**/*.md\"]\nwords = [\"short\", \"used\"]\n")
+    )
+}
+
+#[gtest]
+fn prune_longer_than_with_max_count_drops_matches_of_both() -> Result<()> {
+    let dir = folder("prune-long-max", LONG)?;
+    fs::write(dir.join("a.md"), "allowed used\n").or_fail()?;
+    verify_that!(
+        prune(&dir, &["--longer-than", "5", "--max-count", "0"])?
+            .status
+            .code(),
+        some(eq(0))
+    )?;
+    verify_that!(
+        Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
+            .or_fail()?
+            .as_ref(),
+        eq("include = [\"**/*.md\"]\nwords = [\"short\", \"allowed\", \"used\"]\n")
     )
 }
 
