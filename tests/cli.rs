@@ -11,6 +11,8 @@ const CONFIG: &str = "include = [\"**/*.md\"]\nwords = [\"word\"]\n";
 const LONG: &str =
     "include = [\"**/*.md\"]\nwords = [\"short\", \"allowed\", \"used\", \"unknown\"]\n";
 const RARE: &str = "# keep\ninclude = [\"**/*.md\"]\nwords = [\"Used\", \"rare\", \"unused\"]\n";
+const SYLLABLES: &str =
+    "include = [\"**/*.md\"]\nwords = [\"short\", \"syllable\", \"unused\", \"used\"]\n";
 
 fn folder(case: &str, config: &str) -> Result<PathBuf> {
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(case);
@@ -205,6 +207,40 @@ fn prune_longer_than_with_max_count_drops_matches_of_both() -> Result<()> {
             .or_fail()?
             .as_ref(),
         eq("include = [\"**/*.md\"]\nwords = [\"short\", \"allowed\", \"used\"]\n")
+    )
+}
+
+#[gtest]
+fn prune_more_syllables_than_drops_polysyllables() -> Result<()> {
+    let dir = folder("prune-syllables", SYLLABLES)?;
+    fs::write(dir.join("a.md"), "syllable used\n").or_fail()?;
+    verify_that!(
+        prune(&dir, &["--more-syllables-than", "2"])?.status.code(),
+        some(eq(0))
+    )?;
+    verify_that!(
+        Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
+            .or_fail()?
+            .as_ref(),
+        eq("include = [\"**/*.md\"]\nwords = [\"short\", \"unused\", \"used\"]\n")
+    )
+}
+
+#[gtest]
+fn prune_more_syllables_than_with_max_count_drops_matches_of_both() -> Result<()> {
+    let dir = folder("prune-syllables-max", SYLLABLES)?;
+    fs::write(dir.join("a.md"), "syllable used\n").or_fail()?;
+    verify_that!(
+        prune(&dir, &["--more-syllables-than", "1", "--max-count", "0"])?
+            .status
+            .code(),
+        some(eq(0))
+    )?;
+    verify_that!(
+        Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
+            .or_fail()?
+            .as_ref(),
+        eq("include = [\"**/*.md\"]\nwords = [\"short\", \"syllable\", \"used\"]\n")
     )
 }
 

@@ -18,4 +18,10 @@ pub struct PruneRequest {
         help = "Drop words with more characters than this"
     )]
     pub longer_than: Option<usize>,
+    #[arg(
+        long,
+        value_name = "COUNT",
+        help = "Drop words with more syllables than this"
+    )]
+    pub more_syllables_than: Option<usize>,
 }
