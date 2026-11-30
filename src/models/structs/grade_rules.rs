@@ -6,7 +6,7 @@ pub struct GradeRules {
     pub include: Globs,
     pub max_file_bytes: usize,
     pub max_grade: Num,
-    pub max_nots: usize,
+    pub max_negative_words: usize,
     pub max_words: usize,
     pub skip_sentences_shorter_than: usize,
 }

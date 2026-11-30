@@ -165,8 +165,8 @@ overrides the default, and a flag overrides both.
 | `readability.max_grade` | `9` | | `--max-grade` |
 | `readability.formulas_over_grade` | `3` | 1 to 5 | `--formulas-over-grade` |
 | `readability.max_file_bytes` | `15_000` | 1 or more | |
-| `readability.max_words` | `25` | 0 is off | |
-| `readability.max_nots` | `1` | 0 is off | |
+| `readability.max_words` | `25` | 1 or more | |
+| `readability.max_negative_words` | `1` | 0 means none | |
 | `readability.skip_sentences_shorter_than` | `5` | | `--skip-sentences-shorter-than` |
 | `output.format` | `stylish` | | `-f, --format` |
 | `output.cut_quotes_longer_than` | `60` | 1 or more | `--cut-quotes-longer-than` |

@@ -168,6 +168,12 @@ fn fields() -> Vec<Field> {
             |config| int(config.words.skip_longer_than),
         ),
         (
+            "readability.max_words",
+            (1..500_i64).prop_map(Value::Integer).boxed(),
+            Just(Value::Integer(0)).boxed(),
+            |config| int(config.readability.max_words),
+        ),
+        (
             "readability.max_file_bytes",
             (1..100_000_i64).prop_map(Value::Integer).boxed(),
             Just(Value::Integer(0)).boxed(),
@@ -251,8 +257,8 @@ fn grade_rules(rules: &Rules) -> Result<GradeRules> {
         include: Globs::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
         max_file_bytes: usize::MAX,
         max_grade: Num::from(0),
-        max_nots: 0,
-        max_words: 0,
+        max_negative_words: usize::MAX,
+        max_words: usize::MAX,
         skip_sentences_shorter_than: 1,
         formulas_over_grade: 0,
     })
@@ -891,7 +897,7 @@ fn valid_config_lints_without_panics_or_bad_grades() -> Result<()> {
                     include: Globs::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
                     max_file_bytes: readability.max_file_bytes,
                     max_grade: readability.max_grade,
-                    max_nots: readability.max_nots,
+                    max_negative_words: readability.max_negative_words,
                     max_words: readability.max_words,
                     skip_sentences_shorter_than: readability.skip_sentences_shorter_than,
                     formulas_over_grade: readability.formulas_over_grade,

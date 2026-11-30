@@ -69,8 +69,8 @@ With `-f unix`, each line is `path:line:col: problem`. A problem is one of:
   `readability.max_file_bytes`.
 - `too long (31/25 words): "..."`: the sentence has more words than
   `readability.max_words`.
-- `3 nots (max 1): "..."`: the sentence has more nots than
-  `readability.max_nots`.
+- `too many negative words (3/1): "..."`: the sentence has more words like `not`
+  than `readability.max_negative_words`.
 
 Words in code and front matter count too. Only the grade skips code.
 
@@ -81,7 +81,7 @@ Fix the text, not the config.
 - Unknown word: say the same with words on the list. Then check the
   text once more, as the new words may not be on the list.
 - Symbol: use the plain ASCII form, as `-` in place of a long line.
-- Grade, too long or nots: rewrite the sentence with the rules below.
+- A sentence hit: rewrite the sentence with the rules below.
 
 Put a word in `words.allowed` only when no other word can do, as with a name.
 Name each word you put in to the user. Do not add paths to `files.exclude`, or
@@ -170,8 +170,8 @@ In `jargonlint.toml`, you are most apt to need:
 | `readability.include` | Globs of the files to grade |
 | `readability.max_grade` | The top grade a sentence can have |
 | `readability.max_file_bytes` | The most bytes a file in `readability.include` can have; 15,000 by default |
-| `readability.max_words` | The most words a sentence can have; 0 is off |
-| `readability.max_nots` | The most nots a sentence can have; 0 is off |
+| `readability.max_words` | The most words a sentence can have; 1 or more |
+| `readability.max_negative_words` | The most words like `not`, `cannot` and `don't` a sentence can have; 0 means none |
 
 Flags come first, then the config, then the defaults. See `jargonlint --help`
 for each flag.

@@ -27,7 +27,7 @@ pub struct TextRules {
     #[garde(skip)]
     pub newline: char,
     #[garde(skip)]
-    pub nots: Pattern,
+    pub negative_words: Pattern,
     #[garde(length(min = 1))]
     pub sentence_ends: Str,
     #[garde(skip)]

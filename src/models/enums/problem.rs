@@ -18,7 +18,7 @@ pub enum Problem<'lint> {
         limit: usize,
         sentence: Str,
     },
-    Nots {
+    NegativeWords {
         count: usize,
         limit: usize,
         sentence: Str,

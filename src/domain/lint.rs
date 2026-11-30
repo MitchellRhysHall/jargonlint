@@ -56,7 +56,7 @@ impl Lint {
                 }
                 let snippet =
                     || Str::snippet(&sentence.text, self.cut_quotes_longer_than, rules.ellipsis);
-                if grade_rules.max_words > usize::MIN && words > grade_rules.max_words {
+                if words > grade_rules.max_words {
                     hits.push(Hit {
                         line: sentence.line,
                         col: rules.first_col,
@@ -67,14 +67,14 @@ impl Lint {
                         },
                     });
                 }
-                let count = rules.nots.find_iter(&sentence.text).count();
-                if grade_rules.max_nots > usize::MIN && count > grade_rules.max_nots {
+                let count = rules.negative_words.find_iter(&sentence.text).count();
+                if count > grade_rules.max_negative_words {
                     hits.push(Hit {
                         line: sentence.line,
                         col: rules.first_col,
-                        problem: Problem::Nots {
+                        problem: Problem::NegativeWords {
                             count,
-                            limit: grade_rules.max_nots,
+                            limit: grade_rules.max_negative_words,
                             sentence: snippet(),
                         },
                     });
