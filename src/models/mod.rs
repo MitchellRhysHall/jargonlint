@@ -6,7 +6,9 @@ mod responses;
 mod structs;
 
 pub(crate) use config::Defaults;
-pub use config::{Config, FileRules, Formulas, Readability, Rules, SyllableRules, TextRules};
+pub use config::{
+    Builtin, Config, FileRules, Formulas, Readability, Rules, SyllableRules, TextRules,
+};
 pub use enums::{Format, Problem};
 pub use errors::{AppError, Cause, RunError};
 pub use requests::{Input, LintRequest, Overrides};
