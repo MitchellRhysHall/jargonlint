@@ -69,7 +69,7 @@ To lint a folder named `init`, pass it as `./init`.
 
 ```sh
 jargonlint prune [--max-count COUNT] [--longer-than LENGTH] [--more-syllables-than COUNT]
-                [--word WORD]... [--only-in GLOB]...
+                [--word WORD]... [--only-in GLOB]... [--has-base]
                 [--places] [-f FORMAT] [--dry-run] [-c PATH] [PATH...]
 ```
 
@@ -86,8 +86,10 @@ used or not. Pass `--more-syllables-than COUNT` to drop each word of more than
 hard, so `2` drops each hard word. Pass `--word WORD` to drop only that word.
 You can pass it more than once. Pass `--only-in GLOB` to drop each word that is
 used only in files that match the glob, as in `'tests/**'`. Those words are
-simple to rename. With more than one flag, `prune` drops only the words that
-match all of them.
+simple to rename. Pass `--has-base` to drop each word with a base form on the
+list, as in `exits` when `exit` is on it. The `rules.prune.ends` key lists the
+word ends to try. It only cuts the end, so `dropped` finds no base. With more
+than one flag, `prune` drops only the words that match all of them.
 
 Pass `--places` to list each place where a word it drops is used. It prints
 them in the `-f` format, after the counts. Pass `--dry-run` to count and list

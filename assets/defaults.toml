@@ -44,6 +44,9 @@ smog_offset = 3.1291
 smog_sample = 30
 smog_weight = 1.043
 
+[rules.prune]
+ends = ["s", "es", "ed", "d", "ing"]
+
 [rules.syllables]
 before_le = "l"
 keep_before = ["c", "d", "g", "h", "s", "t", "x", "z"]
