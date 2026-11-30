@@ -152,16 +152,16 @@ fn few() -> Cases {
 fn fields() -> Vec<Field> {
     vec![
         (
-            "cut_quotes_longer_than",
+            "output.cut_quotes_longer_than",
             (1..500_i64).prop_map(Value::Integer).boxed(),
             Just(Value::Integer(0)).boxed(),
-            |config| int(config.cut_quotes_longer_than),
+            |config| int(config.output.cut_quotes_longer_than),
         ),
         (
-            "skip_words_longer_than",
+            "words.skip_longer_than",
             (1..500_i64).prop_map(Value::Integer).boxed(),
             Just(Value::Integer(0)).boxed(),
-            |config| int(config.skip_words_longer_than),
+            |config| int(config.words.skip_longer_than),
         ),
         (
             "readability.formulas_over_grade",
@@ -355,7 +355,7 @@ fn spoil() -> BoxedStrategy<Spoil> {
     prop_oneof![
         Just(("wrods", Value::Array(Vec::new()))),
         Just(("readability.formulas_over_grade", Value::from("3"))),
-        Just(("cut_quotes_longer_than", Value::Table(Table::new()))),
+        Just(("output.cut_quotes_longer_than", Value::Table(Table::new()))),
         (
             select(
                 [
@@ -848,8 +848,8 @@ fn valid_config_lints_without_panics_or_bad_grades() -> Result<()> {
             let readability = merged.readability;
             let lint = Lint {
                 dictionary: SyllableRepo::dictionary(),
-                skip_words_shorter_than: merged.skip_words_shorter_than,
-                skip_words_longer_than: merged.skip_words_longer_than,
+                skip_words_shorter_than: merged.words.skip_shorter_than,
+                skip_words_longer_than: merged.words.skip_longer_than,
                 grade_rules: Some(GradeRules {
                     include: Globs::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
                     max_grade: readability.max_grade,
@@ -857,7 +857,7 @@ fn valid_config_lints_without_panics_or_bad_grades() -> Result<()> {
                     formulas_over_grade: readability.formulas_over_grade,
                 }),
                 rules,
-                cut_quotes_longer_than: merged.cut_quotes_longer_than,
+                cut_quotes_longer_than: merged.output.cut_quotes_longer_than,
                 symbols: Set::new(),
                 words: Set::new(),
             };

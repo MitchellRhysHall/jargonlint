@@ -55,10 +55,11 @@ write error. A value out of range is a config error. The error is
 jargonlint init [-c PATH]
 ```
 
-`init` writes a config file with a `words` list of about 10,000 common
-English words, one per line, and `skip_words_longer_than = 30`. If the file
-exists, it fails and leaves the file as it was. Next, run `jargonlint` to find
-the other words you need, then run `prune` to drop the ones you never use.
+`init` writes a config file with a `[words]` table. It holds the two skip
+settings, then an `allowed` list of about 10,000 common English words, one per
+line. If the file exists, it fails and leaves the file as it was. Next, run
+`jargonlint` to find the other words you need, then run `prune` to drop the
+ones you never use.
 
 The list holds the 2,807 most common words of 12dicts by Alan Beale, with
 each form of those words. See `assets/12dicts/LICENSE` for its terms.
@@ -75,10 +76,10 @@ jargonlint prune [--max-count COUNT] [--longer-than LENGTH] [--more-syllables-th
 
 `prune` counts each use of each allowed word in the files it lints. It
 prints the words with their counts, fewest first. Then it drops the words
-used `COUNT` times or fewer from the `words` list in the config. `COUNT` is 0
+used `COUNT` times or fewer from the `words.allowed` list in the config. `COUNT` is 0
 by default, so only unused words go. Pass a count above 0 to drop rare words
 too, then run `jargonlint` to find the places that still use them. Words in
-the `words` list don't count.
+the `words.allowed` list don't count.
 
 Pass `--longer-than LENGTH` to drop each word of more than `LENGTH` characters,
 used or not. Pass `--more-syllables-than COUNT` to drop each word of more than
@@ -110,23 +111,25 @@ overrides the default, and a flag overrides both.
 
 | Key | Default | Range | Flag |
 | --- | --- | --- | --- |
-| `format` | `stylish` | | `-f, --format` |
-| `skip_words_shorter_than` | `4` | | `--skip-words-shorter-than` |
-| `skip_words_longer_than` | `30` | 1 or more | `--skip-words-longer-than` |
-| `cut_quotes_longer_than` | `60` | 1 or more | `--cut-quotes-longer-than` |
+| `files.include` | `**/*.md` | | |
+| `files.exclude` | none | | |
+| `files.skip_gitignored` | `true` | | |
+| `words.allowed` | none | | |
+| `words.skip_shorter_than` | `4` | | `--skip-words-shorter-than` |
+| `words.skip_longer_than` | `30` | 1 or more | `--skip-words-longer-than` |
+| `symbols.allowed` | none | | |
+| `readability.include` | none | | |
 | `readability.max_grade` | `9` | | `--max-grade` |
 | `readability.formulas_over_grade` | `3` | 1 to 5 | `--formulas-over-grade` |
 | `readability.skip_sentences_shorter_than` | `5` | | `--skip-sentences-shorter-than` |
-| `skip_gitignored` | `true` | | |
-| `include` | `**/*.md` | | |
-| `readability.include` | none | | |
-| `exclude`, `allowed_symbols`, `words` | none | | |
+| `output.format` | `stylish` | | `-f, --format` |
+| `output.cut_quotes_longer_than` | `60` | 1 or more | `--cut-quotes-longer-than` |
 
 In `[rules]`, `rounding_scale` must be at least 1, `formulas.smog_sample` at
 least 0, `formulas.polysyllable` and `syllables.min_per_word` at least 1, and
 `syllables.vowels` and `text.sentence_ends` must not be empty.
 
-With `skip_gitignored = true`, files and folders that git ignores are skipped.
+With `files.skip_gitignored = true`, files and folders that git ignores are skipped.
 Set it to `false` to lint them.
 
 With no `jargonlint.toml`, the defaults apply and each word of 4 to 30

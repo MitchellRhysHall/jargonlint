@@ -5,8 +5,8 @@ use crate::models::Str;
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct FileRules {
+    pub allowed: Str,
     pub config: Str,
-    pub skip_words_longer_than: Str,
     pub negate: char,
     pub paths: Vec<Str>,
     pub root: Str,

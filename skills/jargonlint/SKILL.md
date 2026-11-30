@@ -12,7 +12,7 @@ sentences that are too hard to read. The list and the grade are in
 ## Run it
 
 ```sh
-jargonlint                     # each file that matches include
+jargonlint                     # each file that matches files.include
 jargonlint docs/ src/main.rs   # only the paths you name
 jargonlint -f unix             # one hit per line
 jargonlint --stdin --stdin-filename docs/NEW.md < text.md
@@ -28,9 +28,9 @@ error.
 
 With `-f unix`, each line is `path:line:col: problem`. A problem is one of:
 
-- `unknown word "foo"`: the word is not in the `words` list.
+- `unknown word "foo"`: the word is not in the `words.allowed` list.
 - `symbol 'x' not allowed`: the char is not ASCII and is not in
-  `allowed_symbols`.
+  `symbols.allowed`.
 - `grade 9.2 (3/5 formulas over 7): "..."`: the sentence at this place is
   too hard to read.
 
@@ -45,14 +45,14 @@ Fix the text, not the config.
 - Symbol: use the plain ASCII form, as `-` in place of a long line.
 - Grade: break the sentence in two, drop words, and use short words.
 
-Put a word in `words` only when no other word can do, as with a name. Note to
-the user each word you put in. Do not add paths to `exclude`, or set a new
+Put a word in `words.allowed` only when no other word can do, as with a name. Note to
+the user each word you put in. Do not add paths to `files.exclude`, or set a new
 grade, to hide a hit. Only the user can make that call.
 
 ## Set it up
 
 ```sh
-jargonlint init     # write jargonlint.toml with common words and skip_words_longer_than
+jargonlint init     # write jargonlint.toml with a [words] table of common words
 jargonlint          # find the words in use that are not on the list
 jargonlint prune    # drop each word on the list that no file has
 ```
@@ -82,10 +82,10 @@ In `jargonlint.toml`, you are most apt to need:
 
 | Key | Use |
 | --- | --- |
-| `words` | The allowed words |
-| `allowed_symbols` | Chars that are not ASCII but are allowed |
-| `skip_words_longer_than` | Longer words are skipped; 30 by default |
-| `include`, `exclude` | Globs of the files to lint |
+| `words.allowed` | The allowed words |
+| `words.skip_longer_than` | Longer words are skipped; 30 by default |
+| `symbols.allowed` | Chars that are not ASCII but are allowed |
+| `files.include`, `files.exclude` | Globs of the files to lint |
 | `readability.include` | Globs of the files to grade |
 | `readability.max_grade` | The top grade a sentence can have |
 

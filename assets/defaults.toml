@@ -1,12 +1,11 @@
-allowed_symbols = []
-cut_quotes_longer_than = 60
+[files]
 exclude = []
-format = "stylish"
 include = ["**/*.md"]
 skip_gitignored = true
-skip_words_longer_than = 30
-skip_words_shorter_than = 4
-words = []
+
+[output]
+cut_quotes_longer_than = 60
+format = "stylish"
 
 [readability]
 formulas_over_grade = 3
@@ -14,17 +13,25 @@ include = []
 max_grade = 9
 skip_sentences_shorter_than = 5
 
+[symbols]
+allowed = []
+
+[words]
+allowed = []
+skip_longer_than = 30
+skip_shorter_than = 4
+
 [rules]
 exit_failed = 2
 rounding_scale = 1_000_000_000
 
 [rules.files]
+allowed = "allowed"
 config = "jargonlint.toml"
 negate = "!"
 paths = ["."]
 root = "."
 skip = ".git"
-skip_words_longer_than = "skip_words_longer_than"
 stdin = "<text>"
 stdout = "-"
 words = "words"

@@ -15,7 +15,7 @@ pub enum RunError {
     ExitFailed { path: FilePath, code: u8 },
     #[error("settings have invalid values")]
     Invalid { source: Cause },
-    #[error("{path} has no words list to prune")]
+    #[error("{path} has no words.allowed list")]
     NoWords { path: FilePath },
     #[error("{text} is not a finite number")]
     NotFinite { text: Str },

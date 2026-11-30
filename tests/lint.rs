@@ -109,7 +109,7 @@ fn hard_sentences_fail_and_short_ones_are_skipped() -> Result<()> {
 fn readability_grade_parse() -> Result<()> {
     let grade = |value: &str| {
         let mut text = StrBuf::new();
-        text.push_str("include = []\nwords = []\n[readability]\nmax_grade = ");
+        text.push_str("[files]\ninclude = []\n[words]\nallowed = []\n[readability]\nmax_grade = ");
         text.push_str(value);
         text.push_str("\n");
         config(text.as_str())
@@ -375,7 +375,7 @@ fn symbols_outside_list_are_hits() -> Result<()> {
 
 #[gtest]
 fn unknown_config_key_fails() -> Result<()> {
-    let error = config("include = []\nwords = []\nwrods = []\n")
+    let error = config("wrods = []\n[files]\ninclude = []\n[words]\nallowed = []\n")
         .err()
         .or_fail()?;
     let mut text = StrBuf::new();
@@ -386,17 +386,20 @@ fn unknown_config_key_fails() -> Result<()> {
 
 #[gtest]
 fn user_config_overrides_rules() -> Result<()> {
-    let config =
-        config("include = []\nwords = []\n[rules.text]\nsentence_ends = \".\"\n").or_fail()?;
+    let config = config(
+        "[files]\ninclude = []\n[words]\nallowed = []\n[rules.text]\nsentence_ends = \".\"\n",
+    )
+    .or_fail()?;
     verify_that!(config.rules.text.sentence_ends.as_ref(), eq("."))?;
     verify_that!(config.rules.formulas.fog_weight, eq(&num("0.4")?))
 }
 
 #[gtest]
 fn unknown_rules_key_fails() -> Result<()> {
-    let error = config("include = []\nwords = []\n[rules.formulas]\nsilent = 1\n")
-        .err()
-        .or_fail()?;
+    let error =
+        config("[files]\ninclude = []\n[words]\nallowed = []\n[rules.formulas]\nsilent = 1\n")
+            .err()
+            .or_fail()?;
     let mut text = StrBuf::new();
     let source = Error::source(&error).or_fail()?;
     write!(text, "{source}").or_fail()?;
@@ -405,16 +408,19 @@ fn unknown_rules_key_fails() -> Result<()> {
 
 #[gtest]
 fn user_config_sets_text_patterns() -> Result<()> {
-    let custom =
-        config("include = []\nwords = []\n[rules.text]\nhide = ['(?m)^NOTE.*$']\n").or_fail()?;
+    let custom = config(
+        "[files]\ninclude = []\n[words]\nallowed = []\n[rules.text]\nhide = ['(?m)^NOTE.*$']\n",
+    )
+    .or_fail()?;
     let texts: Vec<Str> = Sentence::parse("NOTE: skip me.\nKeep me.\n", &custom.rules.text)
         .into_iter()
         .map(|found| found.text)
         .collect();
     verify_that!(texts, eq(&vec![Str::from("Keep me.")]))?;
-    let error = config("include = []\nwords = []\n[rules.text]\nhide = ['(']\n")
-        .err()
-        .or_fail()?;
+    let error =
+        config("[files]\ninclude = []\n[words]\nallowed = []\n[rules.text]\nhide = ['(']\n")
+            .err()
+            .or_fail()?;
     let mut text = StrBuf::new();
     let source = Error::source(&error).or_fail()?;
     write!(text, "{source}").or_fail()?;
@@ -429,7 +435,10 @@ fn defaults_pass_the_value_checks() -> Result<()> {
 #[gtest]
 fn values_out_of_range_are_invalid() -> Result<()> {
     let cases = [
-        ("cut_quotes_longer_than = 0", "cut_quotes_longer_than"),
+        (
+            "[output]\ncut_quotes_longer_than = 0",
+            "output.cut_quotes_longer_than",
+        ),
         (
             "[readability]\nformulas_over_grade = 0",
             "readability.formulas_over_grade",
@@ -471,7 +480,7 @@ fn values_out_of_range_are_invalid() -> Result<()> {
 fn exit_failed_must_not_shadow_clean_or_hits() -> Result<()> {
     let code = |value: &str| {
         let mut text = StrBuf::new();
-        text.push_str("include = []\nwords = []\n[rules]\nexit_failed = ");
+        text.push_str("[files]\ninclude = []\n[words]\nallowed = []\n[rules]\nexit_failed = ");
         text.push_str(value);
         text.push_str("\n");
         config(text.as_str())

@@ -61,13 +61,13 @@ const fn apply(config: &mut Config, overrides: Overrides) {
         readability.formulas_over_grade = formulas_over_grade;
     }
     if let Some(skip_words_shorter_than) = skip_words_shorter_than {
-        config.skip_words_shorter_than = skip_words_shorter_than;
+        config.words.skip_shorter_than = skip_words_shorter_than;
     }
     if let Some(skip_words_longer_than) = skip_words_longer_than {
-        config.skip_words_longer_than = skip_words_longer_than;
+        config.words.skip_longer_than = skip_words_longer_than;
     }
     if let Some(cut_quotes_longer_than) = cut_quotes_longer_than {
-        config.cut_quotes_longer_than = cut_quotes_longer_than;
+        config.output.cut_quotes_longer_than = cut_quotes_longer_than;
     }
 }
 
@@ -86,14 +86,15 @@ pub(crate) fn build(config: Config) -> AppError<Lint> {
     };
     Ok(Lint {
         dictionary: SyllableRepo::dictionary(),
-        skip_words_shorter_than: config.skip_words_shorter_than,
-        skip_words_longer_than: config.skip_words_longer_than,
+        skip_words_shorter_than: config.words.skip_shorter_than,
+        skip_words_longer_than: config.words.skip_longer_than,
         grade_rules,
         rules,
-        cut_quotes_longer_than: config.cut_quotes_longer_than,
-        symbols: config.allowed_symbols.into_iter().collect(),
+        cut_quotes_longer_than: config.output.cut_quotes_longer_than,
+        symbols: config.symbols.allowed.into_iter().collect(),
         words: config
             .words
+            .allowed
             .iter()
             .map(|word| Str::lowercase(word))
             .collect(),
@@ -108,7 +109,7 @@ fn config(input: &mut Input, overrides: Overrides, builtin: &Builtin) -> AppErro
     let (mut config, _) = Config::layered(SettingsRepo::defaults(), user)?;
     apply(&mut config, overrides);
     config.check()?;
-    config.exclude.append(&mut input.ignore_patterns);
+    config.files.exclude.append(&mut input.ignore_patterns);
     Ok(config)
 }
 
@@ -142,7 +143,7 @@ fn run(
 ) -> AppError<LintResponse> {
     let format = match format {
         Some(format) => format,
-        None => config.format,
+        None => config.output.format,
     };
     let file_rules = &config.rules.files;
     let stdout = FilePath::from(file_rules.stdout.as_ref());
@@ -198,13 +199,13 @@ pub(crate) fn walk(input: Input, config: &Config) -> AppError<Vec<FilePath>> {
     } else {
         input.paths.into_iter().map(FilePath).collect()
     };
-    let exclude = Globs::new(file_rules, &[], &config.exclude)?;
-    let include = Globs::new(file_rules, &config.include, &[])?;
+    let exclude = Globs::new(file_rules, &[], &config.files.exclude)?;
+    let include = Globs::new(file_rules, &config.files.include, &[])?;
     FileRepo::walk(
         exclude,
         &include,
         file_rules,
-        config.skip_gitignored,
+        config.files.skip_gitignored,
         &roots,
     )
 }

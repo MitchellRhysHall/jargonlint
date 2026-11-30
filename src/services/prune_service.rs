@@ -48,7 +48,7 @@ fn config(input: &mut Input, builtin: &Builtin) -> AppError<(Config, Source)> {
         .take()
         .map_or_else(|| FilePath::from(builtin.files.config.as_ref()), FilePath);
     let (mut config, user) = Config::layered(SettingsRepo::defaults(), FileRepo::read(path)?)?;
-    config.exclude.append(&mut input.ignore_patterns);
+    config.files.exclude.append(&mut input.ignore_patterns);
     Ok((config, user))
 }
 
@@ -63,7 +63,7 @@ fn run(
 ) -> AppError<()> {
     let format = match format {
         Some(format) => format,
-        None => config.format,
+        None => config.output.format,
     };
     let file_rules = &config.rules.files;
     let mut sources = Vec::new();

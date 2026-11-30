@@ -1,4 +1,16 @@
-words = [
+[files]
+include = ["**/*.rs", "**/*.md", "**/*.toml"]
+exclude = ["target/**", "CHANGELOG.md"]
+
+[readability]
+formulas_over_grade = 3
+include = ["**/*.md"]
+max_grade = 7
+
+[words]
+skip_shorter_than = 4
+skip_longer_than = 30
+allowed = [
     "about", "above", "after", "agent", "alloc",
     "allow", "allowed", "alphabetic",
     "always", "args", "ascii",
@@ -39,7 +51,7 @@ words = [
     "iterator", "jargonlint", "join", "keeps", "kept", "kincaid",
     "kind", "last", "left", "length", "letter",
     "letters", "level", "license", "limit",
-    "line", "lines", "lint", "lints", "list",
+    "like", "line", "lines", "lint", "lints", "list",
     "long", "longer", "lower", "lowercase",
     "macro", "main", "make", "many", "markdown",
     "markup", "match", "matches", "matching",
@@ -161,13 +173,3 @@ words = [
     "wait", "warn", "warnings", "weighted", "which", "whitelist", "whole", "within",
     "works", "writes", "wrods",
 ]
-allowed_symbols = []
-skip_words_shorter_than = 4
-skip_words_longer_than = 30
-include = ["**/*.rs", "**/*.md", "**/*.toml"]
-exclude = ["target/**", "CHANGELOG.md"]
-
-[readability]
-formulas_over_grade = 3
-include = ["**/*.md"]
-max_grade = 7

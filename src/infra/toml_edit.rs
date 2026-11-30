@@ -35,12 +35,14 @@ impl Source {
         array.set_trailing_comma(true);
         array.set_trailing(end.as_str());
         let count = array.len();
+        let Some(Item::Table(mut table)) = defaults.remove(&rules.files.words) else {
+            return Err(RunError::NoWords { path });
+        };
+        table.decor_mut().clear();
+        drop(table.remove(&rules.files.allowed));
+        drop(table.insert(&rules.files.allowed, Item::Value(Value::Array(array))));
         let mut doc = DocumentMut::new();
-        drop(doc.insert(&rules.files.words, Item::Value(Value::Array(array))));
-        let max = &rules.files.skip_words_longer_than;
-        if let Some(item) = defaults.remove(max) {
-            drop(doc.insert(max, item));
-        }
+        drop(doc.insert(&rules.files.words, Item::Table(table)));
         Ok((output(&doc, path)?, count))
     }
 
@@ -56,6 +58,8 @@ impl Source {
         };
         let Some(words) = doc
             .get_mut(&rules.files.words)
+            .and_then(|item| item.as_table_like_mut())
+            .and_then(|table| table.get_mut(&rules.files.allowed))
             .and_then(|item| item.as_array_mut())
         else {
             return Err(RunError::NoWords { path: self.path });
