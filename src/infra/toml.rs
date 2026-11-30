@@ -3,7 +3,15 @@ use core::num::NonZeroU8;
 use toml::de::Error;
 use toml::{Table, Value};
 
-use crate::models::{AppError, Cause, Config, Defaults, Rules, RunError, Source};
+use serde::de::DeserializeOwned;
+
+use crate::models::{AppError, Builtin, Cause, Config, Defaults, Rules, RunError, Source};
+
+impl Builtin {
+    pub fn parse(defaults: &str) -> AppError<Self> {
+        section(defaults)
+    }
+}
 
 impl Config {
     pub fn layered(defaults: &str, user: Source) -> AppError<Self> {
@@ -33,11 +41,7 @@ impl Config {
 
 impl Rules {
     pub fn parse(defaults: &str) -> AppError<Self> {
-        toml::from_str::<Defaults>(defaults)
-            .map(|defaults| defaults.rules)
-            .map_err(|error| RunError::Builtin {
-                source: Cause(Box::new(error)),
-            })
+        section(defaults)
     }
 }
 
@@ -49,4 +53,15 @@ fn merge(base: &mut Table, top: Table) {
             (None, value) => base.extend([(key, value)]),
         }
     }
+}
+
+fn section<Section>(defaults: &str) -> AppError<Section>
+where
+    Section: DeserializeOwned,
+{
+    toml::from_str::<Defaults<Section>>(defaults)
+        .map(|defaults| defaults.rules)
+        .map_err(|error| RunError::Builtin {
+            source: Cause(Box::new(error)),
+        })
 }

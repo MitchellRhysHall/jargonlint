@@ -1,6 +1,6 @@
 use crate::models::{
-    AppError, Config, FileFindings, FilePath, Format, Globs, Input, Lint, LintRequest,
-    LintResponse, Log, Overrides, Prose, Report, Rules, Str,
+    AppError, Builtin, Config, FileFindings, FilePath, Format, Globs, Input, Lint, LintRequest,
+    LintResponse, Log, Overrides, Prose, Report, Str,
 };
 use crate::repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo};
 
@@ -9,7 +9,7 @@ pub struct LintService;
 
 impl LintService {
     pub(crate) fn lint(request: LintRequest) -> LintResponse {
-        let builtin = match SettingsRepo::rules() {
+        let builtin = match SettingsRepo::builtin() {
             Ok(builtin) => builtin,
             Err(error) => {
                 Log::failed(&error);
@@ -94,7 +94,7 @@ fn build(config: Config) -> AppError<Lint> {
     })
 }
 
-fn config(input: &mut Input, overrides: Overrides, builtin: &Rules) -> AppError<Config> {
+fn config(input: &mut Input, overrides: Overrides, builtin: &Builtin) -> AppError<Config> {
     let user = match input.config.take() {
         Some(path) => FileRepo::read(FilePath(path))?,
         None => FileRepo::read_or_empty(FilePath::from(builtin.files.config.as_ref()))?,

@@ -1,3 +1,4 @@
+mod builtin;
 mod defaults;
 mod file_rules;
 mod formulas;
@@ -7,6 +8,7 @@ mod settings;
 mod syllable_rules;
 mod text_rules;
 
+pub use builtin::Builtin;
 pub(crate) use defaults::Defaults;
 pub use file_rules::FileRules;
 pub use formulas::Formulas;
