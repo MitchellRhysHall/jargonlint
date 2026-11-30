@@ -1,0 +1,124 @@
+name: release-plz
+
+# On every push to main, `release-pr` opens or refreshes one release PR
+# (version bump in Cargo.toml + Cargo.lock, CHANGELOG.md). Merging that PR is
+# the release: `release` then publishes to crates.io, pushes the v* tag and
+# creates the GitHub release.
+#
+# Both run with a GitHub App token, not GITHUB_TOKEN: events made with the
+# default token do not start workflows, so the release PR would get no CI.
+# The app id and key live in the `release` environment, whose branch policy
+# admits main alone.
+#
+# crates.io uses trusted publishing: `id-token: write` lets release-plz trade
+# the job's OIDC token for a short-lived publish token, so no registry token
+# is stored. crates.io must list this repo, this workflow file and the
+# `release` environment as a trusted publisher.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-plz
+  cancel-in-progress: false
+
+jobs:
+  release-pr:
+    name: Release PR
+    if: github.ref == 'refs/heads/main'
+    environment: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check the app credentials
+        id: creds
+        env:
+          APP_ID: ${{ secrets.RELEASE_APP_ID }}
+          APP_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+        run: |
+          if [ -z "$APP_ID" ] || [ -z "$APP_KEY" ]; then
+            echo "RELEASE_APP_ID / RELEASE_APP_PRIVATE_KEY not configured; skipping." >&2
+            echo "enabled=0" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        if: steps.creds.outputs.enabled == '1'
+        id: app
+        with:
+          app-id: ${{ secrets.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.creds.outputs.enabled == '1'
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install pinned Rust
+        if: steps.creds.outputs.enabled == '1'
+        run: rustup toolchain install
+
+      - name: Open or refresh the release PR
+        if: steps.creds.outputs.enabled == '1'
+        uses: release-plz/action@66b324fd6c72d05d2a08568492ecdd62bfb8a62b # v0.5.148
+        with:
+          command: release-pr
+        env:
+          GITHUB_TOKEN: ${{ steps.app.outputs.token }}
+
+  release:
+    name: Publish and tag
+    if: github.ref == 'refs/heads/main'
+    environment: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check the app credentials
+        id: creds
+        env:
+          APP_ID: ${{ secrets.RELEASE_APP_ID }}
+          APP_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+        run: |
+          if [ -z "$APP_ID" ] || [ -z "$APP_KEY" ]; then
+            echo "RELEASE_APP_ID / RELEASE_APP_PRIVATE_KEY not configured; skipping." >&2
+            echo "enabled=0" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        if: steps.creds.outputs.enabled == '1'
+        id: app
+        with:
+          app-id: ${{ secrets.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.creds.outputs.enabled == '1'
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install pinned Rust
+        if: steps.creds.outputs.enabled == '1'
+        run: rustup toolchain install
+
+      - name: Publish, tag and release a merged release PR
+        if: steps.creds.outputs.enabled == '1'
+        uses: release-plz/action@66b324fd6c72d05d2a08568492ecdd62bfb8a62b # v0.5.148
+        with:
+          command: release
+        env:
+          GITHUB_TOKEN: ${{ steps.app.outputs.token }}
