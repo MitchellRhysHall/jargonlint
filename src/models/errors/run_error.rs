@@ -11,6 +11,8 @@ pub enum RunError {
     Config { path: FilePath, source: Cause },
     #[error("{path} sets rules.exit_failed to {code}, which clean or findings use")]
     ExitFailed { path: FilePath, code: u8 },
+    #[error("settings have invalid values")]
+    Invalid { source: Cause },
     #[error("{path} has no words list to prune")]
     NoWords { path: FilePath },
     #[error("{text} is not a finite number")]

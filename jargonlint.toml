@@ -108,6 +108,9 @@ words = [
     "trimmed", "want",
     "cuts", "joined", "parts", "range", "stay",
     "done", "need",
+    "bound", "bounds", "crates", "dive", "duplicate", "garde", "have", "invalid", "says",
+    "simple", "validate", "values",
+    "checks",
 ]
 symbols = []
 min_word_length = 4

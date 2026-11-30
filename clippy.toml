@@ -1,5 +1,6 @@
 module-items-ordered-within-groupings = "all"
 max-include-file-size = 4000000
+allowed-duplicate-crates = ["syn"]
 source-item-ordering = ["impl", "module", "trait"]
 module-item-order-groupings = [
     ["modules", ["extern_crate", "mod", "foreign_mod"]],

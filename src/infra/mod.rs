@@ -1,4 +1,5 @@
 mod clap;
+mod garde;
 mod ignore;
 mod phf;
 mod regex;

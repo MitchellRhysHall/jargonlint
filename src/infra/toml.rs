@@ -1,5 +1,6 @@
 use core::num::NonZeroU8;
 
+use garde::Validate as _;
 use toml::de::Error;
 use toml::{Table, Value};
 
@@ -14,6 +15,12 @@ impl Builtin {
 }
 
 impl Config {
+    pub fn check(&self) -> AppError<()> {
+        self.validate().map_err(|report| RunError::Invalid {
+            source: Cause(Box::new(report)),
+        })
+    }
+
     pub fn layered(defaults: &str, user: Source) -> AppError<(Self, Source)> {
         let mut merged: Table = toml::from_str(defaults).map_err(|error| RunError::Builtin {
             source: Cause(Box::new(error)),
