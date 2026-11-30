@@ -537,26 +537,34 @@ fn prune_keeps_each_line_of_the_list() -> Result<()> {
 }
 
 #[gtest]
-fn init_writes_the_base_words() -> Result<()> {
+fn init_writes_only_the_base_words_in_use() -> Result<()> {
     let dir = empty("init")?;
+    fs::write(dir.join("a.md"), "Keep the words, jargonlint.\n").or_fail()?;
     let output = init(&dir)?;
     verify_that!(output.status.code(), some(eq(0)))?;
     verify_that!(
         Str::from_utf8(output.stderr).or_fail()?.as_ref(),
-        contains_substring("words to jargonlint.toml")
+        contains_substring("wrote 3 words to jargonlint.toml")
     )?;
     verify_that!(
         Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
             .or_fail()?
             .as_ref(),
-        starts_with(
-            "[words]\nskip_longer_than = 30\nskip_shorter_than = 4\nallowed = [\n    \"'em\",\n    \"a\",\n"
+        eq(
+            "[words]\nskip_longer_than = 30\nskip_shorter_than = 4\nallowed = [\n    \"keep\",\n    \"the\",\n    \"words\",\n]\n"
         )
     )?;
-    fs::write(dir.join("a.md"), "The words used here are about it.\n").or_fail()?;
-    verify_that!(lint_folder(&dir)?.status.code(), some(eq(0)))?;
-    fs::write(dir.join("b.md"), "jargonlint\n").or_fail()?;
     verify_that!(lint_folder(&dir)?.status.code(), some(eq(1)))
+}
+
+#[gtest]
+fn init_writes_nothing_when_a_file_fails() -> Result<()> {
+    let dir = empty("init-fails")?;
+    fs::write(dir.join("a.md"), [0xff]).or_fail()?;
+    verify_that!(init(&dir)?.status.code(), some(eq(2)))?;
+    verify_that!(dir.join("jargonlint.toml").exists(), eq(false))?;
+    fs::write(dir.join("a.md"), "keep\n").or_fail()?;
+    verify_that!(init(&dir)?.status.code(), some(eq(0)))
 }
 
 #[gtest]
@@ -573,21 +581,5 @@ fn init_keeps_a_config_that_exists() -> Result<()> {
             .or_fail()?
             .as_ref(),
         eq(CONFIG)
-    )
-}
-
-#[gtest]
-fn init_then_prune_keeps_the_used_words() -> Result<()> {
-    let dir = empty("init-prune")?;
-    verify_that!(init(&dir)?.status.code(), some(eq(0)))?;
-    fs::write(dir.join("a.md"), "keep the words\n").or_fail()?;
-    verify_that!(prune(&dir, &[])?.status.code(), some(eq(0)))?;
-    verify_that!(
-        Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
-            .or_fail()?
-            .as_ref(),
-        eq(
-            "[words]\nskip_longer_than = 30\nskip_shorter_than = 4\nallowed = [\n    \"keep\",\n    \"the\",\n    \"words\",\n]\n"
-        )
     )
 }

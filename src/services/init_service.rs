@@ -1,5 +1,9 @@
-use crate::models::{AppError, FilePath, InitRequest, LintResponse, Log, Rules, Source};
+use crate::models::{
+    AppError, Config, FilePath, InitRequest, Input, LintResponse, Log, PruneFilter, ReadingLevel,
+    Rules, Source, Tally,
+};
 use crate::repos::{FileRepo, SettingsRepo, WordRepo};
+use crate::services::lint_service::{build, walk};
 
 #[derive(Debug)]
 pub struct InitService;
@@ -24,11 +28,32 @@ impl InitService {
 }
 
 fn run(request: InitRequest, rules: &Rules) -> AppError<()> {
-    let config = request
+    let target = request
         .config
         .map_or_else(|| FilePath::from(rules.files.config.as_ref()), FilePath);
-    let (source, count) = Source::init(config, rules, SettingsRepo::defaults(), WordRepo::base())?;
+    let (source, count) = Source::init(target, rules, SettingsRepo::defaults(), WordRepo::base())?;
+    let (config, source) = Config::layered(SettingsRepo::defaults(), source)?;
+    let input = Input {
+        config: None,
+        ignore_patterns: Vec::new(),
+        paths: Vec::new(),
+        stdin: false,
+        stdin_filename: None,
+    };
+    let paths = walk(input, &config)?;
+    let lint = build(config)?;
+    let mut tally = Tally::new(&lint.words);
+    for path in paths {
+        lint.tally(&FileRepo::read(path)?.text, &mut tally);
+    }
+    let drop = tally.matching(
+        &PruneFilter::default(),
+        &Tally::new(&lint.words),
+        &lint.rules.prune,
+        |word| ReadingLevel::syllables(word, lint.dictionary, &lint.rules.syllables),
+    );
+    let (source, unused) = source.prune(&lint.rules, &drop)?;
     let path = FileRepo::create(source)?;
-    Log::wrote(count, &path);
+    Log::wrote(count - unused, unused, &path);
     Ok(())
 }

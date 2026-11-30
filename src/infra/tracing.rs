@@ -34,7 +34,9 @@ impl Log {
         tracing::info!("jargonlint: {count} words to prune from {path}");
     }
 
-    pub(crate) fn wrote(count: usize, path: &FilePath) {
-        tracing::info!("jargonlint: wrote {count} words to {path}");
+    pub(crate) fn wrote(count: usize, unused: usize, path: &FilePath) {
+        tracing::info!(
+            "jargonlint: wrote {count} words to {path}, and left out {unused} that no file uses"
+        );
     }
 }

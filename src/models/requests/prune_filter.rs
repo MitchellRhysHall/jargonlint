@@ -2,7 +2,7 @@ use clap::Args;
 
 use crate::models::Str;
 
-#[derive(Args, Debug)]
+#[derive(Args, Debug, Default)]
 pub struct PruneFilter {
     #[arg(
         long,
