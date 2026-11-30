@@ -25,10 +25,10 @@ impl Globs {
             let _: &mut OverrideBuilder = builder.add(glob).map_err(Self::error)?;
         }
         for glob in exclude {
-            let mut negated = StrBuf::new();
-            negated.push(files.negate);
-            negated.push_str(glob);
-            let _: &mut OverrideBuilder = builder.add(negated.as_str()).map_err(Self::error)?;
+            let mut pattern = StrBuf::new();
+            pattern.push(files.negate);
+            pattern.push_str(glob);
+            let _: &mut OverrideBuilder = builder.add(pattern.as_str()).map_err(Self::error)?;
         }
         Ok(Self(builder.build().map_err(Self::error)?))
     }

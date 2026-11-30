@@ -418,7 +418,7 @@ fn written(set: Vec<Pick>, spoil: Option<Spoil>) -> Result<(Str, Table)> {
 }
 
 #[gtest]
-fn split_words_are_reported_lowercase() -> Result<()> {
+fn split_words_are_lowercase() -> Result<()> {
     let lint = lint(4, Set::from([Str::from("parse")]), None)?;
     verify_that!(
         checked(&lint, "parseHTTPServer XMLHttpRequest"),
@@ -432,7 +432,7 @@ fn split_words_are_reported_lowercase() -> Result<()> {
 }
 
 #[gtest]
-fn titlecase_letter_is_reported_lowercase() -> Result<()> {
+fn titlecase_letter_hit_is_lowercase() -> Result<()> {
     let lint = lint(1, Set::new(), None)?;
     verify_that!(
         checked(&lint, "a\u{1c5}"),

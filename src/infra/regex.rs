@@ -9,10 +9,10 @@ use crate::models::{Paragraph, Pattern, Sentence, Str, StrBuf, TextRules};
 
 impl Paragraph {
     pub fn parse(text: &str, rules: &TextRules) -> Vec<Self> {
-        let visible = strip_all(&rules.hide, text, rules);
+        let kept = strip_all(&rules.hide, text, rules);
         let mut found = Vec::new();
         let mut lines: Vec<(usize, Str)> = Vec::new();
-        for (line, number) in visible.split(rules.newline).zip(rules.first_line..) {
+        for (line, number) in kept.split(rules.newline).zip(rules.first_line..) {
             let heading = rules.heading.is_match(line);
             if heading || line.trim().is_empty() || rules.starts.is_match(line) {
                 flush(&mut lines, &mut found, rules);
@@ -112,13 +112,13 @@ fn case_pieces(token: &str) -> impl Iterator<Item = (usize, &str)> {
         let mut chars = rest.char_indices().peekable();
         while let Some((at, ch)) = chars.next() {
             let next = chars.peek().map(|&(_, after)| after);
-            let boundary = prev.is_some_and(|before| {
+            let edge = prev.is_some_and(|before| {
                 (before.is_lowercase() && ch.is_uppercase())
                     || (before.is_uppercase()
                         && ch.is_uppercase()
                         && next.is_some_and(char::is_lowercase))
             });
-            if boundary {
+            if edge {
                 end = at;
                 break;
             }

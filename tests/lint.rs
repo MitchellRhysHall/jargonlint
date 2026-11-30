@@ -343,7 +343,7 @@ fn syllable_counts() -> Result<()> {
 }
 
 #[gtest]
-fn symbols_outside_list_are_reported() -> Result<()> {
+fn symbols_outside_list_are_hits() -> Result<()> {
     let lint = lint(
         None,
         Set::from(['\u{2026}', '\u{e9}']),
@@ -357,7 +357,7 @@ fn symbols_outside_list_are_reported() -> Result<()> {
 }
 
 #[gtest]
-fn unknown_config_key_is_rejected() -> Result<()> {
+fn unknown_config_key_fails() -> Result<()> {
     let error = config("include = []\nwords = []\nwrods = []\n")
         .err()
         .or_fail()?;
@@ -376,7 +376,7 @@ fn user_config_overrides_rules() -> Result<()> {
 }
 
 #[gtest]
-fn unknown_rules_key_is_rejected() -> Result<()> {
+fn unknown_rules_key_fails() -> Result<()> {
     let error = config("include = []\nwords = []\n[rules.formulas]\nsilent = 1\n")
         .err()
         .or_fail()?;
