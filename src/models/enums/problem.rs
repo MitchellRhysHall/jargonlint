@@ -10,7 +10,10 @@ pub enum Problem<'lint> {
         sentence: Str,
     },
     Symbol(char),
-    UnknownWord(Str),
+    UnknownWord {
+        word: Str,
+        kind: UseKind,
+    },
     Use {
         word: Str,
         kind: UseKind,

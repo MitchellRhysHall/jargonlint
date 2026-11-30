@@ -6,6 +6,7 @@ use crate::models::{
 impl Lint {
     pub fn check(&self, path: FilePath, text: &str) -> FileHits<'_> {
         let rules = &self.rules.text;
+        let markdown = self.markdown(&path);
         let mut hits = Vec::new();
         let mut lower = StrBuf::new();
         for (line, number) in text.lines().zip(rules.first_line..) {
@@ -15,11 +16,15 @@ impl Lint {
                 if length >= self.skip_words_shorter_than
                     && length <= self.skip_words_longer_than
                     && !self.words.contains(word)
+                    && let Some(kind) = self.kind(line, col, markdown)
                 {
                     hits.push(Hit {
                         line: number,
                         col,
-                        problem: Problem::UnknownWord(Str::from(word)),
+                        problem: Problem::UnknownWord {
+                            word: Str::from(word),
+                            kind,
+                        },
                     });
                 }
             }
@@ -77,39 +82,46 @@ impl Lint {
         Apply: FnMut(usize, usize, &str, UseKind),
     {
         let rules = &self.rules.text;
-        let prune = &self.rules.prune;
-        let markdown = self
-            .grade_rules
-            .as_ref()
-            .is_some_and(|grade_rules| grade_rules.include.matches(path));
+        let markdown = self.markdown(path);
         let mut lower = StrBuf::new();
         for (line, number) in text.lines().zip(rules.first_line..) {
             for (col, piece) in rules.words(line) {
-                let Some(before) = line
-                    .char_indices()
-                    .nth(col - rules.first_col)
-                    .and_then(|(start, _)| line.get(..start))
-                else {
-                    continue;
-                };
-                let quoted = before
-                    .chars()
-                    .filter(|&ch| ch == prune.string_mark)
-                    .fold(false, |open, _| !open);
-                let kind = if markdown
-                    || quoted
-                    || prune
-                        .comment_marks
-                        .iter()
-                        .any(|mark| before.contains(mark.as_ref()))
-                {
-                    UseKind::Text
-                } else {
-                    UseKind::Name
-                };
-                apply(number, col, lowered(piece, &mut lower), kind);
+                if let Some(kind) = self.kind(line, col, markdown) {
+                    apply(number, col, lowered(piece, &mut lower), kind);
+                }
             }
         }
+    }
+
+    fn kind(&self, line: &str, col: usize, markdown: bool) -> Option<UseKind> {
+        let prune = &self.rules.prune;
+        let before = line
+            .char_indices()
+            .nth(col - self.rules.text.first_col)
+            .and_then(|(start, _)| line.get(..start))?;
+        let quoted = before
+            .chars()
+            .filter(|&ch| ch == prune.string_mark)
+            .fold(false, |open, _| !open);
+        Some(
+            if markdown
+                || quoted
+                || prune
+                    .comment_marks
+                    .iter()
+                    .any(|mark| before.contains(mark.as_ref()))
+            {
+                UseKind::Text
+            } else {
+                UseKind::Name
+            },
+        )
+    }
+
+    fn markdown(&self, path: &FilePath) -> bool {
+        self.grade_rules
+            .as_ref()
+            .is_some_and(|grade_rules| grade_rules.include.matches(path))
     }
 
     pub fn names(&self, path: &FilePath, text: &str, tally: &mut Tally<'_>) {

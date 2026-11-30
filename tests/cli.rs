@@ -192,7 +192,7 @@ fn word_length_flags_skip_short_and_long_words() -> Result<()> {
     )?;
     verify_that!(
         Str::from_utf8(output.stdout).or_fail()?.as_ref(),
-        eq("<text>:1:4: unknown word \"use\"\n")
+        eq("<text>:1:4: unknown word \"use\" (name)\n")
     )
 }
 

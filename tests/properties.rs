@@ -89,7 +89,11 @@ fn checked(lint: &Lint, text: &str) -> Vec<(usize, Str)> {
         .hits
         .into_iter()
         .filter_map(|found| {
-            if let Problem::UnknownWord(word) = found.problem {
+            if let Problem::UnknownWord {
+                word,
+                kind: _unused,
+            } = found.problem
+            {
                 Some((found.col, word))
             } else {
                 None
@@ -558,7 +562,11 @@ fn check_reports_stable_lowercase_words_of_min_length() -> Result<()> {
         .run(&(multi_line(), 0..lints.len()), |(text, at)| {
             let lint = lints.get(at).or_fail()?;
             for found in lint.check(FilePath::from("a.txt"), &text).hits {
-                if let Problem::UnknownWord(word) = found.problem {
+                if let Problem::UnknownWord {
+                    word,
+                    kind: _unused,
+                } = found.problem
+                {
                     verify_that!(Str::lowercase(&word), eq(&word))?;
                     verify_that!(word.chars().count(), ge(lint.skip_words_shorter_than))?;
                     verify_that!(word.chars().count(), le(lint.skip_words_longer_than))?;

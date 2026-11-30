@@ -5,6 +5,7 @@ use googletest::prelude::*;
 use jargonlint::{
     Config, FileHits, FilePath, Format, Globs, GradeRules, Hit, Lint, Num, Problem, ReadingLevel,
     Report, Rules, RunError, Sentence, Set, SettingsRepo, Source, Str, StrBuf, SyllableRepo,
+    UseKind,
 };
 
 fn config(text: &str) -> jargonlint::AppError<Config> {
@@ -78,7 +79,10 @@ fn words_over_max_length_are_skipped() -> Result<()> {
         .collect();
     verify_that!(
         problems,
-        eq(&vec![Problem::UnknownWord(Str::from("syllable"))])
+        eq(&vec![Problem::UnknownWord {
+            word: Str::from("syllable"),
+            kind: UseKind::Name,
+        }])
     )
 }
 
@@ -132,7 +136,10 @@ fn report_formats() -> Result<()> {
                 Hit {
                     line: 1,
                     col: 2,
-                    problem: Problem::UnknownWord(Str::from("first")),
+                    problem: Problem::UnknownWord {
+                        word: Str::from("first"),
+                        kind: UseKind::Name,
+                    },
                 },
                 Hit {
                     line: 10,
@@ -159,7 +166,7 @@ fn report_formats() -> Result<()> {
     verify_that!(
         report(&files, Format::Stylish)?,
         eq(
-            "a.md\n  1:2   error  unknown word \"first\"\n  10:3  error  symbol '\u{e9}' not allowed\n\nb.rs\n  4:1  error  grade 10.5 (4/5 formulas over 9): \"Long one.\"\n\n3 problems\n"
+            "a.md\n  1:2   error  unknown word \"first\" (name)\n  10:3  error  symbol '\u{e9}' not allowed\n\nb.rs\n  4:1  error  grade 10.5 (4/5 formulas over 9): \"Long one.\"\n\n3 problems\n"
         )
     )?;
     verify_that!(
@@ -168,7 +175,7 @@ fn report_formats() -> Result<()> {
     )?;
     verify_that!(
         report(&files[..1], Format::Unix)?,
-        eq("a.md:1:2: unknown word \"first\"\na.md:10:3: symbol '\u{e9}' not allowed\n")
+        eq("a.md:1:2: unknown word \"first\" (name)\na.md:10:3: symbol '\u{e9}' not allowed\n")
     )?;
     verify_that!(report(&[], Format::Stylish)?, eq(""))
 }
@@ -369,7 +376,7 @@ fn symbols_outside_list_are_hits() -> Result<()> {
     let found = lint.check(FilePath::from("a.md"), "caf\u{e9}\u{2026} na\u{ef}ve");
     verify_that!(
         report(&[found], Format::Unix)?,
-        eq("a.md:1:7: unknown word \"na\u{ef}ve\"\na.md:1:9: symbol '\u{ef}' not allowed\n")
+        eq("a.md:1:7: unknown word \"na\u{ef}ve\" (name)\na.md:1:9: symbol '\u{ef}' not allowed\n")
     )
 }
 
@@ -490,4 +497,40 @@ fn exit_failed_must_not_shadow_clean_or_hits() -> Result<()> {
     verify_that!(code("0"), eq(None))?;
     verify_that!(code("1"), eq(None))?;
     verify_that!(code("7"), eq(Some(7)))
+}
+
+#[gtest]
+fn unknown_words_say_name_or_text() -> Result<()> {
+    let lint = lint(
+        Some(GradeRules {
+            include: Globs::new(&rules()?.files, &[Str::from("*.md")], &[]).or_fail()?,
+            max_grade: Num::from(100),
+            skip_sentences_shorter_than: 5,
+            formulas_over_grade: 5,
+        }),
+        Set::new(),
+        Set::new(),
+    )?;
+    let uses = |path: &str, text: &str| -> Vec<UseKind> {
+        lint.check(FilePath::from(path), text)
+            .hits
+            .into_iter()
+            .filter_map(|found| {
+                if let Problem::UnknownWord {
+                    word: _unused,
+                    kind,
+                } = found.problem
+                {
+                    Some(kind)
+                } else {
+                    None
+                }
+            })
+            .collect()
+    };
+    verify_that!(uses("a.md", "word"), eq(&vec![UseKind::Text]))?;
+    verify_that!(
+        uses("a.rs", "code \"text\" // note"),
+        eq(&vec![UseKind::Name, UseKind::Text, UseKind::Text])
+    )
 }

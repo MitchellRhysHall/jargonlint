@@ -303,7 +303,7 @@ impl Display for Problem<'_> {
                 "grade {mean:.1} ({over}/{formulas} formulas over {limit}): \"{sentence}\""
             ),
             Self::Symbol(symbol) => write!(f, "symbol '{symbol}' not allowed"),
-            Self::UnknownWord(word) => write!(f, "unknown word \"{word}\""),
+            Self::UnknownWord { word, kind } => write!(f, "unknown word \"{word}\" ({kind})"),
             Self::Use { word, kind } => write!(f, "use of \"{word}\" ({kind})"),
         }
     }
