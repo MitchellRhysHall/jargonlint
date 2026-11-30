@@ -4,7 +4,6 @@ A fast linter of words, symbols and reading level for any text file.
 
 Language models love jargon. They fill code and docs with rare words and hard
 text. jargonlint holds them to a fixed set of English words and a target
-grade. It fails the build on any word not in the set and any sentence over the
 grade. It lints this repo in 9 ms.
 
 ## How it works
