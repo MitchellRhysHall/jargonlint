@@ -2,10 +2,9 @@
 
 A fast linter of words, symbols and reading level for any text file.
 
-Language models love jargon. They fill code and docs with words few people
-know and sentences few people can read. jargonlint holds them to a fixed set
-of English words and a target reading grade, and fails the build when they
-stray.
+Language models love jargon. They fill code and docs with rare words and hard
+prose. jargonlint holds them to a fixed set of English words and a target
+grade. It fails the build when they stray.
 
 It lints this repo in 9 ms.
 
@@ -14,9 +13,9 @@ It lints this repo in 9 ms.
 List the words you allow in `jargonlint.toml`. Any other word of four or more
 letters is a hit.
 
-Five formulas each give a sentence of prose a US school grade, and the
-sentence fails when three of them put it over 9. Sentences with fewer than
-five words are skipped.
+Five formulas each give a sentence of prose a US school grade. A sentence
+fails when three of them put it over 9. It skips sentences of four words or
+fewer.
 
 Grades only run on files that match `readability.files`. This repo sets it to
 `**/*.md`.
@@ -44,8 +43,8 @@ jargonlint --stdin [--stdin-filename PATH] < file.md
 | `--stdin-filename PATH` | Name for stdin text in the report |
 
 Exit code 0 means clean, 1 means hits, and 2 means a config, read or
-write error. A value out of range is a config error: the message is
-"settings have invalid values" and names each bad key.
+write error. A value out of range is a config error. The error is
+"settings have invalid values", and it names each bad key.
 
 ### Init
 

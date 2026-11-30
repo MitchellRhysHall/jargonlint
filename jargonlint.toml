@@ -137,7 +137,7 @@ words = [
     "github", "give", "groupings", "gunning", "hall", "handles", "harness", "hidden",
     "hint", "hold", "idioms", "ignores", "implementations", "implicit", "import",
     "indexing", "indices", "infinity", "infra", "inline", "inspect", "institutional",
-    "intel", "intro", "jargon", "keywords", "know", "labelled", "labels", "language",
+    "intel", "intro", "jargon", "keywords", "labelled", "labels", "language",
     "leaves", "liau", "link", "links", "linter", "linux", "lists", "little", "locations",
     "lock", "love", "macros", "manifest", "mark", "marks", "matched", "matter", "message",
     "meta", "methods", "minimal", "mismatch", "misuse", "mitchell", "modules", "near",
@@ -168,5 +168,5 @@ exclude = ["target/**"]
 
 [readability]
 files = ["**/*.md"]
-grade = 9
+grade = 7
 threshold = 3
