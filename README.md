@@ -26,8 +26,17 @@ cargo install jargonlint
 ### Agent skill
 
 With the skill in `skills/jargonlint/SKILL.md`, an agent can run jargonlint
-and fix its hits. Copy the `skills/jargonlint` folder into `.claude/skills/`
-in a repo, or into `~/.claude/skills/` to use it in each repo.
+and fix its hits. To add it to Claude Code as a plugin:
+
+```sh
+/plugin marketplace add MitchellRhysHall/jargonlint
+/plugin install jargonlint@jargonlint
+```
+
+Then run `/jargonlint` in a repo. It sets up the config, has you pick the rare
+words to drop, and then writes each hit in plain English. Or copy the
+`skills/jargonlint` folder into `.claude/skills/` in a repo, or into
+`~/.claude/skills/` to use it in each repo.
 
 ## Usage
 

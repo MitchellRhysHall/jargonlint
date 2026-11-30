@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "jargonlint",
+  "description": "Plain-English linting for code and docs.",
+  "owner": {
+    "name": "MitchellRhysHall",
+    "url": "https://github.com/MitchellRhysHall"
+  },
+  "plugins": [
+    {
+      "name": "jargonlint",
+      "description": "Lint a repo against an allowed word list and a reading grade, then rewrite the hits in plain English.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}
