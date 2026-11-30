@@ -138,7 +138,7 @@ fn threshold_flag_out_of_range_exits_two() -> Result<()> {
 }
 
 #[gtest]
-fn symlinked_folder_is_skipped() -> Result<()> {
+fn symlink_to_folder_is_skipped() -> Result<()> {
     let dir = folder("symlink", CONFIG)?;
     fs::create_dir_all(dir.join("docs")).or_fail()?;
     fs::write(dir.join("docs").join("a.md"), "word\n").or_fail()?;
