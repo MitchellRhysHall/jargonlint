@@ -2,9 +2,10 @@
 
 help_text() {
   cat <<'EOF2'
-Sets the plugin version in plugin.json and the marketplace entry on the
-release PR branch to the version release-plz picked, in one verified commit
-made through the GraphQL API. Does nothing when both already match.
+Sets the plugin version in both plugin.json files and the marketplace
+entry on the release PR branch to the version release-plz picked, in one
+verified commit made through the GraphQL API. Does nothing when all already
+match.
 
 Usage: plugin-sync.sh [--dry-run]
 
@@ -54,7 +55,7 @@ read_file() {
 }
 
 additions='[]'
-for check in 'plugin.json:.version' '.claude-plugin/marketplace.json:.plugins[0].version'; do
+for check in 'plugin.json:.version' '.claude-plugin/plugin.json:.version' '.claude-plugin/marketplace.json:.plugins[0].version'; do
   file="${check%%:*}"
   field="${check#*:}"
   old="$(read_file "${file}")" || exit 2

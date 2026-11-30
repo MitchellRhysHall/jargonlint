@@ -86,14 +86,14 @@ jobs:
       - name: Plugin versions match Cargo.toml
         run: ./.github/workflows/lint/plugin-version.sh
 
-      - name: Plugin sync sets both versions
+      - name: Plugin sync sets every version
         env:
           GITHUB_REPOSITORY: ${{ github.repository }}
           PR: '{"head_branch":"release","releases":[{"package_name":"jargonlint","version":"9.9.9"}]}'
         run: |
           got="$(./.github/workflows/lint/plugin-sync.sh --dry-run |
             jq -r '.variables.input.fileChanges.additions[].contents | @base64d | fromjson | .version // .plugins[0].version')"
-          [[ "${got}" == $'9.9.9\n9.9.9' ]] || { echo "plugin-sync: want both files at 9.9.9, got: ${got}" >&2; exit 1; }
+          [[ "${got}" == $'9.9.9\n9.9.9\n9.9.9' ]] || { echo "plugin-sync: want every file at 9.9.9, got: ${got}" >&2; exit 1; }
 
       - name: Format
         run: cargo fmt --check

@@ -11,4 +11,5 @@ for check in 'plugin.json:.version' '.claude-plugin/marketplace.json:.plugins[0]
   got="$(jq -r "${check#*:}" "${file}")" || exit 2
   [[ "${got}" == "${want}" ]] || { echo "plugin-version: ${file} has ${got}, Cargo.toml has ${want}" >&2; status=1; }
 done
+cmp -s plugin.json .claude-plugin/plugin.json || { echo "plugin-version: .claude-plugin/plugin.json differs from plugin.json" >&2; status=1; }
 exit "${status}"
