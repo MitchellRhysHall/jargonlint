@@ -107,6 +107,7 @@ words = [
     "between", "chain", "crlf", "finds", "head", "multi", "numbers", "panics", "stable",
     "trimmed", "want",
     "cuts", "joined", "parts", "range", "stay",
+    "done", "need",
 ]
 symbols = []
 min_word_length = 4

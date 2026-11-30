@@ -429,7 +429,7 @@ fn sentences_are_trimmed_and_in_line_order() -> Result<()> {
             let mut last = first;
             for sentence in Sentence::parse(&text, &rules.text) {
                 verify_that!(sentence.text.as_ref(), eq(sentence.text.trim()))?;
-                verify_that!(sentence.text.is_empty(), eq(false))?;
+                verify_that!(sentence.text.chars().any(char::is_alphabetic), eq(true))?;
                 verify_that!(sentence.line, ge(last))?;
                 verify_that!(sentence.line, lt(first + count))?;
                 last = sentence.line;
