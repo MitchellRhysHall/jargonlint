@@ -7,7 +7,7 @@ know and sentences few people can read. jargonlint holds them to a fixed set
 of English words and a target reading grade, and fails the build when they
 stray.
 
-It lints this repo, 124 files, in 7 ms.
+It lints this repo in 9 ms.
 
 ## How it works
 
@@ -65,3 +65,16 @@ Each setting has a default in `assets/defaults.toml`. A key in
 
 With no `jargonlint.toml`, the defaults apply and every word of four or more
 letters is a finding.
+
+### Text patterns
+
+Regex patterns in `[rules.text]` find words and prose. The defaults fit
+Markdown. Set new ones in `jargonlint.toml` to grade other file types.
+
+| Key | Use |
+| --- | --- |
+| `hide` | Text to drop before finding sentences, in order |
+| `markup` | Text to drop from each line; text in `()` is kept |
+| `heading` | A line that is its own paragraph |
+| `starts` | A line that starts a new paragraph |
+| `word` | One word; a match that starts with `\` is skipped |
