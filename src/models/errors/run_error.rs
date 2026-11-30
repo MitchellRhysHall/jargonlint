@@ -9,6 +9,8 @@ pub enum RunError {
     Builtin { source: Cause },
     #[error("cannot parse {path}")]
     Config { path: FilePath, source: Cause },
+    #[error("{path} already exists")]
+    Exists { path: FilePath },
     #[error("{path} sets rules.exit_failed to {code}, which clean or hits use")]
     ExitFailed { path: FilePath, code: u8 },
     #[error("settings have invalid values")]

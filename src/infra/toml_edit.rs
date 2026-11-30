@@ -1,11 +1,32 @@
 use core::fmt::Write as _;
 use core::num::NonZeroUsize;
 
-use toml_edit::{Array, DocumentMut, Value};
+use toml_edit::{Array, DocumentMut, Item, Value};
 
-use crate::models::{AppError, Cause, Rules, RunError, Set, Source, Str, StrBuf};
+use crate::models::{AppError, Cause, FilePath, Rules, RunError, Set, Source, Str, StrBuf};
 
 impl Source {
+    pub(crate) fn init(path: FilePath, rules: &Rules, words: &str) -> AppError<(Self, usize)> {
+        let newline = rules.text.newline;
+        let mut end = StrBuf::new();
+        end.push(newline);
+        let mut line_start = StrBuf::new();
+        line_start.push_str(end.as_str());
+        line_start.push_str(&rules.text.indent);
+        let mut array = Array::new();
+        for word in words.split(newline).filter(|word| !word.is_empty()) {
+            let mut value = Value::from(word);
+            value.decor_mut().set_prefix(line_start.as_str());
+            array.push_formatted(value);
+        }
+        array.set_trailing_comma(true);
+        array.set_trailing(end.as_str());
+        let count = array.len();
+        let mut doc = DocumentMut::new();
+        drop(doc.insert(&rules.files.words, Item::Value(Value::Array(array))));
+        Ok((output(&doc, path)?, count))
+    }
+
     pub(crate) fn prune(self, rules: &Rules, drop: &Set<&str>) -> AppError<(Self, usize)> {
         let mut doc = match self.text.parse::<DocumentMut>() {
             Ok(doc) => doc,
@@ -23,20 +44,21 @@ impl Source {
             return Err(RunError::NoWords { path: self.path });
         };
         let removed = retain(words, rules.text.newline, drop);
-        let mut text = StrBuf::new();
-        if let Err(error) = write!(text, "{doc}") {
-            return Err(RunError::Write {
-                path: self.path,
-                source: Cause(Box::new(error)),
-            });
-        }
-        Ok((
-            Self {
-                path: self.path,
-                text: text.take(),
-            },
-            removed,
-        ))
+        Ok((output(&doc, self.path)?, removed))
+    }
+}
+
+fn output(doc: &DocumentMut, path: FilePath) -> AppError<Source> {
+    let mut text = StrBuf::new();
+    match write!(text, "{doc}") {
+        Ok(()) => Ok(Source {
+            path,
+            text: text.take(),
+        }),
+        Err(error) => Err(RunError::Write {
+            path,
+            source: Cause(Box::new(error)),
+        }),
     }
 }
 

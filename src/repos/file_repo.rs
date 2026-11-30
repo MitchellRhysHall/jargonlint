@@ -4,6 +4,10 @@ use crate::models::{AppError, FilePath, FileRules, Globs, Report, Source};
 pub struct FileRepo;
 
 impl FileRepo {
+    pub(crate) fn create(source: Source) -> AppError<FilePath> {
+        source.path.create(&source.text)
+    }
+
     pub(crate) fn read(path: FilePath) -> AppError<Source> {
         path.read()
     }
