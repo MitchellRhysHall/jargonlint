@@ -18,7 +18,7 @@ use std::string::FromUtf8Error;
 
 use crate::models::{
     AppError, Cause, FileFindings, FilePath, Finding, Format, LintResponse, Log, Num, Problem,
-    Report, RunError, Set, Source, Str, StrBuf, TextRules,
+    Report, RunError, Set, Source, Str, StrBuf,
 };
 
 impl Display for Cause {
@@ -379,47 +379,6 @@ impl Str {
         }
         short.take()
     }
-
-    pub fn words(line: &str, rules: &TextRules) -> Vec<(usize, Self)> {
-        let mut found = Vec::new();
-        let mut current = StrBuf::new();
-        let mut start = rules.first_col;
-        let mut prev: Option<char> = None;
-        let mut chars = line.chars().zip(rules.first_col..).peekable();
-        while let Some((ch, col)) = chars.next() {
-            let next = chars.peek().map(|&(after, _)| after);
-            if ch == rules.escape && next.is_some_and(char::is_alphabetic) {
-                take_word(&mut current, start, &mut found);
-                let _: Option<(char, usize)> = chars.next();
-                prev = None;
-                continue;
-            }
-            let apostrophe = ch == rules.apostrophe
-                && prev.is_some_and(char::is_alphabetic)
-                && next.is_some_and(char::is_alphabetic);
-            if !ch.is_alphabetic() && !apostrophe {
-                take_word(&mut current, start, &mut found);
-                prev = None;
-                continue;
-            }
-            let boundary = prev.is_some_and(|before| {
-                (before.is_lowercase() && ch.is_uppercase())
-                    || (before.is_uppercase()
-                        && ch.is_uppercase()
-                        && next.is_some_and(char::is_lowercase))
-            });
-            if boundary {
-                take_word(&mut current, start, &mut found);
-            }
-            if current.is_empty() {
-                start = col;
-            }
-            current.push(ch);
-            prev = Some(ch);
-        }
-        take_word(&mut current, start, &mut found);
-        found
-    }
 }
 
 impl AsRef<str> for Str {
@@ -509,11 +468,4 @@ fn place(found: &Finding<'_>) -> Result<usize, fmt::Error> {
     let mut text = StrBuf::new();
     write!(text, "{}:{}", found.line, found.col)?;
     Ok(text.as_str().len())
-}
-
-fn take_word(current: &mut StrBuf, start: usize, found: &mut Vec<(usize, Str)>) {
-    if !current.is_empty() {
-        found.push((start, Str::lowercase(current.as_str())));
-        current.clear();
-    }
 }
