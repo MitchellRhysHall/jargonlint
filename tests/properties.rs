@@ -158,6 +158,12 @@ fn fields() -> Vec<Field> {
             |config| int(config.snippet_chars),
         ),
         (
+            "max_word_length",
+            (1..500_i64).prop_map(Value::Integer).boxed(),
+            Just(Value::Integer(0)).boxed(),
+            |config| config.max_word_length.and_then(int),
+        ),
+        (
             "readability.threshold",
             (1..=5_i64).prop_map(Value::Integer).boxed(),
             prop_oneof![Just(0_i64), 6..i64::MAX]
@@ -284,6 +290,7 @@ fn lint(min_word_length: usize, words: Set<Str>, grade_rules: Option<GradeRules>
     Ok(Lint {
         dictionary: SyllableRepo::dictionary(),
         min_word_length,
+        max_word_length: None,
         grade_rules,
         rules: SettingsRepo::rules().or_fail()?,
         snippet_chars: 60,
@@ -537,7 +544,11 @@ fn check_finds_lines_in_range() -> Result<()> {
 #[gtest]
 fn check_reports_stable_lowercase_words_of_min_length() -> Result<()> {
     let lints = (0..8_usize)
-        .map(|min| lint(min, Set::new(), None))
+        .map(|min| {
+            let mut lint = lint(min, Set::new(), None)?;
+            lint.max_word_length = Some(min + 3);
+            Ok(lint)
+        })
         .collect::<Result<Vec<Lint>>>()?;
     TestRunner::new(config())
         .run(&(multi_line(), 0..lints.len()), |(text, at)| {
@@ -546,6 +557,7 @@ fn check_reports_stable_lowercase_words_of_min_length() -> Result<()> {
                 if let Problem::UnknownWord(word) = found.problem {
                     verify_that!(Str::lowercase(&word), eq(&word))?;
                     verify_that!(word.chars().count(), ge(lint.min_word_length))?;
+                    verify_that!(Some(word.chars().count()), le(lint.max_word_length))?;
                 }
             }
             Ok(())
@@ -833,6 +845,7 @@ fn valid_config_lints_without_panics_or_bad_grades() -> Result<()> {
             let lint = Lint {
                 dictionary: SyllableRepo::dictionary(),
                 min_word_length: merged.min_word_length,
+                max_word_length: merged.max_word_length,
                 grade_rules: Some(GradeRules {
                     files: Globs::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
                     grade: readability.grade,

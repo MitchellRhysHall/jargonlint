@@ -11,7 +11,11 @@ impl Lint {
         for (line, number) in text.lines().zip(rules.first_line..) {
             for (col, piece) in rules.words(line) {
                 let word = lowered(piece, &mut lower);
-                if word.chars().count() >= self.min_word_length && !self.words.contains(word) {
+                let length = word.chars().count();
+                if length >= self.min_word_length
+                    && self.max_word_length.is_none_or(|max| length <= max)
+                    && !self.words.contains(word)
+                {
                     hits.push(Hit {
                         line: number,
                         col,

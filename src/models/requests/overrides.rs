@@ -14,6 +14,8 @@ pub struct Overrides {
     pub min_words: Option<usize>,
     #[arg(long, value_name = "COUNT", help = "Skip words with fewer letters")]
     pub min_word_length: Option<usize>,
+    #[arg(long, value_name = "COUNT", help = "Skip words with more letters")]
+    pub max_word_length: Option<usize>,
     #[arg(
         long,
         value_name = "COUNT",

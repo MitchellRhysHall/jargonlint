@@ -46,6 +46,7 @@ const fn apply(config: &mut Config, overrides: Overrides) {
         grade,
         min_words,
         min_word_length,
+        max_word_length,
         snippet_chars,
         threshold,
     } = overrides;
@@ -61,6 +62,9 @@ const fn apply(config: &mut Config, overrides: Overrides) {
     }
     if let Some(min_word_length) = min_word_length {
         config.min_word_length = min_word_length;
+    }
+    if let Some(max_word_length) = max_word_length {
+        config.max_word_length = Some(max_word_length);
     }
     if let Some(snippet_chars) = snippet_chars {
         config.snippet_chars = snippet_chars;
@@ -83,6 +87,7 @@ pub(crate) fn build(config: Config) -> AppError<Lint> {
     Ok(Lint {
         dictionary: SyllableRepo::dictionary(),
         min_word_length: config.min_word_length,
+        max_word_length: config.max_word_length,
         grade_rules,
         rules,
         snippet_chars: config.snippet_chars,

@@ -112,6 +112,7 @@ overrides the default, and a flag overrides both.
 | --- | --- | --- | --- |
 | `format` | `stylish` | | `-f, --format` |
 | `min_word_length` | `4` | | `--min-word-length` |
+| `max_word_length` | none | 1 or more | `--max-word-length` |
 | `snippet_chars` | `60` | 1 or more | `--snippet-chars` |
 | `readability.grade` | `9` | | `--grade` |
 | `readability.threshold` | `3` | 1 to 5 | `--threshold` |

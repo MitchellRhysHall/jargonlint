@@ -16,6 +16,8 @@ pub struct Config {
     pub include: Vec<Str>,
     #[garde(skip)]
     pub min_word_length: usize,
+    #[garde(range(min = 1))]
+    pub max_word_length: Option<usize>,
     #[garde(dive)]
     pub readability: Readability,
     #[garde(dive)]
