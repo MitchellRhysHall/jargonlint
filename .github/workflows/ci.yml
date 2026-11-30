@@ -95,6 +95,11 @@ jobs:
             jq -r '.variables.input.fileChanges.additions[].contents | @base64d | fromjson | .version // .plugins[0].version')"
           [[ "${got}" == $'9.9.9\n9.9.9\n9.9.9' ]] || { echo "plugin-sync: want every file at 9.9.9, got: ${got}" >&2; exit 1; }
 
+      - name: Plugin manifests pass Claude's check
+        run: |
+          npm install -g @anthropic-ai/claude-code@2.1.289
+          ./.github/workflows/lint/plugin-validate.sh
+
       - name: Format
         run: cargo fmt --check
 

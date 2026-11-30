@@ -49,6 +49,10 @@ exemptions:
 plugin-version:
     ./.github/workflows/lint/plugin-version.sh
 
+# Claude Code's strict check on the plugin and marketplace manifests
+plugin-validate:
+    ./.github/workflows/lint/plugin-validate.sh
+
 # Refuse string, number and char literals in src
 literals:
     cargo test --test literals
