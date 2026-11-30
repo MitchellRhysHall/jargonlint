@@ -499,6 +499,12 @@ fn init_writes_the_base_words() -> Result<()> {
             .as_ref(),
         starts_with("words = [\n    \"'em\",\n    \"a\",\n")
     )?;
+    verify_that!(
+        Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
+            .or_fail()?
+            .as_ref(),
+        ends_with("]\nmax_word_length = 30\n")
+    )?;
     fs::write(dir.join("a.md"), "The words used here are about it.\n").or_fail()?;
     verify_that!(lint_folder(&dir)?.status.code(), some(eq(0)))?;
     fs::write(dir.join("b.md"), "jargonlint\n").or_fail()?;
@@ -532,6 +538,6 @@ fn init_then_prune_keeps_the_used_words() -> Result<()> {
         Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
             .or_fail()?
             .as_ref(),
-        eq("words = [\n    \"keep\",\n    \"the\",\n    \"words\",\n]\n")
+        eq("words = [\n    \"keep\",\n    \"the\",\n    \"words\",\n]\nmax_word_length = 30\n")
     )
 }

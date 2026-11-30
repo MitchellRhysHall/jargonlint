@@ -27,7 +27,7 @@ fn run(request: InitRequest, rules: &Rules) -> AppError<()> {
     let config = request
         .config
         .map_or_else(|| FilePath::from(rules.files.config.as_ref()), FilePath);
-    let (source, count) = Source::init(config, rules, WordRepo::base())?;
+    let (source, count) = Source::init(config, rules, SettingsRepo::defaults(), WordRepo::base())?;
     let path = FileRepo::create(source)?;
     Log::wrote(count, &path);
     Ok(())

@@ -51,7 +51,7 @@ grade, to hide a hit. Only the user can make that call.
 ## Set it up
 
 ```sh
-jargonlint init     # write jargonlint.toml with a list of common words
+jargonlint init     # write jargonlint.toml with common words and max_word_length
 jargonlint          # find the words in use that are not on the list
 jargonlint prune    # drop each word on the list that no file has
 ```
@@ -83,6 +83,7 @@ In `jargonlint.toml`, you are most apt to need:
 | --- | --- |
 | `words` | The allowed words |
 | `symbols` | Chars that are not ASCII but are allowed |
+| `max_word_length` | Longer words are skipped; 30 by default |
 | `include`, `exclude` | Globs of the files to lint |
 | `readability.files` | Globs of the files to grade |
 | `readability.grade` | The top grade a sentence can have |

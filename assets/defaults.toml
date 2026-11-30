@@ -21,6 +21,7 @@ scale = 1_000_000_000
 [rules.files]
 config = "jargonlint.toml"
 negate = "!"
+max_word_length = "max_word_length"
 paths = ["."]
 root = "."
 skip = ".git"

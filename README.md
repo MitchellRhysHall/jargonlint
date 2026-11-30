@@ -56,7 +56,7 @@ jargonlint init [-c PATH]
 ```
 
 `init` writes a config file with a `words` list of about 10,000 common
-English words, one per line. If the file exists, it fails and leaves the file
+English words, one per line, and `max_word_length = 30`. If the file exists, it fails and leaves the file
 as it was. Next, run `jargonlint` to find the other words you need, then run
 `prune` to drop the ones you never use.
 
@@ -129,7 +129,7 @@ In `[rules]`, `scale` must be at least 1, `formulas.smog_sample` at least 0,
 With `gitignore = true`, files and folders that git ignores are skipped. Set
 it to `false` to lint them.
 
-With no `jargonlint.toml`, the defaults apply and each word of four or more
+With no `jargonlint.toml`, the defaults apply and each word of 4 to 30
 letters is a hit. Run `jargonlint init` to start from a list of common words.
 
 ### Text patterns

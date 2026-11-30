@@ -6,7 +6,20 @@ use toml_edit::{Array, DocumentMut, Item, Value};
 use crate::models::{AppError, Cause, FilePath, Rules, RunError, Set, Source, Str, StrBuf};
 
 impl Source {
-    pub(crate) fn init(path: FilePath, rules: &Rules, words: &str) -> AppError<(Self, usize)> {
+    pub(crate) fn init(
+        path: FilePath,
+        rules: &Rules,
+        defaults: &str,
+        words: &str,
+    ) -> AppError<(Self, usize)> {
+        let mut defaults = match defaults.parse::<DocumentMut>() {
+            Ok(doc) => doc,
+            Err(error) => {
+                return Err(RunError::Builtin {
+                    source: Cause(Box::new(error)),
+                });
+            }
+        };
         let newline = rules.text.newline;
         let mut end = StrBuf::new();
         end.push(newline);
@@ -24,6 +37,10 @@ impl Source {
         let count = array.len();
         let mut doc = DocumentMut::new();
         drop(doc.insert(&rules.files.words, Item::Value(Value::Array(array))));
+        let max = &rules.files.max_word_length;
+        if let Some(item) = defaults.remove(max) {
+            drop(doc.insert(max, item));
+        }
         Ok((output(&doc, path)?, count))
     }
 

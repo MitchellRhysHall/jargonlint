@@ -163,6 +163,7 @@ words = [
 ]
 symbols = []
 min_word_length = 4
+max_word_length = 30
 include = ["**/*.rs", "**/*.md", "**/*.toml"]
 exclude = ["target/**", "CHANGELOG.md"]
 
