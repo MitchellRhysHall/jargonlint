@@ -2,9 +2,11 @@ name: release-plz
 
 # On every push to main, `release-pr` opens or refreshes one release PR
 # (version bump in Cargo.toml + Cargo.lock, CHANGELOG.md), then sets the
-# same version in plugin.json and the marketplace entry. Merging that PR is
-# the release: `release` then publishes to crates.io, pushes the v* tag and
-# creates the GitHub release.
+# same version in both plugin.json files and the marketplace entry. Merging
+# that PR is the release: `release` then publishes to crates.io, pushes the
+# v* tag, creates the GitHub release and fast-forwards the `stable` branch
+# to the released commit. Anthropic's plugin directory tracks `stable`, so
+# it sees a new plugin version only when the crate ships.
 #
 # Both run with a GitHub App token, not GITHUB_TOKEN: events made with the
 # default token do not start workflows, so the release PR would get no CI.
@@ -128,8 +130,15 @@ jobs:
 
       - name: Publish, tag and release a merged release PR
         if: steps.creds.outputs.enabled == '1'
+        id: release-plz
         uses: release-plz/action@66b324fd6c72d05d2a08568492ecdd62bfb8a62b # v0.5.148
         with:
           command: release
         env:
           GITHUB_TOKEN: ${{ steps.app.outputs.token }}
+
+      - name: Move the stable branch to the released commit
+        if: steps.creds.outputs.enabled == '1' && steps.release-plz.outputs.releases_created == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: gh api -X PATCH "repos/${GITHUB_REPOSITORY}/git/refs/heads/stable" -f sha="${GITHUB_SHA}" -F force=false
