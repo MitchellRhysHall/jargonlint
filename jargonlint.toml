@@ -172,4 +172,5 @@ allowed = [
     "unreadable", "unsafe", "unstable", "usage", "utilities", "valid", "variable", "verb", "very",
     "wait", "warn", "warnings", "weighted", "what", "which", "whitelist", "whole", "within",
     "works", "writes", "wrods",
+    "larger", "metadata", "smaller",
 ]

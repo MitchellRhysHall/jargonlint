@@ -4,6 +4,7 @@ use crate::models::{Globs, Num};
 pub struct GradeRules {
     pub formulas_over_grade: usize,
     pub include: Globs,
+    pub max_file_bytes: usize,
     pub max_grade: Num,
     pub max_nots: usize,
     pub max_words: usize,

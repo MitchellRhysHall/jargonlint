@@ -41,6 +41,14 @@ impl Lint {
         if let Some(grade_rules) = &self.grade_rules
             && grade_rules.include.matches(&path)
         {
+            let (bytes, limit) = (text.len(), grade_rules.max_file_bytes);
+            if limit > usize::MIN && bytes > limit {
+                hits.push(Hit {
+                    line: rules.first_line,
+                    col: rules.first_col,
+                    problem: Problem::Big { bytes, limit },
+                });
+            }
             for sentence in Sentence::parse(text, rules) {
                 let words = sentence.text.split_whitespace().count();
                 if words < grade_rules.skip_sentences_shorter_than {

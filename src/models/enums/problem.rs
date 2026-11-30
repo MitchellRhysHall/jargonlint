@@ -2,6 +2,10 @@ use crate::models::{Num, Str, UseKind};
 
 #[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Problem<'lint> {
+    Big {
+        bytes: usize,
+        limit: usize,
+    },
     Grade {
         mean: Num,
         over: usize,

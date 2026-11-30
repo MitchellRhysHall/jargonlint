@@ -223,6 +223,7 @@ fn fields() -> Vec<Field> {
 fn grade_rules(rules: &Rules) -> Result<GradeRules> {
     Ok(GradeRules {
         include: Globs::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
+        max_file_bytes: 0,
         max_grade: Num::from(0),
         max_nots: 0,
         max_words: 0,
@@ -862,6 +863,7 @@ fn valid_config_lints_without_panics_or_bad_grades() -> Result<()> {
                 skip_words_longer_than: merged.words.skip_longer_than,
                 grade_rules: Some(GradeRules {
                     include: Globs::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
+                    max_file_bytes: readability.max_file_bytes,
                     max_grade: readability.max_grade,
                     max_nots: readability.max_nots,
                     max_words: readability.max_words,

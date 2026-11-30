@@ -11,6 +11,8 @@ pub struct Readability {
     #[garde(skip)]
     pub include: Vec<Str>,
     #[garde(skip)]
+    pub max_file_bytes: usize,
+    #[garde(skip)]
     pub max_grade: Num,
     #[garde(skip)]
     pub max_nots: usize,

@@ -2,6 +2,8 @@
 exclude = []
 include = ["**/*.md"]
 skip_gitignored = true
+skip_larger_than_bytes = 0
+skip_smaller_than_bytes = 0
 
 [output]
 cut_quotes_longer_than = 60
@@ -10,6 +12,7 @@ format = "stylish"
 [readability]
 formulas_over_grade = 3
 include = []
+max_file_bytes = 0
 max_grade = 9
 max_nots = 1
 max_words = 25

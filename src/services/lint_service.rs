@@ -79,6 +79,7 @@ pub(crate) fn build(config: Config) -> AppError<Lint> {
     } else {
         Some(GradeRules {
             include: Globs::new(&rules.files, &readability.include, &[])?,
+            max_file_bytes: readability.max_file_bytes,
             max_grade: readability.max_grade,
             max_nots: readability.max_nots,
             max_words: readability.max_words,
@@ -203,11 +204,5 @@ pub(crate) fn walk(input: Input, config: &Config) -> AppError<Vec<FilePath>> {
     };
     let exclude = Globs::new(file_rules, &[], &config.files.exclude)?;
     let include = Globs::new(file_rules, &config.files.include, &[])?;
-    FileRepo::walk(
-        exclude,
-        &include,
-        file_rules,
-        config.files.skip_gitignored,
-        &roots,
-    )
+    FileRepo::walk(exclude, &include, file_rules, &config.files, &roots)
 }

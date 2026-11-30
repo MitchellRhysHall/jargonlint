@@ -166,6 +166,26 @@ fn skip_gitignored_false_lints_each_path() -> Result<()> {
 }
 
 #[gtest]
+fn skip_bytes_skip_short_and_long_files() -> Result<()> {
+    let mut config = StrBuf::new();
+    config.push_str(CONFIG);
+    config.push_str("skip_smaller_than_bytes = 4\nskip_larger_than_bytes = 10\n");
+    let dir = folder("skip-bytes", config.as_str())?;
+    fs::write(dir.join("short.md"), "\u{e9}\n").or_fail()?;
+    fs::write(dir.join("mid.md"), "unknown\n").or_fail()?;
+    fs::write(dir.join("long.md"), "unknown unknown\n").or_fail()?;
+    let stdout = Str::from_utf8(lint_folder(&dir)?.stdout).or_fail()?;
+    verify_that!(
+        stdout.as_ref(),
+        all!(
+            contains_substring("/mid.md"),
+            not(contains_substring("short.md")),
+            not(contains_substring("long.md"))
+        )
+    )
+}
+
+#[gtest]
 fn named_file_outside_include_is_checked() -> Result<()> {
     let dir = folder("named", CONFIG)?;
     let file = dir.join("text.txt");

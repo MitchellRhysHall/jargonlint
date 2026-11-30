@@ -65,6 +65,8 @@ With `-f unix`, each line is `path:line:col: problem`. A problem is one of:
   `symbols.allowed`.
 - `grade 9.2 (3/5 formulas over 7): "..."`: the sentence at this place is
   too hard to read.
+- `too big (9120/8500 bytes)`: the file has more bytes than
+  `readability.max_file_bytes`.
 - `too long (31/25 words): "..."`: the sentence has more words than
   `readability.max_words`.
 - `3 nots (max 1): "..."`: the sentence has more nots than
@@ -164,8 +166,10 @@ In `jargonlint.toml`, you are most apt to need:
 | `words.skip_shorter_than` | Shorter words are skipped |
 | `symbols.allowed` | Chars that are not ASCII but are allowed |
 | `files.include`, `files.exclude` | Globs of the files to lint |
+| `files.skip_smaller_than_bytes`, `files.skip_larger_than_bytes` | Files outside this size are skipped; 0 is off |
 | `readability.include` | Globs of the files to grade |
 | `readability.max_grade` | The top grade a sentence can have |
+| `readability.max_file_bytes` | The most bytes a file in `readability.include` can have; 0 is off |
 | `readability.max_words` | The most words a sentence can have; 0 is off |
 | `readability.max_nots` | The most nots a sentence can have; 0 is off |
 

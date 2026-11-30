@@ -297,6 +297,7 @@ impl Sum for Num {
 impl Display for Problem<'_> {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
         match self {
+            Self::Big { bytes, limit } => write!(f, "too big ({bytes}/{limit} bytes)"),
             Self::Grade {
                 mean,
                 over,

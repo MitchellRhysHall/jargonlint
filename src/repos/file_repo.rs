@@ -1,4 +1,4 @@
-use crate::models::{AppError, FilePath, FileRules, Globs, Report, Source};
+use crate::models::{AppError, FilePath, FileRules, Files, Globs, Report, Source};
 
 #[derive(Debug)]
 pub struct FileRepo;
@@ -24,10 +24,10 @@ impl FileRepo {
         exclude: Globs,
         include: &Globs,
         files: &FileRules,
-        gitignore: bool,
+        config: &Files,
         paths: &[FilePath],
     ) -> AppError<Vec<FilePath>> {
-        exclude.walk(include, files, gitignore, paths)
+        exclude.walk(include, files, config, paths)
     }
 
     pub(crate) fn write(path: FilePath, report: &Report<'_>) -> AppError<()> {

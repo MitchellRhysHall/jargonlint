@@ -3,7 +3,7 @@ use std::path;
 use ignore::WalkBuilder;
 use ignore::overrides::OverrideBuilder;
 
-use crate::models::{AppError, Cause, FilePath, FileRules, Globs, RunError, Str, StrBuf};
+use crate::models::{AppError, Cause, FilePath, FileRules, Files, Globs, RunError, Str, StrBuf};
 
 impl Globs {
     pub(crate) fn error(source: ignore::Error) -> RunError {
@@ -37,7 +37,7 @@ impl Globs {
         self,
         include: &Self,
         files: &FileRules,
-        gitignore: bool,
+        config: &Files,
         paths: &[FilePath],
     ) -> AppError<Vec<FilePath>> {
         let mut found = Vec::new();
@@ -48,6 +48,7 @@ impl Globs {
         for path in rest {
             let _: &mut WalkBuilder = walk.add(&path.0);
         }
+        let gitignore = config.skip_gitignored;
         let skip = Str::from(files.skip.as_ref());
         let entries = walk
             .hidden(false)
@@ -61,6 +62,14 @@ impl Globs {
             let entry = entry.map_err(Self::error)?;
             let named = entry.depth() == usize::MIN;
             if entry.path().is_file() {
+                let bytes = entry.metadata().map_err(Self::error)?.len();
+                if (config.skip_smaller_than_bytes > u64::MIN
+                    && bytes < config.skip_smaller_than_bytes)
+                    || (config.skip_larger_than_bytes > u64::MIN
+                        && bytes > config.skip_larger_than_bytes)
+                {
+                    continue;
+                }
                 let path = FilePath(entry.into_path());
                 if named || include.matches(&path) {
                     found.push(path);
