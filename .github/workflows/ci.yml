@@ -83,6 +83,9 @@ jobs:
       - name: No inline lint exemptions
         run: ./.github/workflows/lint/exemptions.sh
 
+      - name: Plugin versions match Cargo.toml
+        run: ./.github/workflows/lint/plugin-version.sh
+
       - name: Format
         run: cargo fmt --check
 
