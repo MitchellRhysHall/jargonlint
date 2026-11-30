@@ -104,6 +104,9 @@ words = [
     "boxed", "collection", "disagree", "encode", "hold", "oneof", "pair", "persistence", "prop",
     "proptest", "reject", "runner", "select", "slices", "strategy", "titlecase", "tricky",
     "columns", "copied", "just", "never", "point", "their",
+    "between", "chain", "crlf", "finds", "head", "multi", "numbers", "panics", "stable",
+    "trimmed", "want",
+    "cuts", "joined", "parts", "range", "stay",
 ]
 symbols = []
 min_word_length = 4
