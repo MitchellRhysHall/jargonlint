@@ -33,7 +33,13 @@ impl Globs {
         Ok(Self(builder.build().map_err(Self::error)?))
     }
 
-    pub(crate) fn walk(self, files: &FileRules, paths: &[FilePath]) -> AppError<Vec<FilePath>> {
+    pub(crate) fn walk(
+        self,
+        include: &Self,
+        files: &FileRules,
+        gitignore: bool,
+        paths: &[FilePath],
+    ) -> AppError<Vec<FilePath>> {
         let mut found = Vec::new();
         let Some((first, rest)) = paths.split_first() else {
             return Ok(found);
@@ -45,13 +51,20 @@ impl Globs {
         let skip = Str::from(files.skip.as_ref());
         let entries = walk
             .hidden(false)
+            .git_ignore(gitignore)
+            .git_global(gitignore)
+            .git_exclude(gitignore)
             .filter_entry(move |entry| entry.file_name() != skip.as_ref())
             .overrides(self.0)
             .build();
         for entry in entries {
             let entry = entry.map_err(Self::error)?;
+            let named = entry.depth() == usize::MIN;
             if entry.path().is_file() {
-                found.push(FilePath(entry.into_path()));
+                let path = FilePath(entry.into_path());
+                if named || include.matches(&path) {
+                    found.push(path);
+                }
             }
         }
         Ok(found)

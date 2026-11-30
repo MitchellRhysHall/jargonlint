@@ -193,6 +193,7 @@ pub(crate) fn walk(input: Input, config: &Config) -> AppError<Vec<FilePath>> {
     } else {
         input.paths.into_iter().map(FilePath).collect()
     };
-    let globs = Globs::new(file_rules, &config.include, &config.exclude)?;
-    FileRepo::walk(globs, file_rules, &roots)
+    let exclude = Globs::new(file_rules, &[], &config.exclude)?;
+    let include = Globs::new(file_rules, &config.include, &[])?;
+    FileRepo::walk(exclude, &include, file_rules, config.gitignore, &roots)
 }

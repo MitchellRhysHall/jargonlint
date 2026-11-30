@@ -33,6 +33,20 @@ fn folder(case: &str, config: &str) -> Result<PathBuf> {
     Ok(dir)
 }
 
+fn ignored_tree(case: &str, config: &str) -> Result<Str> {
+    let dir = folder(case, config)?;
+    fs::create_dir_all(dir.join(".git")).or_fail()?;
+    fs::create_dir_all(dir.join(".githooks")).or_fail()?;
+    fs::create_dir_all(dir.join("build")).or_fail()?;
+    fs::write(dir.join(".gitignore"), "build/\nsecret.md\n").or_fail()?;
+    for file in ["a.md", "secret.md", "build/b.md", ".githooks/h.md"] {
+        fs::write(dir.join(file), "unknown\n").or_fail()?;
+    }
+    let output = run(&dir, &["-f", "unix", dir.to_str().or_fail()?], &[])?;
+    verify_that!(output.status.code(), some(eq(1_i32)))?;
+    Str::from_utf8(output.stdout).or_fail()
+}
+
 fn init(dir: &Path) -> Result<Output> {
     Command::new(env!("CARGO_BIN_EXE_jargonlint"))
         .arg("init")
@@ -120,6 +134,46 @@ fn exclude_applies_to_absolute_paths() -> Result<()> {
     fs::write(skip.join("a.md"), "unknown\n").or_fail()?;
     fs::write(dir.join("a.md"), "word\n").or_fail()?;
     verify_that!(lint_folder(&dir)?.status.code(), some(eq(0)))
+}
+
+#[gtest]
+fn gitignored_files_and_folders_are_skipped() -> Result<()> {
+    let stdout = ignored_tree("gitignore", CONFIG)?;
+    verify_that!(
+        stdout.as_ref(),
+        all!(
+            contains_substring("/a.md:"),
+            contains_substring("/.githooks/h.md:"),
+            not(contains_substring("secret.md")),
+            not(contains_substring("b.md"))
+        )
+    )
+}
+
+#[gtest]
+fn gitignore_false_lints_ignored_paths() -> Result<()> {
+    let mut config = StrBuf::new();
+    config.push_str(CONFIG);
+    config.push_str("gitignore = false\n");
+    let stdout = ignored_tree("no-gitignore", config.as_str())?;
+    verify_that!(
+        stdout.as_ref(),
+        all!(
+            contains_substring("/a.md:"),
+            contains_substring("/.githooks/h.md:"),
+            contains_substring("/secret.md:"),
+            contains_substring("/build/b.md:")
+        )
+    )
+}
+
+#[gtest]
+fn named_file_outside_include_is_linted() -> Result<()> {
+    let dir = folder("named", CONFIG)?;
+    let file = dir.join("notes.txt");
+    fs::write(&file, "unknown\n").or_fail()?;
+    let output = run(&dir, &[file.to_str().or_fail()?], &[])?;
+    verify_that!(output.status.code(), some(eq(1_i32)))
 }
 
 #[gtest]
