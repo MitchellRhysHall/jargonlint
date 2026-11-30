@@ -1,12 +1,16 @@
+use core::fmt::Write as _;
+
 use googletest::prelude::*;
 use jargonlint::{
-    FilePath, Globs, Lint, Num, Problem, Prose, ReadingLevel, Rules, Sentence, Set, SettingsRepo,
-    Str, StrBuf, SyllableRepo,
+    AppError, Config, FilePath, Globs, Lint, Num, Problem, Prose, ReadingLevel, Rules, RunError,
+    Sentence, Set, SettingsRepo, Source, Str, StrBuf, SyllableRepo,
 };
 use proptest::collection::vec;
+use proptest::option::weighted;
 use proptest::prelude::{BoxedStrategy, Just, Strategy as _, any, prop_oneof};
 use proptest::sample::select;
-use proptest::test_runner::{Config, TestCaseError, TestRunner};
+use proptest::test_runner::{Config as Cases, TestCaseError, TestRunner};
+use toml::{Table, Value};
 
 const CHARS: [char; 24] = [
     'a',
@@ -61,6 +65,25 @@ const TOKENS: [&str; 24] = [
     "\u{e9}t\u{e9} ",
 ];
 
+type Field = (
+    &'static str,
+    BoxedStrategy<Value>,
+    BoxedStrategy<Value>,
+    fn(&Config) -> Option<Value>,
+);
+
+type Pick = (&'static str, bool, Value);
+
+type Spoil = (&'static str, Value);
+
+fn chars(list: &[char]) -> Value {
+    Value::Array(
+        list.iter()
+            .map(|ch| Value::from(&*ch.encode_utf8(&mut [0_u8; 4])))
+            .collect(),
+    )
+}
+
 fn checked(lint: &Lint, text: &str) -> Vec<(usize, Str)> {
     lint.check(FilePath::from("a.txt"), text)
         .findings
@@ -75,10 +98,10 @@ fn checked(lint: &Lint, text: &str) -> Vec<(usize, Str)> {
         .collect()
 }
 
-fn config() -> Config {
-    Config {
+fn config() -> Cases {
+    Cases {
         failure_persistence: None,
-        ..Config::default()
+        ..Cases::default()
     }
 }
 
@@ -118,6 +141,79 @@ fn expected(line: &str, rules: &Rules) -> Vec<(usize, Str)> {
     found
 }
 
+fn few() -> Cases {
+    let all = config();
+    Cases {
+        cases: all.cases.div_ceil(4_u32),
+        ..all
+    }
+}
+
+fn fields() -> Vec<Field> {
+    vec![
+        (
+            "snippet_chars",
+            (1..500_i64).prop_map(Value::Integer).boxed(),
+            Just(Value::Integer(0)).boxed(),
+            |config| int(config.snippet_chars),
+        ),
+        (
+            "readability.threshold",
+            (1..=5_i64).prop_map(Value::Integer).boxed(),
+            prop_oneof![Just(0_i64), 6..i64::MAX]
+                .prop_map(Value::Integer)
+                .boxed(),
+            |config| int(config.readability.threshold),
+        ),
+        (
+            "rules.scale",
+            (1.0..1e12_f64).prop_map(Value::Float).boxed(),
+            prop_oneof![Just(0.0_f64), Just(-0.0_f64), -1e12..1.0_f64]
+                .prop_map(Value::Float)
+                .boxed(),
+            |config| Some(Value::Float(config.rules.scale.0)),
+        ),
+        (
+            "rules.formulas.smog_sample",
+            prop_oneof![Just(-0.0_f64), 0.0..1e6_f64]
+                .prop_map(Value::Float)
+                .boxed(),
+            (-1e12..-1e-9_f64).prop_map(Value::Float).boxed(),
+            |config| Some(Value::Float(config.rules.formulas.smog_sample.0)),
+        ),
+        (
+            "rules.formulas.polysyllable",
+            (1..10_i64).prop_map(Value::Integer).boxed(),
+            Just(Value::Integer(0)).boxed(),
+            |config| int(config.rules.formulas.polysyllable),
+        ),
+        (
+            "rules.syllables.least",
+            (1..5_i64).prop_map(Value::Integer).boxed(),
+            Just(Value::Integer(0)).boxed(),
+            |config| int(config.rules.syllables.least),
+        ),
+        (
+            "rules.syllables.vowels",
+            vec(select(CHARS.as_slice()), 1..6_usize)
+                .prop_map(|list| chars(&list))
+                .boxed(),
+            Just(Value::Array(Vec::new())).boxed(),
+            |config| Some(chars(&config.rules.syllables.vowels)),
+        ),
+        (
+            "rules.text.sentence_ends",
+            "[.?!;:]{1,3}".prop_map(Value::from).boxed(),
+            Just(Value::from("")).boxed(),
+            |config| Some(Value::from(config.rules.text.sentence_ends.as_ref())),
+        ),
+    ]
+}
+
+fn int(value: usize) -> Option<Value> {
+    i64::try_from(value).ok().map(Value::Integer)
+}
+
 fn joined<Part>(parts: &[Part], sep: &str) -> Str
 where
     Part: AsRef<str>,
@@ -130,6 +226,18 @@ where
         text.push_str(part.as_ref());
     }
     text.take()
+}
+
+fn layered(text: &str) -> AppError<Config> {
+    let (config, _) = Config::layered(
+        SettingsRepo::defaults(),
+        Source {
+            path: FilePath::from("jargonlint.toml"),
+            text: Str::from(text),
+        },
+    )?;
+    config.check()?;
+    Ok(config)
 }
 
 fn line() -> BoxedStrategy<Str> {
@@ -154,6 +262,16 @@ fn lint(min_word_length: usize, words: Set<Str>, prose: Option<Prose>) -> Result
         symbols: Set::new(),
         words,
     })
+}
+
+fn lookup<'table>(table: &'table Table, path: &str) -> Option<&'table Value> {
+    match path.split_once('.') {
+        Some((head, rest)) => match table.get(head) {
+            Some(Value::Table(below)) => lookup(below, rest),
+            _ => None,
+        },
+        None => table.get(path),
+    }
 }
 
 fn markdown() -> BoxedStrategy<Vec<Str>> {
@@ -193,9 +311,44 @@ fn prose_lines() -> BoxedStrategy<Vec<Str>> {
     .boxed()
 }
 
+fn put(table: &mut Table, path: &str, value: Value) {
+    match path.split_once('.') {
+        Some((head, rest)) => {
+            let below = table
+                .entry(head)
+                .or_insert_with(|| Value::Table(Table::new()));
+            if let Value::Table(below) = below {
+                put(below, rest, value);
+            }
+        }
+        None => table.extend([(path.into(), value)]),
+    }
+}
+
 fn split_at(before: char, ch: char, next: Option<char>) -> bool {
     (before.is_lowercase() && ch.is_uppercase())
         || (before.is_uppercase() && ch.is_uppercase() && next.is_some_and(char::is_lowercase))
+}
+
+fn spoil() -> BoxedStrategy<Spoil> {
+    prop_oneof![
+        Just(("wrods", Value::Array(Vec::new()))),
+        Just(("readability.threshold", Value::from("3"))),
+        Just(("snippet_chars", Value::Table(Table::new()))),
+        (
+            select(
+                [
+                    "readability.grade",
+                    "rules.scale",
+                    "rules.formulas.smog_sample"
+                ]
+                .as_slice()
+            ),
+            select([f64::NAN, f64::INFINITY, f64::NEG_INFINITY].as_slice()),
+        )
+            .prop_map(|(path, value)| (path, Value::Float(value))),
+    ]
+    .boxed()
 }
 
 fn take(current: &mut StrBuf, start: usize, found: &mut Vec<(usize, Str)>) {
@@ -212,6 +365,37 @@ fn tricky_char() -> BoxedStrategy<char> {
         1_u32 => Just('\u{1c5}'),
     ]
     .boxed()
+}
+
+fn user_config() -> BoxedStrategy<(Vec<Pick>, Option<Spoil>)> {
+    let picks: Vec<BoxedStrategy<Option<Pick>>> = fields()
+        .into_iter()
+        .map(|(path, good, bad, _)| {
+            prop_oneof![
+                Just(None),
+                good.prop_map(move |value| Some((path, true, value))),
+                bad.prop_map(move |value| Some((path, false, value))),
+            ]
+            .boxed()
+        })
+        .collect();
+    (picks, weighted(0.4_f64, spoil()))
+        .prop_map(|(picks, spoil)| (picks.into_iter().flatten().collect(), spoil))
+        .boxed()
+}
+
+fn written(set: Vec<Pick>, spoil: Option<Spoil>) -> Result<(Str, Table)> {
+    let mut table = Table::new();
+    for (path, _, value) in set {
+        put(&mut table, path, value);
+    }
+    if let Some((path, value)) = spoil {
+        put(&mut table, path, value);
+    }
+    Ok((
+        Str::from(toml::to_string(&table).or_fail()?.as_str()),
+        table,
+    ))
 }
 
 #[gtest]
@@ -541,6 +725,138 @@ fn snippet_cuts_long_text_only() -> Result<()> {
                 head.push('~');
             }
             verify_that!(cut.as_ref(), eq(head.as_str()))?;
+            Ok(())
+        })
+        .or_fail()
+}
+
+#[gtest]
+fn config_never_panics_and_fails_only_as_config_or_invalid() -> Result<()> {
+    let text = prop_oneof![
+        user_config().prop_map(|(set, spoil)| written(set, spoil).map(|(text, _)| text)),
+        "\\PC*".prop_map(|text| Ok(Str::from(text.as_str()))),
+    ];
+    TestRunner::new(few())
+        .run(&text, |text| {
+            let kind = match layered(&text?) {
+                Ok(_) => "ok",
+                Err(RunError::Config {
+                    path: _path,
+                    source: _source,
+                }) => "config",
+                Err(RunError::Invalid { source: _source }) => "invalid",
+                Err(RunError::ExitFailed {
+                    path: _path,
+                    code: _code,
+                }) => "exit",
+                Err(_) => "other",
+            };
+            verify_that!(kind, not(eq("other")))?;
+            Ok(())
+        })
+        .or_fail()
+}
+
+#[gtest]
+fn config_values_are_kept_or_named() -> Result<()> {
+    let fields = fields();
+    TestRunner::new(few())
+        .run(&user_config(), |(set, _)| {
+            let mut bad: Vec<&str> = set
+                .iter()
+                .filter(|(_, good, _)| !good)
+                .map(|(path, _, _)| *path)
+                .collect();
+            let (text, table) = written(set, None)?;
+            match layered(&text) {
+                Ok(merged) => {
+                    verify_that!(bad.is_empty(), eq(true))?;
+                    for (path, _, _, read) in &fields {
+                        if let Some(value) = lookup(&table, path) {
+                            verify_that!(read(&merged), some(eq(value)))?;
+                        }
+                    }
+                }
+                Err(RunError::Invalid { source }) => {
+                    let mut report = StrBuf::new();
+                    write!(report, "{}", source.0).or_fail()?;
+                    let mut named: Vec<&str> = report
+                        .as_str()
+                        .lines()
+                        .filter_map(|line| line.split_once(": ").map(|(path, _)| path))
+                        .collect();
+                    named.sort_unstable();
+                    bad.sort_unstable();
+                    verify_that!(named, eq(&bad))?;
+                }
+                Err(other) => {
+                    verify_that!(Some(other), none())?;
+                }
+            }
+            Ok(())
+        })
+        .or_fail()
+}
+
+#[gtest]
+fn spoiled_config_is_a_parse_error() -> Result<()> {
+    TestRunner::new(few())
+        .run(&(user_config(), spoil()), |((set, _), spoil)| {
+            let (text, _) = written(set, Some(spoil))?;
+            let parse = matches!(
+                layered(&text),
+                Err(RunError::Config {
+                    path: _path,
+                    source: _source
+                })
+            );
+            verify_that!(parse, eq(true))?;
+            Ok(())
+        })
+        .or_fail()
+}
+
+#[gtest]
+fn valid_config_lints_without_panics_or_bad_grades() -> Result<()> {
+    TestRunner::new(few())
+        .run(&(user_config(), markdown()), |((set, _), lines)| {
+            let good = set.into_iter().filter(|(_, good, _)| *good).collect();
+            let (text, _) = written(good, None)?;
+            let merged = layered(&text).or_fail()?;
+            let rules = merged.rules;
+            let readability = merged.readability;
+            let lint = Lint {
+                dictionary: SyllableRepo::dictionary(),
+                min_word_length: merged.min_word_length,
+                prose: Some(Prose {
+                    files: Globs::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
+                    grade: readability.grade,
+                    min_words: readability.min_words,
+                    threshold: readability.threshold,
+                }),
+                rules,
+                snippet_chars: merged.snippet_chars,
+                symbols: Set::new(),
+                words: Set::new(),
+            };
+            for found in lint
+                .check(FilePath::from("a.md"), &joined(&lines, "\n"))
+                .findings
+            {
+                if let Problem::Grade {
+                    mean,
+                    over,
+                    formulas,
+                    limit,
+                    sentence,
+                } = found.problem
+                {
+                    verify_that!(mean.0.is_finite(), eq(true))?;
+                    verify_that!(limit.0.is_finite(), eq(true))?;
+                    verify_that!(over, le(formulas))?;
+                    verify_that!(sentence.is_empty(), eq(false))?;
+                }
+            }
             Ok(())
         })
         .or_fail()
