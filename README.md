@@ -69,7 +69,7 @@ To lint a folder named `init`, pass it as `./init`.
 
 ```sh
 jargonlint prune [--max-count COUNT] [--longer-than LENGTH] [--more-syllables-than COUNT]
-                [--word WORD]... [--places] [-f FORMAT] [-c PATH] [PATH...]
+                [--word WORD]... [--places] [-f FORMAT] [--dry-run] [-c PATH] [PATH...]
 ```
 
 `prune` counts each use of each allowed word in the files it lints. It
@@ -87,7 +87,8 @@ You can pass it more than once. With more than one flag, `prune` drops only the
 words that match all of them.
 
 Pass `--places` to list each place where a word it drops is used. It prints
-them in the `-f` format, after the counts.
+them in the `-f` format, after the counts. Pass `--dry-run` to count and list
+but keep the config as it is.
 
 To lint a folder named `prune`, pass it as `./prune`.
 

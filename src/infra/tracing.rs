@@ -30,6 +30,10 @@ impl Log {
         tracing::info!("jargonlint: pruned {count} words from {path}");
     }
 
+    pub(crate) fn to_prune(count: usize, path: &FilePath) {
+        tracing::info!("jargonlint: {count} words to prune from {path}");
+    }
+
     pub(crate) fn wrote(count: usize, path: &FilePath) {
         tracing::info!("jargonlint: wrote {count} words to {path}");
     }
