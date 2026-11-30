@@ -29,9 +29,9 @@ cargo install jargonlint
 
 ### Agent skill
 
-With the skill in `skills/jargonlint/SKILL.md`, an agent can run jargonlint
-and fix its hits. The plugin has the same version as the crate, so each release
-has the skill that matches it.
+The plugin is in the `plugin` folder. With its skill, an agent can run
+jargonlint and fix its hits. The plugin has the same version as the crate, so
+each release has the skill that matches it.
 
 In Claude Code:
 
@@ -61,7 +61,8 @@ npx skills add MitchellRhysHall/jargonlint
 
 Then run `/jargonlint` in a repo. It sets up the config, has you pick the rare
 words to drop, and then writes each hit in plain English. Or copy the
-`skills/jargonlint` folder into the skills folder that the agent uses.
+`plugin/skills/jargonlint` folder into the skills folder that the
+agent uses.
 
 ## Usage
 

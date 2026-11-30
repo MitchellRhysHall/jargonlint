@@ -17,7 +17,7 @@
       },
       "repository": "https://github.com/MitchellRhysHall/jargonlint",
       "license": "MIT",
-      "source": "./",
+      "source": "./plugin",
       "category": "productivity"
     }
   ]

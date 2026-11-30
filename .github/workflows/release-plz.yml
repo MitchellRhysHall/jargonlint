@@ -151,5 +151,5 @@ jobs:
         run: |
           tag="$(jq -r '.[0].tag' <<<"${RELEASES}")"
           zip="${RUNNER_TEMP}/jargonlint-plugin-${tag}.zip"
-          git archive --format=zip -o "${zip}" HEAD plugin.json .claude-plugin skills README.md LICENSE
+          git archive --format=zip -o "${zip}" "HEAD:plugin"
           gh release upload "${tag}" "${zip}"

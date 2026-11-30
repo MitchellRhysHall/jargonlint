@@ -8,4 +8,5 @@ ignore:
   - Cargo.lock
   - .githooks
   - .claude-plugin
+  - plugin/.claude-plugin
   - .github

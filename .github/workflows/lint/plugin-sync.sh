@@ -55,7 +55,7 @@ read_file() {
 }
 
 additions='[]'
-for check in 'plugin.json:.version' '.claude-plugin/plugin.json:.version' '.claude-plugin/marketplace.json:.plugins[0].version'; do
+for check in 'plugin/plugin.json:.version' 'plugin/.claude-plugin/plugin.json:.version' '.claude-plugin/marketplace.json:.plugins[0].version'; do
   file="${check%%:*}"
   field="${check#*:}"
   old="$(read_file "${file}")" || exit 2
