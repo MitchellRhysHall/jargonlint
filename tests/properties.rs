@@ -2,8 +2,8 @@ use core::fmt::Write as _;
 
 use googletest::prelude::*;
 use jargonlint::{
-    AppError, Config, FilePath, Globs, Lint, Num, Problem, Prose, ReadingLevel, Rules, RunError,
-    Sentence, Set, SettingsRepo, Source, Str, StrBuf, SyllableRepo,
+    AppError, Config, FilePath, Finding, Globs, Lint, Num, Problem, Prose, ReadingLevel, Rules,
+    RunError, Sentence, Set, SettingsRepo, Source, Str, StrBuf, SyllableRepo,
 };
 use proptest::collection::vec;
 use proptest::option::weighted;
@@ -208,6 +208,25 @@ fn fields() -> Vec<Field> {
             |config| Some(Value::from(config.rules.text.sentence_ends.as_ref())),
         ),
     ]
+}
+
+fn grades_ok(findings: Vec<Finding<'_>>) -> Result<()> {
+    for found in findings {
+        if let Problem::Grade {
+            mean,
+            over,
+            formulas,
+            limit,
+            sentence,
+        } = found.problem
+        {
+            verify_that!(mean.0.is_finite(), eq(true))?;
+            verify_that!(limit.0.is_finite(), eq(true))?;
+            verify_that!(over, le(formulas))?;
+            verify_that!(sentence.is_empty(), eq(false))?;
+        }
+    }
+    Ok(())
 }
 
 fn int(value: usize) -> Option<Value> {
@@ -492,21 +511,7 @@ fn check_never_panics_and_grades_are_finite() -> Result<()> {
     let lint = lint(1, Set::new(), Some(prose(&rules)?))?;
     TestRunner::new(config())
         .run(&multi_line(), |text| {
-            for found in lint.check(FilePath::from("a.md"), &text).findings {
-                if let Problem::Grade {
-                    mean,
-                    over,
-                    formulas,
-                    limit,
-                    sentence,
-                } = found.problem
-                {
-                    verify_that!(mean.0.is_finite(), eq(true))?;
-                    verify_that!(limit.0.is_finite(), eq(true))?;
-                    verify_that!(over, le(formulas))?;
-                    verify_that!(sentence.is_empty(), eq(false))?;
-                }
-            }
+            grades_ok(lint.check(FilePath::from("a.md"), &text).findings)?;
             Ok(())
         })
         .or_fail()
@@ -839,24 +844,10 @@ fn valid_config_lints_without_panics_or_bad_grades() -> Result<()> {
                 symbols: Set::new(),
                 words: Set::new(),
             };
-            for found in lint
-                .check(FilePath::from("a.md"), &joined(&lines, "\n"))
-                .findings
-            {
-                if let Problem::Grade {
-                    mean,
-                    over,
-                    formulas,
-                    limit,
-                    sentence,
-                } = found.problem
-                {
-                    verify_that!(mean.0.is_finite(), eq(true))?;
-                    verify_that!(limit.0.is_finite(), eq(true))?;
-                    verify_that!(over, le(formulas))?;
-                    verify_that!(sentence.is_empty(), eq(false))?;
-                }
-            }
+            grades_ok(
+                lint.check(FilePath::from("a.md"), &joined(&lines, "\n"))
+                    .findings,
+            )?;
             Ok(())
         })
         .or_fail()
