@@ -46,6 +46,21 @@ jargonlint --stdin [--stdin-filename PATH] < file.md
 Exit code 0 means clean, 1 means findings, and 2 means a config, read or
 write error.
 
+### Prune
+
+```sh
+jargonlint prune [--max-count COUNT] [-c PATH] [PATH...]
+```
+
+`prune` counts each use of each allowed word in the files it would lint.
+It prints each word with its count, fewest first. Then it drops each word
+used `COUNT` times or fewer from the `words` list in the config. The default
+`COUNT` is 0, so only unused words go. Pass a count above 0 to drop rare words,
+then run `jargonlint` to find the places that still use them.
+
+The list in the config does not count. To lint a folder named `prune`, pass
+it as `./prune`.
+
 ## Config
 
 Each setting has a default in `assets/defaults.toml`. A key in

@@ -98,6 +98,9 @@ words = [
     "unreadable", "wait",
     "english", "extremely", "fast", "fill", "fixed", "holds", "jargon", "know",
     "linter", "love", "stray", "they", "works",
+    "array", "canonicalize", "decor", "document", "dropped", "edit", "fewest", "gone", "info",
+    "lists", "loaded", "lowered", "most", "prune", "pruned", "rare", "retain", "same", "save",
+    "skips", "sorted", "sources", "subcommand", "subcommands", "tally", "times",
 ]
 symbols = []
 min_word_length = 4

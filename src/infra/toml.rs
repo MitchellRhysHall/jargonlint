@@ -14,7 +14,7 @@ impl Builtin {
 }
 
 impl Config {
-    pub fn layered(defaults: &str, user: Source) -> AppError<Self> {
+    pub fn layered(defaults: &str, user: Source) -> AppError<(Self, Source)> {
         let mut merged: Table = toml::from_str(defaults).map_err(|error| RunError::Builtin {
             source: Cause(Box::new(error)),
         })?;
@@ -33,7 +33,7 @@ impl Config {
                     code: config.rules.exit_failed,
                 })
             }
-            Ok(config) => Ok(config),
+            Ok(config) => Ok((config, user)),
             Err(error) => Err(fail(error, user.path)),
         }
     }

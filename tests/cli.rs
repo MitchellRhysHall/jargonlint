@@ -8,6 +8,7 @@ use googletest::prelude::*;
 use jargonlint::{Str, StrBuf};
 
 const CONFIG: &str = "include = [\"**/*.md\"]\nwords = [\"word\"]\n";
+const RARE: &str = "# keep\ninclude = [\"**/*.md\"]\nwords = [\"Used\", \"rare\", \"unused\"]\n";
 
 fn folder(case: &str, config: &str) -> Result<PathBuf> {
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(case);
@@ -21,6 +22,17 @@ fn folder(case: &str, config: &str) -> Result<PathBuf> {
 
 fn lint_folder(dir: &Path) -> Result<Output> {
     run(dir, &[dir.to_str().or_fail()?], &[])
+}
+
+fn prune(dir: &Path, args: &[&str]) -> Result<Output> {
+    Command::new(env!("CARGO_BIN_EXE_jargonlint"))
+        .arg("prune")
+        .arg("--config")
+        .arg(dir.join("jargonlint.toml"))
+        .args(args)
+        .arg(dir)
+        .output()
+        .or_fail()
 }
 
 fn run(dir: &Path, args: &[&str], stdin: &[u8]) -> Result<Output> {
@@ -108,5 +120,81 @@ fn unreadable_file_still_reports_the_rest() -> Result<()> {
     verify_that!(
         output.stdout.windows(4).any(|part| part == b"b.md"),
         eq(true)
+    )
+}
+
+#[gtest]
+fn prune_lists_fewest_first_and_drops_unused_words() -> Result<()> {
+    let dir = folder("prune", RARE)?;
+    fs::write(dir.join("a.md"), "used USED rare\n").or_fail()?;
+    let output = prune(&dir, &[])?;
+    verify_that!(output.status.code(), some(eq(0)))?;
+    verify_that!(
+        Str::from_utf8(output.stdout).or_fail()?.as_ref(),
+        eq("   0 unused\n   1 rare\n   2 used\n")
+    )?;
+    verify_that!(
+        Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
+            .or_fail()?
+            .as_ref(),
+        eq("# keep\ninclude = [\"**/*.md\"]\nwords = [\"Used\", \"rare\"]\n")
+    )
+}
+
+#[gtest]
+fn prune_max_count_drops_rare_words() -> Result<()> {
+    let dir = folder("prune-max", RARE)?;
+    fs::write(dir.join("a.md"), "used used rare\n").or_fail()?;
+    verify_that!(
+        prune(&dir, &["--max-count", "1"])?.status.code(),
+        some(eq(0))
+    )?;
+    verify_that!(
+        Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
+            .or_fail()?
+            .as_ref(),
+        eq("# keep\ninclude = [\"**/*.md\"]\nwords = [\"Used\"]\n")
+    )
+}
+
+#[gtest]
+fn prune_skips_the_config_words_list() -> Result<()> {
+    let dir = folder(
+        "prune-self",
+        "include = [\"**/*.toml\"]\nwords = [\"word\"]\n",
+    )?;
+    verify_that!(prune(&dir, &[])?.status.code(), some(eq(0)))?;
+    verify_that!(
+        Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
+            .or_fail()?
+            .as_ref(),
+        eq("include = [\"**/*.toml\"]\nwords = []\n")
+    )
+}
+
+#[gtest]
+fn prune_without_words_fails() -> Result<()> {
+    let dir = folder("prune-none", "include = [\"**/*.md\"]\n")?;
+    let output = prune(&dir, &[])?;
+    verify_that!(output.status.code(), some(eq(2)))?;
+    verify_that!(
+        Str::from_utf8(output.stderr).or_fail()?.as_ref(),
+        contains_substring("has no words list to prune")
+    )
+}
+
+#[gtest]
+fn prune_keeps_each_line_of_the_list() -> Result<()> {
+    let dir = folder(
+        "prune-lines",
+        "include = [\"**/*.md\"]\nwords = [\n    \"gone\", \"used\",\n    \"dead\",\n    \"left\",\n]\n",
+    )?;
+    fs::write(dir.join("a.md"), "used left\n").or_fail()?;
+    verify_that!(prune(&dir, &[])?.status.code(), some(eq(0)))?;
+    verify_that!(
+        Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
+            .or_fail()?
+            .as_ref(),
+        eq("include = [\"**/*.md\"]\nwords = [\n    \"used\",\n    \"left\",\n]\n")
     )
 }

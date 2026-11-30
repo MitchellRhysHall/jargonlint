@@ -1,5 +1,5 @@
 use crate::models::{
-    FileFindings, FilePath, Finding, Lint, Num, Problem, ReadingLevel, Sentence, Str, StrBuf,
+    FileFindings, FilePath, Finding, Lint, Num, Problem, ReadingLevel, Sentence, Str, StrBuf, Tally,
 };
 
 impl Lint {
@@ -9,16 +9,7 @@ impl Lint {
         let mut lower = StrBuf::new();
         for (line, number) in text.lines().zip(rules.first_line..) {
             for (col, piece) in rules.words(line) {
-                let word = if piece.chars().any(|ch| ch.to_lowercase().ne([ch])) {
-                    lower.clear();
-                    piece
-                        .chars()
-                        .flat_map(char::to_lowercase)
-                        .for_each(|ch| lower.push(ch));
-                    lower.as_str()
-                } else {
-                    piece
-                };
+                let word = lowered(piece, &mut lower);
                 if word.chars().count() >= self.min_word_length && !self.words.contains(word) {
                     findings.push(Finding {
                         line: number,
@@ -69,5 +60,27 @@ impl Lint {
             }
         }
         FileFindings::new(path, findings)
+    }
+
+    pub fn tally(&self, text: &str, tally: &mut Tally<'_>) {
+        let mut lower = StrBuf::new();
+        for line in text.lines() {
+            for (_, piece) in self.rules.text.words(line) {
+                tally.add(lowered(piece, &mut lower));
+            }
+        }
+    }
+}
+
+fn lowered<'word>(piece: &'word str, lower: &'word mut StrBuf) -> &'word str {
+    if piece.chars().any(|ch| ch.to_lowercase().ne([ch])) {
+        lower.clear();
+        piece
+            .chars()
+            .flat_map(char::to_lowercase)
+            .for_each(|ch| lower.push(ch));
+        lower.as_str()
+    } else {
+        piece
     }
 }

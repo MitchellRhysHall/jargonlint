@@ -20,7 +20,7 @@ const LABELS: [&str; 9] = [
     "value_name",
 ];
 const PATHS: [&str; 2] = ["include", "include_str"];
-const TEMPLATES: [&str; 5] = ["error", "format_args", "warn", "write", "writeln"];
+const TEMPLATES: [&str; 6] = ["error", "format_args", "info", "warn", "write", "writeln"];
 
 fn ident_is(tree: Option<&TokenTree>, names: &[&str]) -> bool {
     matches!(tree, Some(TokenTree::Ident(ident)) if names.iter().any(|name| ident == name))

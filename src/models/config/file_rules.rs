@@ -12,4 +12,5 @@ pub struct FileRules {
     pub skip: Str,
     pub stdin: Str,
     pub stdout: Str,
+    pub words: Str,
 }

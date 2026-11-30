@@ -12,6 +12,10 @@ impl FileRepo {
         path.read_or_empty()
     }
 
+    pub(crate) fn save(source: Source) -> AppError<()> {
+        source.path.write(&source.text)
+    }
+
     pub(crate) fn walk(
         globs: Globs,
         files: &FileRules,

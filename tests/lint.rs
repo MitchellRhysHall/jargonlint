@@ -15,6 +15,7 @@ fn config(text: &str) -> jargonlint::AppError<Config> {
             text: Str::from(text),
         },
     )
+    .map(|(config, _)| config)
 }
 
 fn lint(prose: Option<Prose>, symbols: Set<char>, words: Set<Str>) -> Result<Lint> {
