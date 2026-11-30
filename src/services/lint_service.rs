@@ -1,5 +1,5 @@
 use crate::models::{
-    AppError, Builtin, Config, FileFindings, FilePath, Format, Globs, Input, Lint, LintRequest,
+    AppError, Builtin, Config, FileHits, FilePath, Format, Globs, Input, Lint, LintRequest,
     LintResponse, Log, Overrides, Prose, Report, Str,
 };
 use crate::repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo};
@@ -111,12 +111,12 @@ const fn exit(clean: bool) -> LintResponse {
     if clean {
         LintResponse::Clean
     } else {
-        LintResponse::Findings
+        LintResponse::Hits
     }
 }
 
 fn report(
-    files: &[FileFindings<'_>],
+    files: &[FileHits<'_>],
     format: Format,
     output: Option<FilePath>,
     stdout: FilePath,
@@ -150,7 +150,7 @@ fn run(
         )?;
         let lint = build(config)?;
         let found = lint.check(source.path, &source.text);
-        if !found.findings.is_empty() {
+        if !found.hits.is_empty() {
             files.push(found);
         }
         return Ok(exit(report(&files, format, output, stdout)?));
@@ -169,7 +169,7 @@ fn run(
             }
         };
         let found = lint.check(source.path, &source.text);
-        if !found.findings.is_empty() {
+        if !found.hits.is_empty() {
             files.push(found);
         }
     }

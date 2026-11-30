@@ -1,8 +1,8 @@
 mod dictionary;
-mod file_findings;
+mod file_hits;
 mod file_path;
-mod finding;
 mod globs;
+mod hit;
 mod lint;
 mod log;
 mod num;
@@ -19,10 +19,10 @@ mod str_buf;
 mod tally;
 
 pub use dictionary::Dictionary;
-pub use file_findings::FileFindings;
+pub use file_hits::FileHits;
 pub use file_path::FilePath;
-pub use finding::Finding;
 pub use globs::Globs;
+pub use hit::Hit;
 pub use lint::Lint;
 pub use log::Log;
 pub use num::Num;

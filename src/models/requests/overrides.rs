@@ -23,7 +23,7 @@ pub struct Overrides {
     #[arg(
         long,
         value_name = "COUNT",
-        help = "Formulas over the grade that make a finding"
+        help = "Formulas over the grade that make a hit"
     )]
     pub threshold: Option<usize>,
 }

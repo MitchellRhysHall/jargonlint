@@ -3,5 +3,5 @@ pub enum LintResponse {
     Broken,
     Clean,
     Failed(u8),
-    Findings,
+    Hits,
 }

@@ -17,8 +17,8 @@ use std::process::{ExitCode, Termination};
 use std::string::FromUtf8Error;
 
 use crate::models::{
-    AppError, Cause, FileFindings, FilePath, Finding, Format, LintResponse, Log, Num, Problem,
-    Report, RunError, Set, Source, Str, StrBuf, Tally,
+    AppError, Cause, FileHits, FilePath, Format, Hit, LintResponse, Log, Num, Problem, Report,
+    RunError, Set, Source, Str, StrBuf, Tally,
 };
 
 impl Display for Cause {
@@ -33,10 +33,10 @@ impl Error for Cause {
     }
 }
 
-impl<'lint> FileFindings<'lint> {
-    pub fn new(path: FilePath, mut findings: Vec<Finding<'lint>>) -> Self {
-        findings.sort();
-        Self { path, findings }
+impl<'lint> FileHits<'lint> {
+    pub fn new(path: FilePath, mut hits: Vec<Hit<'lint>>) -> Self {
+        hits.sort();
+        Self { path, hits }
     }
 }
 
@@ -124,7 +124,7 @@ impl Termination for LintResponse {
     fn report(self) -> ExitCode {
         match self {
             Self::Clean => ExitCode::SUCCESS,
-            Self::Broken | Self::Findings => ExitCode::FAILURE,
+            Self::Broken | Self::Hits => ExitCode::FAILURE,
             Self::Failed(code) => ExitCode::from(code),
         }
     }
@@ -290,7 +290,7 @@ impl Display for Report<'_> {
         let all = self
             .files
             .iter()
-            .flat_map(|file| file.findings.iter().map(move |found| (&file.path, found)));
+            .flat_map(|file| file.hits.iter().map(move |found| (&file.path, found)));
         match self.format {
             Format::Compact => {
                 for (path, found) in all {
@@ -304,11 +304,11 @@ impl Display for Report<'_> {
             Format::Stylish => {
                 for file in self.files {
                     let mut width = usize::MIN;
-                    for found in &file.findings {
+                    for found in &file.hits {
                         width = width.max(place(found)?);
                     }
                     writeln!(f, "{}", file.path)?;
-                    for found in &file.findings {
+                    for found in &file.hits {
                         let pad = width - place(found)?;
                         writeln!(
                             f,
@@ -321,7 +321,7 @@ impl Display for Report<'_> {
                     }
                     writeln!(f)?;
                 }
-                let count: usize = self.files.iter().map(|file| file.findings.len()).sum();
+                let count: usize = self.files.iter().map(|file| file.hits.len()).sum();
                 if count == NonZeroUsize::MIN.get() {
                     writeln!(f, "1 problem")?;
                 }
@@ -540,7 +540,7 @@ impl Display for Tally<'_> {
     }
 }
 
-fn place(found: &Finding<'_>) -> Result<usize, fmt::Error> {
+fn place(found: &Hit<'_>) -> Result<usize, fmt::Error> {
     let mut text = StrBuf::new();
     write!(text, "{}:{}", found.line, found.col)?;
     Ok(text.as_str().len())

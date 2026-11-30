@@ -9,7 +9,7 @@ pub enum RunError {
     Builtin { source: Cause },
     #[error("cannot parse {path}")]
     Config { path: FilePath, source: Cause },
-    #[error("{path} sets rules.exit_failed to {code}, which clean or findings use")]
+    #[error("{path} sets rules.exit_failed to {code}, which clean or hits use")]
     ExitFailed { path: FilePath, code: u8 },
     #[error("settings have invalid values")]
     Invalid { source: Cause },

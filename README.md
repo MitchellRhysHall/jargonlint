@@ -12,7 +12,7 @@ It lints this repo in 9 ms.
 ## How it works
 
 List the words you allow in `jargonlint.toml`. Any other word of four or more
-letters is a finding.
+letters is a hit.
 
 Five formulas each give a sentence of prose a US school grade, and the
 sentence fails when three of them put it over 9. Sentences with fewer than
@@ -43,7 +43,7 @@ jargonlint --stdin [--stdin-filename PATH] < file.md
 | `--stdin` | Lint text from stdin |
 | `--stdin-filename PATH` | Name for stdin text in the report |
 
-Exit code 0 means clean, 1 means findings, and 2 means a config, read or
+Exit code 0 means clean, 1 means hits, and 2 means a config, read or
 write error. A value out of range is a config error: the message says
 "settings have invalid values" and names each bad key.
 
@@ -90,7 +90,7 @@ In `[rules]`, `scale` must be at least 1, `formulas.smog_sample` at least 0,
 `syllables.vowels` and `text.sentence_ends` must not be empty.
 
 With no `jargonlint.toml`, the defaults apply and every word of four or more
-letters is a finding.
+letters is a hit.
 
 ### Text patterns
 
@@ -99,7 +99,7 @@ Markdown. Set new ones in `jargonlint.toml` to grade other file types.
 
 | Key | Use |
 | --- | --- |
-| `hide` | Text to drop before finding sentences, in order |
+| `hide` | Text to drop before text is split into sentences, in order |
 | `markup` | Text to drop from each line; text in `()` is kept |
 | `heading` | A line that is its own paragraph |
 | `starts` | A line that starts a new paragraph |

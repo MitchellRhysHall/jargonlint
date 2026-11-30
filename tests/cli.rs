@@ -54,8 +54,8 @@ fn run(dir: &Path, args: &[&str], stdin: &[u8]) -> Result<Output> {
 }
 
 #[gtest]
-fn clean_exits_zero_and_findings_exit_one() -> Result<()> {
-    let dir = folder("findings", CONFIG)?;
+fn clean_exits_zero_and_hits_exit_one() -> Result<()> {
+    let dir = folder("hits", CONFIG)?;
     fs::write(dir.join("a.md"), "word\n").or_fail()?;
     verify_that!(lint_folder(&dir)?.status.code(), some(eq(0)))?;
     fs::write(dir.join("b.md"), "unknown\n").or_fail()?;
