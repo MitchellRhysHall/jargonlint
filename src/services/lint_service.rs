@@ -1,6 +1,6 @@
 use crate::models::{
-    AppError, Builtin, Config, FileHits, FilePath, Format, Globs, Input, Lint, LintRequest,
-    LintResponse, Log, Overrides, Prose, Report, Str,
+    AppError, Builtin, Config, FileHits, FilePath, Format, Globs, GradeRules, Input, Lint,
+    LintRequest, LintResponse, Log, Overrides, Report, Str,
 };
 use crate::repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo};
 
@@ -70,10 +70,10 @@ const fn apply(config: &mut Config, overrides: Overrides) {
 pub(crate) fn build(config: Config) -> AppError<Lint> {
     let readability = config.readability;
     let rules = config.rules;
-    let prose = if readability.files.is_empty() {
+    let grade_rules = if readability.files.is_empty() {
         None
     } else {
-        Some(Prose {
+        Some(GradeRules {
             files: Globs::new(&rules.files, &readability.files, &[])?,
             grade: readability.grade,
             min_words: readability.min_words,
@@ -83,7 +83,7 @@ pub(crate) fn build(config: Config) -> AppError<Lint> {
     Ok(Lint {
         dictionary: SyllableRepo::dictionary(),
         min_word_length: config.min_word_length,
-        prose,
+        grade_rules,
         rules,
         snippet_chars: config.snippet_chars,
         symbols: config.symbols.into_iter().collect(),

@@ -2,11 +2,12 @@ use core::hint::black_box;
 
 use criterion::{Criterion, criterion_group, criterion_main};
 use jargonlint::{
-    FilePath, Globs, Lint, Num, Prose, ReadingLevel, Sentence, Set, SettingsRepo, Str, SyllableRepo,
+    FilePath, Globs, GradeRules, Lint, Num, ReadingLevel, Sentence, Set, SettingsRepo, Str,
+    SyllableRepo,
 };
 
 const CODE: &str = include_str!("../src/lib.rs");
-const PROSE: &str = include_str!("../README.md");
+const README: &str = include_str!("../README.md");
 
 fn bench(criterion: &mut Criterion) {
     let Ok(rules) = SettingsRepo::rules() else {
@@ -16,9 +17,9 @@ fn bench(criterion: &mut Criterion) {
     let mut lint = Lint {
         dictionary,
         min_word_length: 4,
-        prose: Globs::new(&rules.files, &[Str::from("*.md")], &[])
+        grade_rules: Globs::new(&rules.files, &[Str::from("*.md")], &[])
             .ok()
-            .map(|files| Prose {
+            .map(|files| GradeRules {
                 files,
                 grade: Num::from(9),
                 min_words: 5,
@@ -29,7 +30,7 @@ fn bench(criterion: &mut Criterion) {
         symbols: Set::new(),
         words: Set::new(),
     };
-    lint.words = [CODE, PROSE]
+    lint.words = [CODE, README]
         .iter()
         .flat_map(|text| text.lines())
         .flat_map(|line| lint.rules.text.words(line))
@@ -39,11 +40,11 @@ fn bench(criterion: &mut Criterion) {
         .bench_function("check code", |bencher| {
             bencher.iter(|| lint.check(FilePath::from("lib.rs"), black_box(CODE)));
         })
-        .bench_function("check prose", |bencher| {
-            bencher.iter(|| lint.check(FilePath::from("README.md"), black_box(PROSE)));
+        .bench_function("check readme", |bencher| {
+            bencher.iter(|| lint.check(FilePath::from("README.md"), black_box(README)));
         })
         .bench_function("sentences", |bencher| {
-            bencher.iter(|| Sentence::parse(black_box(PROSE), &lint.rules.text));
+            bencher.iter(|| Sentence::parse(black_box(README), &lint.rules.text));
         })
         .bench_function("grades", |bencher| {
             bencher.iter(|| {

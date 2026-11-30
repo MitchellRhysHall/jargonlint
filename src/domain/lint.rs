@@ -28,16 +28,19 @@ impl Lint {
                 }
             }
         }
-        if let Some(prose) = &self.prose
-            && prose.files.matches(&path)
+        if let Some(grade_rules) = &self.grade_rules
+            && grade_rules.files.matches(&path)
         {
             for sentence in Sentence::parse(text, rules) {
-                if sentence.text.split_whitespace().count() < prose.min_words {
+                if sentence.text.split_whitespace().count() < grade_rules.min_words {
                     continue;
                 }
                 let grades = ReadingLevel::grades(&sentence.text, self.dictionary, &self.rules);
-                let over = grades.iter().filter(|grade| **grade > prose.grade).count();
-                if over >= prose.threshold {
+                let over = grades
+                    .iter()
+                    .filter(|grade| **grade > grade_rules.grade)
+                    .count();
+                if over >= grade_rules.threshold {
                     let formulas = grades.len();
                     let mean = (grades.into_iter().sum::<Num>() / Num::from(formulas))
                         .round(&self.rules.scale);
@@ -48,7 +51,7 @@ impl Lint {
                             mean,
                             over,
                             formulas,
-                            limit: &prose.grade,
+                            limit: &grade_rules.grade,
                             sentence: Str::snippet(
                                 &sentence.text,
                                 self.snippet_chars,

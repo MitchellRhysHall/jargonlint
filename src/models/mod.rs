@@ -14,6 +14,6 @@ pub use errors::{AppError, Cause, RunError};
 pub use requests::{InitRequest, Input, LintRequest, Overrides, PruneRequest};
 pub use responses::LintResponse;
 pub use structs::{
-    Dictionary, FileHits, FilePath, Globs, Hit, Lint, Log, Num, Paragraph, Pattern, Prose,
+    Dictionary, FileHits, FilePath, Globs, GradeRules, Hit, Lint, Log, Num, Paragraph, Pattern,
     ReadingLevel, Report, Sentence, Set, Source, Str, StrBuf, Tally,
 };
