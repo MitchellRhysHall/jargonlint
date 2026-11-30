@@ -50,7 +50,7 @@ write error. A value out of range is a config error: the message says
 ### Prune
 
 ```sh
-jargonlint prune [--max-count COUNT] [--longer-than LENGTH] [-c PATH] [PATH...]
+jargonlint prune [--max-count COUNT] [--longer-than LENGTH] [--more-syllables-than COUNT] [-c PATH] [PATH...]
 ```
 
 `prune` counts each use of each allowed word in the files it would lint.
@@ -60,8 +60,10 @@ used `COUNT` times or fewer from the `words` list in the config. The default
 then run `jargonlint` to find the places that still use them.
 
 Pass `--longer-than LENGTH` to drop each word with more than `LENGTH`
-characters, used or not. With both flags, it drops only the words that match
-both.
+characters, used or not. Pass `--more-syllables-than COUNT` to drop each word
+with more than `COUNT` syllables, used or not. Fog and SMOG count a word as
+hard at 3 syllables, so `2` drops each hard word. With more than one flag, it drops only
+the words that match all of them.
 
 The list in the config does not count. To lint a folder named `prune`, pass
 it as `./prune`.

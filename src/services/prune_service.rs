@@ -1,5 +1,6 @@
 use crate::models::{
-    AppError, Builtin, Config, FilePath, Input, LintResponse, Log, PruneRequest, Source, Tally,
+    AppError, Builtin, Config, FilePath, Input, LintResponse, Log, PruneRequest, ReadingLevel,
+    Source, Tally,
 };
 use crate::repos::{ConsoleRepo, FileRepo, SettingsRepo};
 use crate::services::lint_service::{build, walk};
@@ -20,6 +21,7 @@ impl PruneService {
             mut input,
             max_count,
             longer_than,
+            more_syllables_than,
         } = request;
         let (config, user) = match config(&mut input, &builtin) {
             Ok(loaded) => loaded,
@@ -29,7 +31,14 @@ impl PruneService {
             }
         };
         let failed = config.rules.exit_failed;
-        match run(input, max_count, longer_than, user, config) {
+        match run(
+            input,
+            max_count,
+            longer_than,
+            more_syllables_than,
+            user,
+            config,
+        ) {
             Ok(()) => LintResponse::Clean,
             Err(error) => {
                 Log::failed(&error);
@@ -53,6 +62,7 @@ fn run(
     input: Input,
     max_count: Option<usize>,
     longer_than: Option<usize>,
+    more_syllables_than: Option<usize>,
     user: Source,
     config: Config,
 ) -> AppError<()> {
@@ -77,7 +87,10 @@ fn run(
         lint.tally(&source.text, &mut tally);
     }
     ConsoleRepo::tally(stdout, &tally)?;
-    let (pruned, removed) = user.prune(&lint.rules, &tally.matching(max_count, longer_than))?;
+    let drop = tally.matching(max_count, longer_than, more_syllables_than, |word| {
+        ReadingLevel::syllables(word, lint.dictionary, &lint.rules.syllables)
+    });
+    let (pruned, removed) = user.prune(&lint.rules, &drop)?;
     Log::pruned(removed, &pruned.path);
     FileRepo::save(pruned)
 }
