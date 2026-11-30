@@ -92,5 +92,8 @@ jobs:
       - name: Tests
         run: cargo test --locked
 
+      - name: Property tests (deep)
+        run: PROPTEST_CASES=20000 cargo test --locked --release --test properties
+
       - name: Lint own repo
         run: cargo run --locked --release

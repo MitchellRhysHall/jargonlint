@@ -48,3 +48,7 @@ exemptions:
 # Refuse string, number and char literals in src
 literals:
     cargo test --test literals
+
+# Property tests with many cases
+fuzz cases="20000":
+    PROPTEST_CASES={{cases}} cargo test --locked --release --test properties
