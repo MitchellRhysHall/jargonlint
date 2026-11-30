@@ -142,3 +142,14 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
         run: gh api -X PATCH "repos/${GITHUB_REPOSITORY}/git/refs/heads/stable" -f sha="${GITHUB_SHA}" -F force=false
+
+      - name: Attach the plugin ZIP to the GitHub release
+        if: steps.creds.outputs.enabled == '1' && steps.release-plz.outputs.releases_created == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          RELEASES: ${{ steps.release-plz.outputs.releases }}
+        run: |
+          tag="$(jq -r '.[0].tag' <<<"${RELEASES}")"
+          zip="${RUNNER_TEMP}/jargonlint-plugin-${tag}.zip"
+          git archive --format=zip -o "${zip}" HEAD plugin.json .claude-plugin skills README.md LICENSE
+          gh release upload "${tag}" "${zip}"
