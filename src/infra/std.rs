@@ -74,6 +74,11 @@ impl FilePath {
         }
     }
 
+    pub fn ends_in(&self, ends: &[Str]) -> bool {
+        let path = self.0.as_os_str().as_encoded_bytes();
+        ends.iter().any(|end| path.ends_with(end.as_bytes()))
+    }
+
     pub(crate) fn read(self) -> AppError<Source> {
         let read = fs::read(&self.0);
         self.decode(read)
@@ -351,6 +356,34 @@ impl Display for Report<'_> {
                 }
                 if count > NonZeroUsize::MIN.get() {
                     writeln!(f, "{count} problems")?;
+                }
+            }
+            Format::Words => {
+                let mut words: HashMap<&Str, (usize, UseKind, &FilePath, usize)> = HashMap::new();
+                let mut rest = Vec::new();
+                for (path, found) in all {
+                    let (Problem::UnknownWord { word, kind } | Problem::Use { word, kind }) =
+                        &found.problem
+                    else {
+                        rest.push((path, found));
+                        continue;
+                    };
+                    let entry =
+                        words
+                            .entry(word)
+                            .or_insert((usize::MIN, UseKind::Text, path, found.line));
+                    entry.0 += NonZeroUsize::MIN.get();
+                    if *kind == UseKind::Name {
+                        entry.1 = UseKind::Name;
+                    }
+                }
+                let mut words: Vec<_> = words.into_iter().collect();
+                words.sort_by(|left, right| right.1.0.cmp(&left.1.0).then(left.0.cmp(right.0)));
+                for (word, (count, kind, path, line)) in words {
+                    writeln!(f, "{count} {word} {kind} {path}:{line}")?;
+                }
+                for (path, found) in rest {
+                    writeln!(f, "{path}:{}:{}: {}", found.line, found.col, found.problem)?;
                 }
             }
             Format::Unix => {

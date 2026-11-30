@@ -142,7 +142,7 @@ allowed = [
     "complexity", "components", "concat", "constraints", "controllers", "convert",
     "copied", "copy", "crates", "created", "cuts", "dead", "description", "development",
     "dict", "digit", "disagree", "disallowed", "doctest", "domain", "don't", "done",
-    "duplicate", "edition", "effects", "enable", "encode", "endian", "english", "euclid",
+    "duplicate", "edition", "effects", "enable", "encode", "encoded", "endian", "english", "euclid",
     "example", "excessive", "exhaustive", "extension", "extern", "extraordinarily",
     "fast", "fill", "finds", "fixed", "fixme", "flags", "flesch", "folders", "forbid",
     "foreign", "form", "formats", "formatted", "front", "gate", "generate", "generator",

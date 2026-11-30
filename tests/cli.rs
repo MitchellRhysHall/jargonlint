@@ -350,6 +350,14 @@ fn prune_uses_lists_each_use_of_dropped_words() -> Result<()> {
 ",
     )
     .or_fail()?;
+    let words = prune(
+        &dir,
+        &["--dry-run", "--uses", "-f", "words", "--max-count", "1"],
+    )?;
+    verify_that!(
+        Str::from_utf8(words.stdout).or_fail()?.as_ref(),
+        contains_substring("1 rare text ")
+    )?;
     let output = prune(&dir, &["--uses", "-f", "unix", "--max-count", "1"])?;
     verify_that!(output.status.code(), some(eq(0)))?;
     let stdout = Str::from_utf8(output.stdout).or_fail()?;

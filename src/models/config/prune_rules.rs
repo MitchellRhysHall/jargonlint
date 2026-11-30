@@ -12,4 +12,6 @@ pub struct PruneRules {
     pub string_mark: char,
     #[garde(length(min = 1))]
     pub suffixes: Vec<Str>,
+    #[garde(skip)]
+    pub text_ends: Vec<Str>,
 }

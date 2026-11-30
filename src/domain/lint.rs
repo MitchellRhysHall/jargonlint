@@ -119,9 +119,11 @@ impl Lint {
     }
 
     fn markdown(&self, path: &FilePath) -> bool {
-        self.grade_rules
-            .as_ref()
-            .is_some_and(|grade_rules| grade_rules.include.matches(path))
+        path.ends_in(&self.rules.prune.text_ends)
+            || self
+                .grade_rules
+                .as_ref()
+                .is_some_and(|grade_rules| grade_rules.include.matches(path))
     }
 
     pub fn names(&self, path: &FilePath, text: &str, tally: &mut Tally<'_>) {

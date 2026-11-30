@@ -6,5 +6,6 @@ use serde::Deserialize;
 pub enum Format {
     Compact,
     Stylish,
+    Words,
     Unix,
 }

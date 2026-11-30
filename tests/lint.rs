@@ -81,7 +81,7 @@ fn words_over_max_length_are_skipped() -> Result<()> {
         problems,
         eq(&vec![Problem::UnknownWord {
             word: Str::from("syllable"),
-            kind: UseKind::Name,
+            kind: UseKind::Text,
         }])
     )
 }
@@ -178,6 +178,50 @@ fn report_formats() -> Result<()> {
         eq("a.md:1:2: unknown word \"first\" (name)\na.md:10:3: symbol '\u{e9}' not allowed\n")
     )?;
     verify_that!(report(&[], Format::Stylish)?, eq(""))
+}
+
+#[gtest]
+fn words_format_lists_most_used_first() -> Result<()> {
+    let hit = |line: usize, word: &str, kind: UseKind| Hit {
+        line,
+        col: 1,
+        problem: Problem::UnknownWord {
+            word: Str::from(word),
+            kind,
+        },
+    };
+    let files = [
+        FileHits::new(
+            FilePath::from("a.md"),
+            vec![
+                hit(2, "used", UseKind::Text),
+                hit(3, "rare", UseKind::Text),
+                Hit {
+                    line: 4,
+                    col: 5,
+                    problem: Problem::Symbol('\u{e9}'),
+                },
+            ],
+        ),
+        FileHits::new(
+            FilePath::from("b.rs"),
+            vec![
+                hit(1, "used", UseKind::Name),
+                Hit {
+                    line: 7,
+                    col: 1,
+                    problem: Problem::Use {
+                        word: Str::from("used"),
+                        kind: UseKind::Text,
+                    },
+                },
+            ],
+        ),
+    ];
+    verify_that!(
+        report(&files, Format::Words)?,
+        eq("3 used name a.md:2\n1 rare text a.md:3\na.md:4:5: symbol '\u{e9}' not allowed\n")
+    )
 }
 
 #[gtest]
@@ -376,7 +420,7 @@ fn symbols_outside_list_are_hits() -> Result<()> {
     let found = lint.check(FilePath::from("a.md"), "caf\u{e9}\u{2026} na\u{ef}ve");
     verify_that!(
         report(&[found], Format::Unix)?,
-        eq("a.md:1:7: unknown word \"na\u{ef}ve\" (name)\na.md:1:9: symbol '\u{ef}' not allowed\n")
+        eq("a.md:1:7: unknown word \"na\u{ef}ve\" (text)\na.md:1:9: symbol '\u{ef}' not allowed\n")
     )
 }
 
@@ -501,16 +545,7 @@ fn exit_failed_must_not_shadow_clean_or_hits() -> Result<()> {
 
 #[gtest]
 fn unknown_words_say_name_or_text() -> Result<()> {
-    let lint = lint(
-        Some(GradeRules {
-            include: Globs::new(&rules()?.files, &[Str::from("*.md")], &[]).or_fail()?,
-            max_grade: Num::from(100),
-            skip_sentences_shorter_than: 5,
-            formulas_over_grade: 5,
-        }),
-        Set::new(),
-        Set::new(),
-    )?;
+    let lint = lint(None, Set::new(), Set::new())?;
     let uses = |path: &str, text: &str| -> Vec<UseKind> {
         lint.check(FilePath::from(path), text)
             .hits
