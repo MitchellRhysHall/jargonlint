@@ -23,6 +23,8 @@ fn bench(criterion: &mut Criterion) {
             .map(|include| GradeRules {
                 include,
                 max_grade: Num::from(9),
+                max_nots: 0,
+                max_words: 0,
                 skip_sentences_shorter_than: 5,
                 formulas_over_grade: 3,
             }),

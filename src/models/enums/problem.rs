@@ -9,6 +9,16 @@ pub enum Problem<'lint> {
         limit: &'lint Num,
         sentence: Str,
     },
+    Long {
+        words: usize,
+        limit: usize,
+        sentence: Str,
+    },
+    Nots {
+        count: usize,
+        limit: usize,
+        sentence: Str,
+    },
     Symbol(char),
     UnknownWord {
         word: Str,

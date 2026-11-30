@@ -26,6 +26,8 @@ pub struct TextRules {
     pub markup: Vec<Pattern>,
     #[garde(skip)]
     pub newline: char,
+    #[garde(skip)]
+    pub nots: Pattern,
     #[garde(length(min = 1))]
     pub sentence_ends: Str,
     #[garde(skip)]

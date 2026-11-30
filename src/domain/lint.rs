@@ -42,10 +42,34 @@ impl Lint {
             && grade_rules.include.matches(&path)
         {
             for sentence in Sentence::parse(text, rules) {
-                if sentence.text.split_whitespace().count()
-                    < grade_rules.skip_sentences_shorter_than
-                {
+                let words = sentence.text.split_whitespace().count();
+                if words < grade_rules.skip_sentences_shorter_than {
                     continue;
+                }
+                let snippet =
+                    || Str::snippet(&sentence.text, self.cut_quotes_longer_than, rules.ellipsis);
+                if grade_rules.max_words > usize::MIN && words > grade_rules.max_words {
+                    hits.push(Hit {
+                        line: sentence.line,
+                        col: rules.first_col,
+                        problem: Problem::Long {
+                            words,
+                            limit: grade_rules.max_words,
+                            sentence: snippet(),
+                        },
+                    });
+                }
+                let count = rules.nots.find_iter(&sentence.text).count();
+                if grade_rules.max_nots > usize::MIN && count > grade_rules.max_nots {
+                    hits.push(Hit {
+                        line: sentence.line,
+                        col: rules.first_col,
+                        problem: Problem::Nots {
+                            count,
+                            limit: grade_rules.max_nots,
+                            sentence: snippet(),
+                        },
+                    });
                 }
                 let grades = ReadingLevel::grades(&sentence.text, self.dictionary, &self.rules);
                 let over = grades
@@ -64,11 +88,7 @@ impl Lint {
                             over,
                             formulas,
                             limit: &grade_rules.max_grade,
-                            sentence: Str::snippet(
-                                &sentence.text,
-                                self.cut_quotes_longer_than,
-                                rules.ellipsis,
-                            ),
+                            sentence: snippet(),
                         },
                     });
                 }

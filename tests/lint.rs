@@ -92,6 +92,8 @@ fn hard_sentences_fail_and_short_ones_are_skipped() -> Result<()> {
         Some(GradeRules {
             include: Globs::new(&rules()?.files, &[Str::from("*.md")], &[]).or_fail()?,
             max_grade: Num::from(8),
+            max_nots: 0,
+            max_words: 0,
             skip_sentences_shorter_than: 5,
             formulas_over_grade: 3,
         }),
@@ -253,6 +255,8 @@ fn grade_hits_cut_long_sentences() -> Result<()> {
         Some(GradeRules {
             include: Globs::new(&rules()?.files, &[Str::from("*.md")], &[]).or_fail()?,
             max_grade: Num::from(9),
+            max_nots: 0,
+            max_words: 0,
             skip_sentences_shorter_than: 5,
             formulas_over_grade: 0,
         }),
@@ -568,4 +572,36 @@ fn unknown_words_say_name_or_text() -> Result<()> {
         uses("a.rs", "code \"text\" // note"),
         eq(&vec![UseKind::Name, UseKind::Text, UseKind::Text])
     )
+}
+
+#[gtest]
+fn long_sentences_and_nots_are_hits() -> Result<()> {
+    let grade_rules = |max_words: usize, max_nots: usize| -> Result<GradeRules> {
+        Ok(GradeRules {
+            include: Globs::new(&rules()?.files, &[Str::from("*.md")], &[]).or_fail()?,
+            max_grade: Num::from(100),
+            max_nots,
+            max_words,
+            skip_sentences_shorter_than: 1,
+            formulas_over_grade: 5,
+        })
+    };
+    let text = "Don't run it if you cannot build it, not here.\n";
+    let problems = |max_words: usize, max_nots: usize| -> Result<Str> {
+        let mut lint = lint(
+            Some(grade_rules(max_words, max_nots)?),
+            Set::new(),
+            Set::new(),
+        )?;
+        lint.skip_words_shorter_than = 100;
+        report(&[lint.check(FilePath::from("a.md"), text)], Format::Unix)
+    };
+    verify_that!(
+        problems(5, 1)?,
+        eq(
+            "a.md:1:1: too long (10/5 words): \"Don't run it if you cannot build it, not here.\"\na.md:1:1: 3 nots (max 1): \"Don't run it if you cannot build it, not here.\"\n"
+        )
+    )?;
+    verify_that!(problems(10, 3)?, eq(""))?;
+    verify_that!(problems(0, 0)?, eq(""))
 }

@@ -307,6 +307,16 @@ impl Display for Problem<'_> {
                 f,
                 "grade {mean:.1} ({over}/{formulas} formulas over {limit}): \"{sentence}\""
             ),
+            Self::Long {
+                words,
+                limit,
+                sentence,
+            } => write!(f, "too long ({words}/{limit} words): \"{sentence}\""),
+            Self::Nots {
+                count,
+                limit,
+                sentence,
+            } => write!(f, "{count} nots (max {limit}): \"{sentence}\""),
             Self::Symbol(symbol) => write!(f, "symbol '{symbol}' not allowed"),
             Self::UnknownWord { word, kind } => write!(f, "unknown word \"{word}\" ({kind})"),
             Self::Use { word, kind } => write!(f, "use of \"{word}\" ({kind})"),

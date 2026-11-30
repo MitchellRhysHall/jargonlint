@@ -80,6 +80,8 @@ pub(crate) fn build(config: Config) -> AppError<Lint> {
         Some(GradeRules {
             include: Globs::new(&rules.files, &readability.include, &[])?,
             max_grade: readability.max_grade,
+            max_nots: readability.max_nots,
+            max_words: readability.max_words,
             skip_sentences_shorter_than: readability.skip_sentences_shorter_than,
             formulas_over_grade: readability.formulas_over_grade,
         })

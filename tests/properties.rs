@@ -224,6 +224,8 @@ fn grade_rules(rules: &Rules) -> Result<GradeRules> {
     Ok(GradeRules {
         include: Globs::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
         max_grade: Num::from(0),
+        max_nots: 0,
+        max_words: 0,
         skip_sentences_shorter_than: 1,
         formulas_over_grade: 0,
     })
@@ -861,6 +863,8 @@ fn valid_config_lints_without_panics_or_bad_grades() -> Result<()> {
                 grade_rules: Some(GradeRules {
                     include: Globs::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
                     max_grade: readability.max_grade,
+                    max_nots: readability.max_nots,
+                    max_words: readability.max_words,
                     skip_sentences_shorter_than: readability.skip_sentences_shorter_than,
                     formulas_over_grade: readability.formulas_over_grade,
                 }),

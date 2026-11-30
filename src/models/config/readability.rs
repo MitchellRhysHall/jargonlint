@@ -13,5 +13,9 @@ pub struct Readability {
     #[garde(skip)]
     pub max_grade: Num,
     #[garde(skip)]
+    pub max_nots: usize,
+    #[garde(skip)]
+    pub max_words: usize,
+    #[garde(skip)]
     pub skip_sentences_shorter_than: usize,
 }

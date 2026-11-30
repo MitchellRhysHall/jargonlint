@@ -5,5 +5,7 @@ pub struct GradeRules {
     pub formulas_over_grade: usize,
     pub include: Globs,
     pub max_grade: Num,
+    pub max_nots: usize,
+    pub max_words: usize,
     pub skip_sentences_shorter_than: usize,
 }
