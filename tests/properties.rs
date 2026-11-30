@@ -2,7 +2,7 @@ use core::fmt::Write as _;
 
 use googletest::prelude::*;
 use jargonlint::{
-    AppError, Config, FilePath, Globs, Hit, Lint, Num, Problem, Prose, ReadingLevel, Rules,
+    AppError, Config, FilePath, Globs, GradeRules, Hit, Lint, Num, Problem, ReadingLevel, Rules,
     RunError, Sentence, Set, SettingsRepo, Source, Str, StrBuf, SyllableRepo,
 };
 use proptest::collection::vec;
@@ -210,6 +210,15 @@ fn fields() -> Vec<Field> {
     ]
 }
 
+fn grade_rules(rules: &Rules) -> Result<GradeRules> {
+    Ok(GradeRules {
+        files: Globs::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
+        grade: Num::from(0),
+        min_words: 1,
+        threshold: 0,
+    })
+}
+
 fn grades_ok(hits: Vec<Hit<'_>>) -> Result<()> {
     for found in hits {
         if let Problem::Grade {
@@ -271,11 +280,11 @@ fn line() -> BoxedStrategy<Str> {
         .boxed()
 }
 
-fn lint(min_word_length: usize, words: Set<Str>, prose: Option<Prose>) -> Result<Lint> {
+fn lint(min_word_length: usize, words: Set<Str>, grade_rules: Option<GradeRules>) -> Result<Lint> {
     Ok(Lint {
         dictionary: SyllableRepo::dictionary(),
         min_word_length,
-        prose,
+        grade_rules,
         rules: SettingsRepo::rules().or_fail()?,
         snippet_chars: 60,
         symbols: Set::new(),
@@ -309,24 +318,6 @@ fn multi_line() -> BoxedStrategy<Str> {
         markdown().prop_map(|lines| joined(&lines, "\n")),
         markdown().prop_map(|lines| joined(&lines, "\r\n")),
     ]
-    .boxed()
-}
-
-fn prose(rules: &Rules) -> Result<Prose> {
-    Ok(Prose {
-        files: Globs::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
-        grade: Num::from(0),
-        min_words: 1,
-        threshold: 0,
-    })
-}
-
-fn prose_lines() -> BoxedStrategy<Vec<Str>> {
-    let word = "[a-z]{1,8}[.?!]?";
-    vec(
-        vec(word, 0..8_usize).prop_map(|words| joined(&words, " ")),
-        0..10_usize,
-    )
     .boxed()
 }
 
@@ -375,6 +366,15 @@ fn take(current: &mut StrBuf, start: usize, found: &mut Vec<(usize, Str)>) {
         found.push((start, Str::lowercase(current.as_str())));
         current.clear();
     }
+}
+
+fn text_lines() -> BoxedStrategy<Vec<Str>> {
+    let word = "[a-z]{1,8}[.?!]?";
+    vec(
+        vec(word, 0..8_usize).prop_map(|words| joined(&words, " ")),
+        0..10_usize,
+    )
+    .boxed()
 }
 
 fn tricky_char() -> BoxedStrategy<char> {
@@ -508,7 +508,7 @@ fn words_are_ordered_slices_at_their_columns() -> Result<()> {
 #[gtest]
 fn check_never_panics_and_grades_are_finite() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?;
-    let lint = lint(1, Set::new(), Some(prose(&rules)?))?;
+    let lint = lint(1, Set::new(), Some(grade_rules(&rules)?))?;
     TestRunner::new(config())
         .run(&multi_line(), |text| {
             grades_ok(lint.check(FilePath::from("a.md"), &text).hits)?;
@@ -521,7 +521,7 @@ fn check_never_panics_and_grades_are_finite() -> Result<()> {
 fn check_finds_lines_in_range() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?;
     let first = rules.text.first_line;
-    let lint = lint(1, Set::new(), Some(prose(&rules)?))?;
+    let lint = lint(1, Set::new(), Some(grade_rules(&rules)?))?;
     TestRunner::new(config())
         .run(&multi_line(), |text| {
             let count = text.lines().count();
@@ -629,10 +629,10 @@ fn sentences_are_trimmed_and_in_line_order() -> Result<()> {
 }
 
 #[gtest]
-fn sentences_keep_plain_prose_words() -> Result<()> {
+fn sentences_keep_plain_words() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?;
     TestRunner::new(config())
-        .run(&prose_lines(), |lines| {
+        .run(&text_lines(), |lines| {
             let text = joined(&lines, "\n");
             let sentences = Sentence::parse(&text, &rules.text);
             let found: Vec<&str> = sentences
@@ -833,7 +833,7 @@ fn valid_config_lints_without_panics_or_bad_grades() -> Result<()> {
             let lint = Lint {
                 dictionary: SyllableRepo::dictionary(),
                 min_word_length: merged.min_word_length,
-                prose: Some(Prose {
+                grade_rules: Some(GradeRules {
                     files: Globs::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
                     grade: readability.grade,
                     min_words: readability.min_words,

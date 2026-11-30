@@ -137,13 +137,13 @@ fn flush(lines: &mut Vec<(usize, Str)>, found: &mut Vec<Paragraph>, rules: &Text
         found.push(Paragraph(
             mem::take(lines)
                 .into_iter()
-                .map(|(line, text)| (line, prose(&text, rules)))
+                .map(|(line, text)| (line, one_line(&text, rules)))
                 .collect(),
         ));
     }
 }
 
-fn prose(text: &str, rules: &TextRules) -> Str {
+fn one_line(text: &str, rules: &TextRules) -> Str {
     let mut out = StrBuf::new();
     for word in text.split_whitespace() {
         if !out.is_empty() {

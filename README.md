@@ -3,8 +3,8 @@
 A fast linter of words, symbols and reading level for any text file.
 
 Language models love jargon. They fill code and docs with rare words and hard
-prose. jargonlint holds them to a fixed set of English words and a target
-grade. It fails the build when they stray.
+text. jargonlint holds them to a fixed set of English words and a target
+grade. It fails the build when they don't.
 
 It lints this repo in 9 ms.
 
@@ -13,7 +13,7 @@ It lints this repo in 9 ms.
 List the words you allow in `jargonlint.toml`. Any other word of four or more
 letters is a hit.
 
-Five formulas each give a sentence of prose a US school grade. A sentence
+Five formulas each give a sentence a US school grade. A sentence
 fails when three of them put it over 9. It skips sentences of four words or
 fewer.
 
@@ -109,7 +109,7 @@ letters is a hit. Run `jargonlint init` to start from a list of common words.
 
 ### Text patterns
 
-Regex patterns in `[rules.text]` find words and prose. The defaults fit
+Regex patterns in `[rules.text]` find words and text to grade. The defaults fit
 Markdown. Set new ones in `jargonlint.toml` to grade other files.
 
 | Key | Use |

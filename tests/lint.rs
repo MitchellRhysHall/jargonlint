@@ -3,7 +3,7 @@ use core::fmt::Write as _;
 
 use googletest::prelude::*;
 use jargonlint::{
-    Config, FileHits, FilePath, Format, Globs, Hit, Lint, Num, Problem, Prose, ReadingLevel,
+    Config, FileHits, FilePath, Format, Globs, GradeRules, Hit, Lint, Num, Problem, ReadingLevel,
     Report, Rules, RunError, Sentence, Set, SettingsRepo, Source, Str, StrBuf, SyllableRepo,
 };
 
@@ -18,12 +18,12 @@ fn config(text: &str) -> jargonlint::AppError<Config> {
     .map(|(config, _)| config)
 }
 
-fn lint(prose: Option<Prose>, symbols: Set<char>, words: Set<Str>) -> Result<Lint> {
+fn lint(grade_rules: Option<GradeRules>, symbols: Set<char>, words: Set<Str>) -> Result<Lint> {
     let rules = rules()?;
     Ok(Lint {
         dictionary: SyllableRepo::dictionary(),
         min_word_length: 4,
-        prose,
+        grade_rules,
         rules,
         snippet_chars: 60,
         symbols,
@@ -68,7 +68,7 @@ fn grades_match_hand_counts() -> Result<()> {
 #[gtest]
 fn hard_sentences_fail_and_short_ones_are_skipped() -> Result<()> {
     let mut lint = lint(
-        Some(Prose {
+        Some(GradeRules {
             files: Globs::new(&rules()?.files, &[Str::from("*.md")], &[]).or_fail()?,
             grade: Num::from(8),
             min_words: 5,
@@ -158,7 +158,7 @@ fn report_formats() -> Result<()> {
 
 #[gtest]
 fn sentences_skip_code_tables_and_front_matter() -> Result<()> {
-    let markdown = "---\ntitle: x\n---\n# Heading\n\nOne two. Three\nfour!\n\n```\nnot prose.\n```\n| a | b |\n|---|---|\n| 1 | 2 |\n\nUse `cargo run` and [the docs](https://example.com).\n";
+    let markdown = "---\ntitle: x\n---\n# Heading\n\nOne two. Three\nfour!\n\n```\nnot text.\n```\n| a | b |\n|---|---|\n| 1 | 2 |\n\nUse `cargo run` and [the docs](https://example.com).\n";
     let texts: Vec<(usize, Str)> = Sentence::parse(markdown, &rules()?.text)
         .into_iter()
         .map(|found| (found.line, found.text))
@@ -182,7 +182,7 @@ fn grade_hits_cut_long_sentences() -> Result<()> {
     (0..12).for_each(|_| expected.push_str("word "));
     expected.push_str("\u{2026}");
     let lint = lint(
-        Some(Prose {
+        Some(GradeRules {
             files: Globs::new(&rules()?.files, &[Str::from("*.md")], &[]).or_fail()?,
             grade: Num::from(9),
             min_words: 5,
@@ -250,14 +250,14 @@ fn sentences_need_a_letter() -> Result<()> {
 fn sentences_skip_markdown_edge_cases() -> Result<()> {
     let cases: [(&str, Vec<(usize, &str)>); 14] = [
         (
-            "Intro.\r\n\r\n```\r\nnot prose.\r\n```\r\n",
+            "Intro.\r\n\r\n```\r\nnot text.\r\n```\r\n",
             vec![(1, "Intro.")],
         ),
         (
             "1. Step\n\n   ```sh\n   cargo run.\n   ```\n",
             vec![(1, "Step")],
         ),
-        ("~~~\nnot prose.\n~~~\nAfter.\n", vec![(4, "After.")]),
+        ("~~~\nnot text.\n~~~\nAfter.\n", vec![(4, "After.")]),
         ("Text.\n\n```\nnot closed.\n", vec![(1, "Text.")]),
         (
             "Text.\n\n    one.\n\n    two.\nAfter.\n",
