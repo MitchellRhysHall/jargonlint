@@ -7,8 +7,11 @@ use crate::models::Str;
 pub struct FileRules {
     pub allowed: Str,
     pub config: Str,
+    pub files: Str,
+    pub include: Str,
     pub negate: char,
     pub paths: Vec<Str>,
+    pub readability: Str,
     pub root: Str,
     pub skip: Str,
     pub stdin: Str,

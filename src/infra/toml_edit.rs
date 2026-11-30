@@ -1,7 +1,7 @@
 use core::fmt::Write as _;
 use core::num::NonZeroUsize;
 
-use toml_edit::{Array, DocumentMut, Item, Value};
+use toml_edit::{Array, DocumentMut, Item, Table, Value};
 
 use crate::models::{AppError, Cause, FilePath, Rules, RunError, Set, Source, Str, StrBuf};
 
@@ -35,6 +35,10 @@ impl Source {
         array.set_trailing_comma(true);
         array.set_trailing(end.as_str());
         let count = array.len();
+        let include = defaults
+            .get_mut(&rules.files.files)
+            .and_then(|files| files.as_table_like_mut())
+            .and_then(|files| files.remove(&rules.files.include));
         let Some(Item::Table(mut table)) = defaults.remove(&rules.files.words) else {
             return Err(RunError::NoWords { path });
         };
@@ -43,6 +47,11 @@ impl Source {
         drop(table.insert(&rules.files.allowed, Item::Value(Value::Array(array))));
         let mut doc = DocumentMut::new();
         drop(doc.insert(&rules.files.words, Item::Table(table)));
+        if let Some(include) = include {
+            let mut readability = Table::new();
+            drop(readability.insert(&rules.files.include, include));
+            drop(doc.insert(&rules.files.readability, Item::Table(readability)));
+        }
         Ok((output(&doc, path)?, count))
     }
 

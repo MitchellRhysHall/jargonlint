@@ -16,8 +16,8 @@ three of them put it over 9. Sentences of four words or fewer get no grade.
 A sentence of more than 25 words is a hit, and so is a sentence with more than
 one "not". `don't` and `cannot` count as a not too.
 
-Only files that match `readability.include` get a grade. This repo sets it to
-`**/*.md`.
+Only files that match `readability.include` get the sentence checks. This
+repo sets it to `**/*.md`, and `jargonlint init` sets it to that too.
 
 ## Install
 
@@ -73,7 +73,8 @@ jargonlint init [-c PATH]
 
 `init` writes a config file with a `[words]` table. It holds the two skip
 settings, then an `allowed` list of the common English words that the files
-it lints use, one per line. If the file exists, it fails and leaves the file
+it lints use, one per line. It sets `readability.include` to the files it
+lints, so their sentences get checked. If the file exists, it fails and leaves the file
 as it was. If it fails to read a file, it writes nothing. Next, run `jargonlint`
 to find the other words you need.
 

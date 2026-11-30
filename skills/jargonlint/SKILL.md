@@ -16,8 +16,8 @@ Do each step in order. If the user names paths, pass them to each command.
 1. Run `jargonlint --version`. If it is not found, ask the user to run
    `cargo install jargonlint`, and end the run.
 2. If the repo has no `jargonlint.toml`, run `jargonlint init`. It writes
-   only the common words that some file uses. Say to the user that it wrote
-   the file.
+   only the common words that some file uses. It sets the sentence checks
+   to run on Markdown. Say to the user that it wrote the file.
 3. Run `jargonlint -f words`. Each line is the count, the word, `name` or
    `text`, and its first use. A `name` word can go on the list. List those
    for the user and ask which to put in `words.allowed`. Each other hit is

@@ -551,7 +551,7 @@ fn init_writes_only_the_base_words_in_use() -> Result<()> {
             .or_fail()?
             .as_ref(),
         eq(
-            "[words]\nskip_longer_than = 30\nskip_shorter_than = 4\nallowed = [\n    \"keep\",\n    \"the\",\n    \"words\",\n]\n"
+            "[words]\nskip_longer_than = 30\nskip_shorter_than = 4\nallowed = [\n    \"keep\",\n    \"the\",\n    \"words\",\n]\n\n[readability]\ninclude = [\"**/*.md\"]\n"
         )
     )?;
     verify_that!(lint_folder(&dir)?.status.code(), some(eq(1)))

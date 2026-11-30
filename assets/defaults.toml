@@ -30,8 +30,11 @@ rounding_scale = 1_000_000_000
 [rules.files]
 allowed = "allowed"
 config = "jargonlint.toml"
+files = "files"
+include = "include"
 negate = "!"
 paths = ["."]
+readability = "readability"
 root = "."
 skip = ".git"
 stdin = "<text>"
