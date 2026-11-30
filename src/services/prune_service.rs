@@ -19,6 +19,7 @@ impl PruneService {
         };
         let PruneRequest {
             mut input,
+            dry_run,
             filter,
             format,
             places,
@@ -31,7 +32,7 @@ impl PruneService {
             }
         };
         let failed = config.rules.exit_failed;
-        match run(input, &filter, format, places, user, config) {
+        match run(input, dry_run, &filter, format, places, user, config) {
             Ok(()) => LintResponse::Clean,
             Err(error) => {
                 Log::failed(&error);
@@ -53,6 +54,7 @@ fn config(input: &mut Input, builtin: &Builtin) -> AppError<(Config, Source)> {
 
 fn run(
     input: Input,
+    dry_run: bool,
     filter: &PruneFilter,
     format: Option<Format>,
     places: bool,
@@ -102,6 +104,10 @@ fn run(
         )?;
     }
     let (pruned, removed) = user.prune(&lint.rules, &drop)?;
+    if dry_run {
+        Log::to_prune(removed, &pruned.path);
+        return Ok(());
+    }
     Log::pruned(removed, &pruned.path);
     FileRepo::save(pruned)
 }

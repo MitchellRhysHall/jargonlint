@@ -353,6 +353,24 @@ fn prune_word_drops_only_that_word() -> Result<()> {
 }
 
 #[gtest]
+fn prune_dry_run_keeps_the_config() -> Result<()> {
+    let dir = folder("prune-dry", RARE)?;
+    fs::write(dir.join("a.md"), "used\n").or_fail()?;
+    let output = prune(&dir, &["--dry-run"])?;
+    verify_that!(output.status.code(), some(eq(0)))?;
+    verify_that!(
+        Str::from_utf8(output.stderr).or_fail()?.as_ref(),
+        contains_substring("2 words to prune")
+    )?;
+    verify_that!(
+        Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
+            .or_fail()?
+            .as_ref(),
+        eq(RARE)
+    )
+}
+
+#[gtest]
 fn prune_skips_the_config_words_list() -> Result<()> {
     let dir = folder(
         "prune-self",
