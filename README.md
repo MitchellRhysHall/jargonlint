@@ -96,6 +96,7 @@ Each key has a default in `assets/defaults.toml`. A key in
 | `readability.grade` | `9` | | `--grade` |
 | `readability.threshold` | `3` | 1 to 5 | `--threshold` |
 | `readability.min_words` | `5` | | `--min-words` |
+| `gitignore` | `true` | | |
 | `include` | `**/*.md` | | |
 | `readability.files` | none | | |
 | `exclude`, `symbols`, `words` | none | | |
@@ -103,6 +104,9 @@ Each key has a default in `assets/defaults.toml`. A key in
 In `[rules]`, `scale` must be at least 1, `formulas.smog_sample` at least 0,
 `formulas.polysyllable` and `syllables.least` at least 1, and
 `syllables.vowels` and `text.sentence_ends` must not be empty.
+
+With `gitignore = true`, files and folders that git ignores are skipped. Set
+it to `false` to lint them.
 
 With no `jargonlint.toml`, the defaults apply and each word of four or more
 letters is a hit. Run `jargonlint init` to start from a list of common words.
