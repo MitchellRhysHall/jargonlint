@@ -17,7 +17,7 @@ fn bench(criterion: &mut Criterion) {
     let mut lint = Lint {
         dictionary,
         min_word_length: 4,
-        max_word_length: None,
+        max_word_length: 30,
         grade_rules: Globs::new(&rules.files, &[Str::from("*.md")], &[])
             .ok()
             .map(|files| GradeRules {

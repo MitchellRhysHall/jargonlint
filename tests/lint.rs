@@ -23,7 +23,7 @@ fn lint(grade_rules: Option<GradeRules>, symbols: Set<char>, words: Set<Str>) ->
     Ok(Lint {
         dictionary: SyllableRepo::dictionary(),
         min_word_length: 4,
-        max_word_length: None,
+        max_word_length: 30,
         grade_rules,
         rules,
         snippet_chars: 60,
@@ -69,7 +69,7 @@ fn grades_match_hand_counts() -> Result<()> {
 #[gtest]
 fn words_over_max_length_are_skipped() -> Result<()> {
     let mut lint = lint(None, Set::new(), Set::new())?;
-    lint.max_word_length = Some(8);
+    lint.max_word_length = 8;
     let problems: Vec<Problem<'_>> = lint
         .check(FilePath::from("a.txt"), "syllable readability")
         .hits

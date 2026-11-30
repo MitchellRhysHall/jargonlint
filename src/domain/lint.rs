@@ -13,7 +13,7 @@ impl Lint {
                 let word = lowered(piece, &mut lower);
                 let length = word.chars().count();
                 if length >= self.min_word_length
-                    && self.max_word_length.is_none_or(|max| length <= max)
+                    && length <= self.max_word_length
                     && !self.words.contains(word)
                 {
                     hits.push(Hit {

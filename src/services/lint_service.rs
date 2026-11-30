@@ -64,7 +64,7 @@ const fn apply(config: &mut Config, overrides: Overrides) {
         config.min_word_length = min_word_length;
     }
     if let Some(max_word_length) = max_word_length {
-        config.max_word_length = Some(max_word_length);
+        config.max_word_length = max_word_length;
     }
     if let Some(snippet_chars) = snippet_chars {
         config.snippet_chars = snippet_chars;

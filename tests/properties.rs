@@ -161,7 +161,7 @@ fn fields() -> Vec<Field> {
             "max_word_length",
             (1..500_i64).prop_map(Value::Integer).boxed(),
             Just(Value::Integer(0)).boxed(),
-            |config| config.max_word_length.and_then(int),
+            |config| int(config.max_word_length),
         ),
         (
             "readability.threshold",
@@ -290,7 +290,7 @@ fn lint(min_word_length: usize, words: Set<Str>, grade_rules: Option<GradeRules>
     Ok(Lint {
         dictionary: SyllableRepo::dictionary(),
         min_word_length,
-        max_word_length: None,
+        max_word_length: 30,
         grade_rules,
         rules: SettingsRepo::rules().or_fail()?,
         snippet_chars: 60,
@@ -546,7 +546,7 @@ fn check_reports_stable_lowercase_words_of_min_length() -> Result<()> {
     let lints = (0..8_usize)
         .map(|min| {
             let mut lint = lint(min, Set::new(), None)?;
-            lint.max_word_length = Some(min + 3);
+            lint.max_word_length = min + 3;
             Ok(lint)
         })
         .collect::<Result<Vec<Lint>>>()?;
@@ -557,7 +557,7 @@ fn check_reports_stable_lowercase_words_of_min_length() -> Result<()> {
                 if let Problem::UnknownWord(word) = found.problem {
                     verify_that!(Str::lowercase(&word), eq(&word))?;
                     verify_that!(word.chars().count(), ge(lint.min_word_length))?;
-                    verify_that!(Some(word.chars().count()), le(lint.max_word_length))?;
+                    verify_that!(word.chars().count(), le(lint.max_word_length))?;
                 }
             }
             Ok(())

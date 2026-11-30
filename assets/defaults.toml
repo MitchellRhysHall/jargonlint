@@ -3,6 +3,7 @@ format = "stylish"
 gitignore = true
 include = ["**/*.md"]
 min_word_length = 4
+max_word_length = 30
 snippet_chars = 60
 symbols = []
 words = []
