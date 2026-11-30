@@ -47,11 +47,25 @@ impl Source {
         drop(table.insert(&rules.files.allowed, Item::Value(Value::Array(array))));
         let mut doc = DocumentMut::new();
         drop(doc.insert(&rules.files.words, Item::Table(table)));
+        let mut files = Table::new();
+        take(
+            &mut defaults,
+            &rules.files.files,
+            &rules.files.init_files,
+            &mut files,
+        );
+        drop(doc.insert(&rules.files.files, Item::Table(files)));
+        let mut readability = Table::new();
         if let Some(include) = include {
-            let mut readability = Table::new();
             drop(readability.insert(&rules.files.include, include));
-            drop(doc.insert(&rules.files.readability, Item::Table(readability)));
         }
+        take(
+            &mut defaults,
+            &rules.files.readability,
+            &rules.files.init_readability,
+            &mut readability,
+        );
+        drop(doc.insert(&rules.files.readability, Item::Table(readability)));
         Ok((output(&doc, path)?, count))
     }
 
@@ -122,4 +136,15 @@ fn retain(words: &mut Array, newline: char, drop: &Set<&str>) -> usize {
         }
     }
     removed
+}
+
+fn take(defaults: &mut DocumentMut, name: &str, names: &[Str], table: &mut Table) {
+    let Some(from) = defaults.get_mut(name).and_then(Item::as_table_like_mut) else {
+        return;
+    };
+    for key in names {
+        if let Some(item) = from.remove(key) {
+            drop(table.insert(key, item));
+        }
+    }
 }

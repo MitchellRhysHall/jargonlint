@@ -9,6 +9,8 @@ pub struct FileRules {
     pub config: Str,
     pub files: Str,
     pub include: Str,
+    pub init_files: Vec<Str>,
+    pub init_readability: Vec<Str>,
     pub negate: char,
     pub paths: Vec<Str>,
     pub readability: Str,

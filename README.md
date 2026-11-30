@@ -95,7 +95,9 @@ jargonlint init [-c PATH]
 `init` writes a config file with a `[words]` table. It holds the two skip
 settings, then an `allowed` list of the common English words that the files
 it lints use, one per line. It sets `readability.include` to the files it
-lints, so their sentences get checked. If the file exists, it fails and leaves the file
+lints, so their sentences get checked. It writes the three byte settings too
+(`files.skip_smaller_than_bytes`, `files.skip_larger_than_bytes` and
+`readability.max_file_bytes`) at 0, which is off. If the file exists, it fails and leaves the file
 as it was. If it fails to read a file, it writes nothing. Next, run `jargonlint`
 to find the other words you need.
 
