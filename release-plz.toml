@@ -3,3 +3,4 @@ git_tag_name = "v{{ version }}"
 pr_labels = ["release"]
 pr_name = "chore(release): v{{ version }}"
 release_always = false
+semver_check = false

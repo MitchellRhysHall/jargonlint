@@ -62,7 +62,7 @@ words = [
     "release", "remove", "removed", "replace", "repo", "report",
     "repos", "request", "response", "rest", "restarts", "result",
     "return", "right", "rules", "rust",
-    "section", "seen", "self",
+    "section", "seen", "self", "semver",
     "sentence", "sentences", "separated", "serde", "server", "service",
     "sets", "short",
     "silent", "size", "skip",
