@@ -6,6 +6,10 @@ top="$(git rev-parse --show-toplevel)"
 commitlint -g "${top}/.github/workflows/lint/commitlintrc.yaml" --edit "${msg_file}"
 
 mapfile -t lines < <(grep -v '^#' "${msg_file}" || true)
+if printf '%s\n' "${lines[@]}" | grep -qi '^co-authored-by:'; then
+  echo "commit-msg: remove the Co-Authored-By line" >&2
+  exit 1
+fi
 subject="${lines[0]:-}"
 case "${subject}" in
   "Merge "* | "fixup! "* | "squash! "*) exit 0 ;;
