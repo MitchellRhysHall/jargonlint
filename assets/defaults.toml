@@ -35,8 +35,9 @@ allowed = "allowed"
 config = "jargonlint.toml"
 files = "files"
 include = "include"
-init_files = ["skip_smaller_than_bytes", "skip_larger_than_bytes"]
-init_readability = ["max_file_bytes"]
+init_files = ["include", "exclude", "skip_smaller_than_bytes", "skip_larger_than_bytes"]
+init_readability = ["max_grade", "max_words", "max_negative_words", "max_file_bytes"]
+init_symbols = ["allowed"]
 negate = "!"
 paths = ["."]
 readability = "readability"
@@ -44,6 +45,7 @@ root = "."
 skip = ".git"
 stdin = "<text>"
 stdout = "-"
+symbols = "symbols"
 words = "words"
 
 [rules.formulas]

@@ -92,13 +92,18 @@ write error. A value out of range is a config error. The error is
 jargonlint init [-c PATH]
 ```
 
-`init` writes a config file with a `[words]` table. It holds the two skip
-settings, then an `allowed` list of the common English words that the files
-it lints use, one per line. It sets `readability.include` to the files it
-lints, so their sentences get checked. It writes the three byte settings too
-(`files.skip_smaller_than_bytes`, `files.skip_larger_than_bytes` and
-`readability.max_file_bytes`) at their defaults. If the file exists, it fails and leaves the file
-as it was. If it fails to read a file, it writes nothing. Next, run `jargonlint`
+`init` writes a config file with the settings you set the most, at
+their defaults:
+
+- `[files]`: `include`, `exclude` and the two byte skip settings.
+- `[readability]`: `include`, set to the files it lints so their sentences
+  get checked. Then the four max settings: `max_grade`, `max_words`,
+  `max_negative_words` and `max_file_bytes`.
+- `[symbols]`: an empty `allowed` list.
+- `[words]`: the two skip settings, then an `allowed` list of the common
+  English words that the files it lints use, one per line.
+
+If the file exists, it fails and leaves the file as it was. If it fails to read a file, it writes nothing. Next, run `jargonlint`
 to find the other words you need.
 
 The list holds the 2,807 most common words of 12dicts by Alan Beale, with

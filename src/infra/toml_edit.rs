@@ -35,10 +35,11 @@ impl Source {
         array.set_trailing_comma(true);
         array.set_trailing(end.as_str());
         let count = array.len();
-        let include = defaults
-            .get_mut(&rules.files.files)
-            .and_then(|files| files.as_table_like_mut())
-            .and_then(|files| files.remove(&rules.files.include));
+        let include: Option<Array> = defaults
+            .get(&rules.files.files)
+            .and_then(|files| files.get(rules.files.include.as_ref()))
+            .and_then(Item::as_array)
+            .map(|globs| globs.iter().filter_map(Value::as_str).collect());
         let Some(Item::Table(mut table)) = defaults.remove(&rules.files.words) else {
             return Err(RunError::NoWords { path });
         };
@@ -46,7 +47,6 @@ impl Source {
         drop(table.remove(&rules.files.allowed));
         drop(table.insert(&rules.files.allowed, Item::Value(Value::Array(array))));
         let mut doc = DocumentMut::new();
-        drop(doc.insert(&rules.files.words, Item::Table(table)));
         let mut files = Table::new();
         take(
             &mut defaults,
@@ -57,7 +57,7 @@ impl Source {
         drop(doc.insert(&rules.files.files, Item::Table(files)));
         let mut readability = Table::new();
         if let Some(include) = include {
-            drop(readability.insert(&rules.files.include, include));
+            drop(readability.insert(&rules.files.include, Item::Value(Value::Array(include))));
         }
         take(
             &mut defaults,
@@ -66,6 +66,15 @@ impl Source {
             &mut readability,
         );
         drop(doc.insert(&rules.files.readability, Item::Table(readability)));
+        let mut symbols = Table::new();
+        take(
+            &mut defaults,
+            &rules.files.symbols,
+            &rules.files.init_symbols,
+            &mut symbols,
+        );
+        drop(doc.insert(&rules.files.symbols, Item::Table(symbols)));
+        drop(doc.insert(&rules.files.words, Item::Table(table)));
         Ok((output(&doc, path)?, count))
     }
 

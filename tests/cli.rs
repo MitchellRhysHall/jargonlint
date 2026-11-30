@@ -571,7 +571,7 @@ fn init_writes_only_the_base_words_in_use() -> Result<()> {
             .or_fail()?
             .as_ref(),
         eq(
-            "[words]\nskip_longer_than = 30\nskip_shorter_than = 4\nallowed = [\n    \"keep\",\n    \"the\",\n    \"words\",\n]\n\n[files]\nskip_smaller_than_bytes = 1\nskip_larger_than_bytes = 1_048_576\n\n[readability]\ninclude = [\"**/*.md\"]\nmax_file_bytes = 15_000\n"
+            "[files]\ninclude = [\"**/*.md\"]\nexclude = []\nskip_smaller_than_bytes = 1\nskip_larger_than_bytes = 1_048_576\n\n[readability]\ninclude = [\"**/*.md\"]\nmax_grade = 9\nmax_words = 25\nmax_negative_words = 1\nmax_file_bytes = 15_000\n\n[symbols]\nallowed = []\n\n[words]\nskip_longer_than = 30\nskip_shorter_than = 4\nallowed = [\n    \"keep\",\n    \"the\",\n    \"words\",\n]\n"
         )
     )?;
     verify_that!(lint_folder(&dir)?.status.code(), some(eq(1)))

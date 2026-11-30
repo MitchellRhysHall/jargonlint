@@ -11,6 +11,7 @@ pub struct FileRules {
     pub include: Str,
     pub init_files: Vec<Str>,
     pub init_readability: Vec<Str>,
+    pub init_symbols: Vec<Str>,
     pub negate: char,
     pub paths: Vec<Str>,
     pub readability: Str,
@@ -18,5 +19,6 @@ pub struct FileRules {
     pub skip: Str,
     pub stdin: Str,
     pub stdout: Str,
+    pub symbols: Str,
     pub words: Str,
 }
