@@ -33,13 +33,13 @@ fn folder(case: &str, config: &str) -> Result<PathBuf> {
     Ok(dir)
 }
 
-fn ignored_tree(case: &str, config: &str) -> Result<Str> {
+fn skipped_tree(case: &str, config: &str) -> Result<Str> {
     let dir = folder(case, config)?;
     fs::create_dir_all(dir.join(".git")).or_fail()?;
-    fs::create_dir_all(dir.join(".githooks")).or_fail()?;
+    fs::create_dir_all(dir.join(".hidden")).or_fail()?;
     fs::create_dir_all(dir.join("build")).or_fail()?;
-    fs::write(dir.join(".gitignore"), "build/\nsecret.md\n").or_fail()?;
-    for file in ["a.md", "secret.md", "build/b.md", ".githooks/h.md"] {
+    fs::write(dir.join(".gitignore"), "build/\nprivate.md\n").or_fail()?;
+    for file in ["a.md", "private.md", "build/b.md", ".hidden/h.md"] {
         fs::write(dir.join(file), "unknown\n").or_fail()?;
     }
     let output = run(&dir, &["-f", "unix", dir.to_str().or_fail()?], &[])?;
@@ -137,40 +137,40 @@ fn exclude_applies_to_absolute_paths() -> Result<()> {
 }
 
 #[gtest]
-fn gitignored_files_and_folders_are_skipped() -> Result<()> {
-    let stdout = ignored_tree("gitignore", CONFIG)?;
+fn gitignore_true_skips_files_and_folders() -> Result<()> {
+    let stdout = skipped_tree("gitignore", CONFIG)?;
     verify_that!(
         stdout.as_ref(),
         all!(
             contains_substring("/a.md:"),
-            contains_substring("/.githooks/h.md:"),
-            not(contains_substring("secret.md")),
+            contains_substring("/.hidden/h.md:"),
+            not(contains_substring("private.md")),
             not(contains_substring("b.md"))
         )
     )
 }
 
 #[gtest]
-fn gitignore_false_lints_ignored_paths() -> Result<()> {
+fn gitignore_false_lints_each_path() -> Result<()> {
     let mut config = StrBuf::new();
     config.push_str(CONFIG);
     config.push_str("gitignore = false\n");
-    let stdout = ignored_tree("no-gitignore", config.as_str())?;
+    let stdout = skipped_tree("no-gitignore", config.as_str())?;
     verify_that!(
         stdout.as_ref(),
         all!(
             contains_substring("/a.md:"),
-            contains_substring("/.githooks/h.md:"),
-            contains_substring("/secret.md:"),
+            contains_substring("/.hidden/h.md:"),
+            contains_substring("/private.md:"),
             contains_substring("/build/b.md:")
         )
     )
 }
 
 #[gtest]
-fn named_file_outside_include_is_linted() -> Result<()> {
+fn named_file_outside_include_is_checked() -> Result<()> {
     let dir = folder("named", CONFIG)?;
-    let file = dir.join("notes.txt");
+    let file = dir.join("text.txt");
     fs::write(&file, "unknown\n").or_fail()?;
     let output = run(&dir, &[file.to_str().or_fail()?], &[])?;
     verify_that!(output.status.code(), some(eq(1_i32)))
