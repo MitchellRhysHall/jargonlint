@@ -1,15 +1,15 @@
 words = [
     "about", "above", "after", "agent", "alloc",
     "allow", "allowed", "alphabetic",
-    "args", "ascii",
+    "always", "args", "ascii",
     "assert", "assets", "back", "base",
     "before", "below", "bench", "bencher",
     "black",
     "bool", "borrow", "build", "builder",
     "bytes", "cannot", "cargo",
-    "case", "cases", "cause", "changes",
+    "case", "cases", "cause", "changelog", "changes",
     "char", "chars", "check", "checked",
-    "clap", "claude", "clean", "clear", "clippy", "clone",
+    "chore", "clap", "claude", "clean", "clear", "clippy", "clone",
     "cmudict", "code", "coleman", "collect",
     "command", "compact",
     "config", "console", "const", "contains", "continue", "controller",
@@ -59,7 +59,7 @@ words = [
     "push",
     "read", "readability",
     "reading", "readme", "reason", "regex",
-    "remove", "removed", "replace", "repo", "report",
+    "release", "remove", "removed", "replace", "repo", "report",
     "repos", "request", "response", "rest", "restarts", "result",
     "return", "right", "rules", "rust",
     "section", "seen", "self",
@@ -81,7 +81,7 @@ words = [
     "value", "verify", "version",
     "vowel", "walk", "when", "where",
     "while", "whitespace", "width", "windows", "with",
-    "without", "word", "words", "write", "writeln", "writer", "written",
+    "without", "word", "words", "workspace", "write", "writeln", "writer", "written",
     "wrote",
     "apply", "base", "both", "broken", "builtin",
     "comment", "common", "escape", "failure",
@@ -164,7 +164,7 @@ words = [
 symbols = []
 min_word_length = 4
 include = ["**/*.rs", "**/*.md", "**/*.toml"]
-exclude = ["target/**"]
+exclude = ["target/**", "CHANGELOG.md"]
 
 [readability]
 files = ["**/*.md"]
