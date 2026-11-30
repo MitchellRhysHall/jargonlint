@@ -137,7 +137,7 @@ fn exclude_applies_to_absolute_paths() -> Result<()> {
 }
 
 #[gtest]
-fn gitignore_true_skips_files_and_folders() -> Result<()> {
+fn skip_gitignored_true_skips_files_and_folders() -> Result<()> {
     let stdout = skipped_tree("gitignore", CONFIG)?;
     verify_that!(
         stdout.as_ref(),
@@ -151,7 +151,7 @@ fn gitignore_true_skips_files_and_folders() -> Result<()> {
 }
 
 #[gtest]
-fn gitignore_false_lints_each_path() -> Result<()> {
+fn skip_gitignored_false_lints_each_path() -> Result<()> {
     let mut config = StrBuf::new();
     config.push_str(CONFIG);
     config.push_str("skip_gitignored = false\n");
@@ -177,8 +177,30 @@ fn named_file_outside_include_is_checked() -> Result<()> {
 }
 
 #[gtest]
-fn threshold_flag_out_of_range_exits_two() -> Result<()> {
-    let dir = folder("threshold", CONFIG)?;
+fn word_length_flags_skip_short_and_long_words() -> Result<()> {
+    let dir = folder("word-length", CONFIG)?;
+    let output = run(
+        &dir,
+        &[
+            "--stdin",
+            "-f",
+            "unix",
+            "--skip-words-shorter-than",
+            "3",
+            "--skip-words-longer-than",
+            "5",
+        ],
+        b"an use syllable\n",
+    )?;
+    verify_that!(
+        Str::from_utf8(output.stdout).or_fail()?.as_ref(),
+        eq("<text>:1:4: unknown word \"use\"\n")
+    )
+}
+
+#[gtest]
+fn formulas_over_grade_flag_out_of_range_exits_two() -> Result<()> {
+    let dir = folder("formulas-over-grade", CONFIG)?;
     let output = run(&dir, &["--stdin", "--formulas-over-grade", "9"], b"word\n")?;
     verify_that!(output.status.code(), some(eq(2)))?;
     let stderr = Str::from_utf8(output.stderr).or_fail()?;

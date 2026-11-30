@@ -519,8 +519,8 @@ impl<'words> Tally<'words> {
     }
 
     fn has_base(&self, word: &str, suffixes: &[Str]) -> bool {
-        suffixes.iter().any(|end| {
-            word.strip_suffix(end.as_ref())
+        suffixes.iter().any(|suffix| {
+            word.strip_suffix(suffix.as_ref())
                 .is_some_and(|base| self.0.contains_key(base))
         })
     }
