@@ -13,6 +13,8 @@ letters is a hit.
 
 Five formulas each give a sentence a US school grade. A sentence fails when
 three of them put it over 9. Sentences of four words or fewer get no grade.
+A sentence of more than 25 words is a hit, and so is a sentence with more than
+one "not". `don't` and `cannot` count as a not too.
 
 Only files that match `readability.include` get a grade. This repo sets it to
 `**/*.md`.
@@ -48,11 +50,16 @@ jargonlint --stdin [--stdin-filename PATH] < file.md
 | Option | Use |
 | --- | --- |
 | `-c, --config PATH` | Config file, `jargonlint.toml` by default |
-| `-f, --format FORMAT` | `stylish` (default), `compact` or `unix` |
+| `-f, --format FORMAT` | `stylish` (default), `compact`, `unix` or `words` |
 | `--ignore-pattern GLOB` | Skip more files; may repeat |
 | `-o, --output-file PATH` | Write the report to a file |
 | `--stdin` | Lint text from stdin |
 | `--stdin-filename PATH` | Name for stdin text in the report |
+
+Each unknown word hit ends in `(text)` or `(name)`, as with `prune --uses`
+below. With `-f words`, each word has one line: its count, the word, `name` if
+any use is a name or else `text`, and its first use. The most used words come
+first. Symbol and sentence hits come after, in the `unix` form.
 
 Exit code 0 means clean, 1 means hits, and 2 means a config, read or
 write error. A value out of range is a config error. The error is
@@ -65,10 +72,10 @@ jargonlint init [-c PATH]
 ```
 
 `init` writes a config file with a `[words]` table. It holds the two skip
-settings, then an `allowed` list of about 10,000 common English words, one per
-line. If the file exists, it fails and leaves the file as it was. Next, run
-`jargonlint` to find the other words you need, then run `prune` to drop the
-ones you never use.
+settings, then an `allowed` list of the common English words that the files
+it lints use, one per line. If the file exists, it fails and leaves the file
+as it was. If it fails to read a file, it writes nothing. Next, run `jargonlint`
+to find the other words you need.
 
 The list holds the 2,807 most common words of 12dicts by Alan Beale, with
 each form of those words. See `assets/12dicts/LICENSE` for its terms.
@@ -99,8 +106,9 @@ used only in files that match the glob, as in `'tests/**'`. Those words are
 simple to rename. Pass `--has-base` to drop each word with a base form on the
 list, as in `exits` when `exit` is on it. The `rules.prune.suffixes` key lists
 the word ends to try. It only cuts the end, so `dropped` finds no base. Pass
-`--only-text` to drop each word used only as text: in files
-`readability.include` matches, in a string or after a comment mark. A word used
+`--only-text` to drop each word used only as text. Text is a file that ends
+in `.md`, `.markdown` or `.txt` (set in `rules.prune.text_ends`), a file
+`readability.include` matches, a string, or a comment. A word used
 as a name in code is kept. With more than one flag, `prune` drops only the words
 that match all of them.
 
@@ -130,6 +138,8 @@ overrides the default, and a flag overrides both.
 | `readability.include` | none | | |
 | `readability.max_grade` | `9` | | `--max-grade` |
 | `readability.formulas_over_grade` | `3` | 1 to 5 | `--formulas-over-grade` |
+| `readability.max_words` | `25` | 0 is off | |
+| `readability.max_nots` | `1` | 0 is off | |
 | `readability.skip_sentences_shorter_than` | `5` | | `--skip-sentences-shorter-than` |
 | `output.format` | `stylish` | | `-f, --format` |
 | `output.cut_quotes_longer_than` | `60` | 1 or more | `--cut-quotes-longer-than` |
