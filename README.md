@@ -26,6 +26,12 @@ Grades only run on files that match `readability.files`. This repo sets it to
 cargo install jargonlint
 ```
 
+### Agent skill
+
+With `skills/jargonlint/SKILL.md`, an agent can run jargonlint and fix
+its hits. Copy the `skills/jargonlint` folder into `.claude/skills/` in a
+repo, or into `~/.claude/skills/` for each repo.
+
 ## Usage
 
 ```sh
