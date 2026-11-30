@@ -7,6 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0](https://github.com/MitchellRhysHall/jargonlint/compare/v0.2.1...v0.3.0) - 2026-11-30
+
+### Added
+
+- *(readability)* count every explicit negative word
+- *(init)* write the most used settings at their defaults
+- *(readability)* [**breaking**] rename max_nots to max_negative_words
+- *(config)* give the byte settings real defaults
+- *(init)* write the byte settings at their defaults
+- *(config)* add max_file_bytes and file size skips
+- *(readability)* flag long sentences and too many nots
+- *(init)* [**breaking**] write only the base words that some file uses
+- *(output)* add -f words to list each word hit once
+- *(lint)* [**breaking**] tag unknown words as a name or as text
+- *(skill)* ship /jargonlint as a Claude Code plugin
+- *(config)* [**breaking**] group settings into one table per job
+- *(config)* [**breaking**] rename config keys and flags to say what they do
+- *(config)* [**breaking**] rename word length keys to skip_words_*
+- *(init)* write max_word_length to new configs
+- *(config)* default max_word_length to 30
+- *(config)* add max_word_length setting
+
+### Fixed
+
+- *(init)* turn on the sentence checks for the files it lints
+
+### Other
+
+- *(readme)* add install lines for other agents
+- *(skill)* use -f words, init and the new sentence checks
+- *(assets)* add plain English sources and notice
+- *(cli)* cover the word length flags and finish the renames
+
 ## [0.2.1](https://github.com/MitchellRhysHall/jargonlint/compare/v0.2.0...v0.2.1) - 2026-11-30
 
 ### Other
