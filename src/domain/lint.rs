@@ -114,7 +114,16 @@ impl Lint {
         });
     }
 
-    pub fn places(&self, path: FilePath, text: &str, drop: &Set<&str>) -> FileHits<'_> {
+    pub fn tally(&self, text: &str, tally: &mut Tally<'_>) {
+        let mut lower = StrBuf::new();
+        for line in text.lines() {
+            for (_, piece) in self.rules.text.words(line) {
+                tally.add(lowered(piece, &mut lower));
+            }
+        }
+    }
+
+    pub fn uses(&self, path: FilePath, text: &str, drop: &Set<&str>) -> FileHits<'_> {
         let mut hits = Vec::new();
         self.each_use(&path, text, |line, col, word, kind| {
             if drop.contains(word) {
@@ -129,15 +138,6 @@ impl Lint {
             }
         });
         FileHits::new(path, hits)
-    }
-
-    pub fn tally(&self, text: &str, tally: &mut Tally<'_>) {
-        let mut lower = StrBuf::new();
-        for line in text.lines() {
-            for (_, piece) in self.rules.text.words(line) {
-                tally.add(lowered(piece, &mut lower));
-            }
-        }
     }
 }
 

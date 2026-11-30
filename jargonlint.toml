@@ -77,7 +77,7 @@ words = [
     "three", "threshold", "title", "token", "tokens", "toml",
     "total", "tracing", "trait", "trim", "true", "type",
     "unix", "unknown",
-    "unused", "unwrap", "upper", "uppercase", "used", "usize",
+    "unused", "unwrap", "upper", "uppercase", "used", "uses", "usize",
     "value", "verify", "version",
     "vowel", "walk", "when", "where",
     "while", "whitespace", "width", "windows", "with",
