@@ -405,6 +405,44 @@ fn prune_has_base_drops_words_with_an_allowed_base() -> Result<()> {
 }
 
 #[gtest]
+fn prune_places_marks_names_and_text() -> Result<()> {
+    let dir = folder(
+        "prune-kind",
+        "include = [\"**/*.rs\"]\nwords = [\"rare\", \"used\", \"word\"]\n",
+    )?;
+    fs::write(dir.join("a.rs"), "let rare = \"used\"; // word\n").or_fail()?;
+    let output = prune(
+        &dir,
+        &["--dry-run", "--places", "-f", "unix", "--max-count", "1"],
+    )?;
+    let stdout = Str::from_utf8(output.stdout).or_fail()?;
+    verify_that!(
+        stdout.as_ref(),
+        all![
+            contains_substring("a.rs:1:5: use of \"rare\" (name)"),
+            contains_substring("a.rs:1:13: use of \"used\" (text)"),
+            contains_substring("a.rs:1:23: use of \"word\" (text)")
+        ]
+    )
+}
+
+#[gtest]
+fn prune_only_text_keeps_words_used_as_names() -> Result<()> {
+    let dir = folder(
+        "prune-text",
+        "include = [\"**/*.rs\"]\nwords = [\"rare\", \"used\"]\n",
+    )?;
+    fs::write(dir.join("a.rs"), "let rare = \"used\";\n").or_fail()?;
+    verify_that!(prune(&dir, &["--only-text"])?.status.code(), some(eq(0)))?;
+    verify_that!(
+        Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
+            .or_fail()?
+            .as_ref(),
+        eq("include = [\"**/*.rs\"]\nwords = [\"rare\"]\n")
+    )
+}
+
+#[gtest]
 fn prune_skips_the_config_words_list() -> Result<()> {
     let dir = folder(
         "prune-self",

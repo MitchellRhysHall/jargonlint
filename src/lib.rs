@@ -11,7 +11,7 @@ pub use models::{
     Formulas, Globs, GradeRules, Hit, InitRequest, Input, Lint, LintRequest, LintResponse, Log,
     Num, Overrides, Paragraph, Pattern, Problem, PruneFilter, PruneRequest, PruneRules,
     Readability, ReadingLevel, Report, Rules, RunError, Sentence, Set, Source, Str, StrBuf,
-    SyllableRules, Tally, TextRules,
+    SyllableRules, Tally, TextRules, UseKind,
 };
 pub use repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo, WordRepo};
 pub use services::{InitService, LintService, PruneService};

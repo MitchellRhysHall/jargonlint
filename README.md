@@ -69,7 +69,7 @@ To lint a folder named `init`, pass it as `./init`.
 
 ```sh
 jargonlint prune [--max-count COUNT] [--longer-than LENGTH] [--more-syllables-than COUNT]
-                [--word WORD]... [--only-in GLOB]... [--has-base]
+                [--word WORD]... [--only-in GLOB]... [--has-base] [--only-text]
                 [--places] [-f FORMAT] [--dry-run] [-c PATH] [PATH...]
 ```
 
@@ -88,12 +88,18 @@ You can pass it more than once. Pass `--only-in GLOB` to drop each word that is
 used only in files that match the glob, as in `'tests/**'`. Those words are
 simple to rename. Pass `--has-base` to drop each word with a base form on the
 list, as in `exits` when `exit` is on it. The `rules.prune.ends` key lists the
-word ends to try. It only cuts the end, so `dropped` finds no base. With more
-than one flag, `prune` drops only the words that match all of them.
+word ends to try. It only cuts the end, so `dropped` finds no base. Pass
+`--only-text` to drop each word used only as text: in files `readability.files`
+matches, in a string or after a comment mark. A word used as a name in code is
+kept. With more than one flag, `prune` drops only the words that match all of
+them.
 
 Pass `--places` to list each place where a word it drops is used. It prints
-them in the `-f` format, after the counts. Pass `--dry-run` to count and list
-but keep the config as it is.
+them in the `-f` format, after the counts. Each place ends in `(text)` or
+`(name)`. The check is per line, so a string or comment over more than one line
+may get the other mark. Set the marks in `rules.prune.comment_marks` and
+`rules.prune.string_mark`. Pass `--dry-run` to count and list but keep the
+config as it is.
 
 To lint a folder named `prune`, pass it as `./prune`.
 

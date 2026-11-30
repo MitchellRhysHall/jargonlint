@@ -1,5 +1,6 @@
 use crate::models::{
     FileHits, FilePath, Hit, Lint, Num, Problem, ReadingLevel, Sentence, Set, Str, StrBuf, Tally,
+    UseKind,
 };
 
 impl Lint {
@@ -65,22 +66,68 @@ impl Lint {
         FileHits::new(path, hits)
     }
 
-    pub fn places(&self, path: FilePath, text: &str, drop: &Set<&str>) -> FileHits<'_> {
+    fn each_use<Apply>(&self, path: &FilePath, text: &str, mut apply: Apply)
+    where
+        Apply: FnMut(usize, usize, &str, UseKind),
+    {
         let rules = &self.rules.text;
-        let mut hits = Vec::new();
+        let prune = &self.rules.prune;
+        let markdown = self
+            .grade_rules
+            .as_ref()
+            .is_some_and(|grade_rules| grade_rules.files.matches(path));
         let mut lower = StrBuf::new();
         for (line, number) in text.lines().zip(rules.first_line..) {
             for (col, piece) in rules.words(line) {
-                let word = lowered(piece, &mut lower);
-                if drop.contains(word) {
-                    hits.push(Hit {
-                        line: number,
-                        col,
-                        problem: Problem::Use(Str::from(word)),
-                    });
-                }
+                let Some(before) = line
+                    .char_indices()
+                    .nth(col - rules.first_col)
+                    .and_then(|(start, _)| line.get(..start))
+                else {
+                    continue;
+                };
+                let quoted = before
+                    .chars()
+                    .filter(|&ch| ch == prune.string_mark)
+                    .fold(false, |open, _| !open);
+                let kind = if markdown
+                    || quoted
+                    || prune
+                        .comment_marks
+                        .iter()
+                        .any(|mark| before.contains(mark.as_ref()))
+                {
+                    UseKind::Text
+                } else {
+                    UseKind::Name
+                };
+                apply(number, col, lowered(piece, &mut lower), kind);
             }
         }
+    }
+
+    pub fn names(&self, path: &FilePath, text: &str, tally: &mut Tally<'_>) {
+        self.each_use(path, text, |_, _, word, kind| {
+            if kind == UseKind::Name {
+                tally.add(word);
+            }
+        });
+    }
+
+    pub fn places(&self, path: FilePath, text: &str, drop: &Set<&str>) -> FileHits<'_> {
+        let mut hits = Vec::new();
+        self.each_use(&path, text, |line, col, word, kind| {
+            if drop.contains(word) {
+                hits.push(Hit {
+                    line,
+                    col,
+                    problem: Problem::Use {
+                        word: Str::from(word),
+                        kind,
+                    },
+                });
+            }
+        });
         FileHits::new(path, hits)
     }
 

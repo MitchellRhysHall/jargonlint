@@ -45,7 +45,9 @@ smog_sample = 30
 smog_weight = 1.043
 
 [rules.prune]
+comment_marks = ["//", "# "]
 ends = ["s", "es", "ed", "d", "ing"]
+string_mark = '"'
 
 [rules.syllables]
 before_le = "l"

@@ -34,6 +34,11 @@ pub struct PruneFilter {
     )]
     pub only_in: Vec<Str>,
     #[arg(
+        long,
+        help = "Drop only words used as text (markdown, string or comment), not as a name in code"
+    )]
+    pub only_text: bool,
+    #[arg(
         long = "word",
         value_name = "WORD",
         help = "Drop only this word; may repeat"
