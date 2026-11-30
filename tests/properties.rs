@@ -2,7 +2,7 @@ use core::fmt::Write as _;
 
 use googletest::prelude::*;
 use jargonlint::{
-    AppError, Config, FilePath, Finding, Globs, Lint, Num, Problem, Prose, ReadingLevel, Rules,
+    AppError, Config, FilePath, Globs, Hit, Lint, Num, Problem, Prose, ReadingLevel, Rules,
     RunError, Sentence, Set, SettingsRepo, Source, Str, StrBuf, SyllableRepo,
 };
 use proptest::collection::vec;
@@ -86,7 +86,7 @@ fn chars(list: &[char]) -> Value {
 
 fn checked(lint: &Lint, text: &str) -> Vec<(usize, Str)> {
     lint.check(FilePath::from("a.txt"), text)
-        .findings
+        .hits
         .into_iter()
         .filter_map(|found| {
             if let Problem::UnknownWord(word) = found.problem {
@@ -210,8 +210,8 @@ fn fields() -> Vec<Field> {
     ]
 }
 
-fn grades_ok(findings: Vec<Finding<'_>>) -> Result<()> {
-    for found in findings {
+fn grades_ok(hits: Vec<Hit<'_>>) -> Result<()> {
+    for found in hits {
         if let Problem::Grade {
             mean,
             over,
@@ -511,7 +511,7 @@ fn check_never_panics_and_grades_are_finite() -> Result<()> {
     let lint = lint(1, Set::new(), Some(prose(&rules)?))?;
     TestRunner::new(config())
         .run(&multi_line(), |text| {
-            grades_ok(lint.check(FilePath::from("a.md"), &text).findings)?;
+            grades_ok(lint.check(FilePath::from("a.md"), &text).hits)?;
             Ok(())
         })
         .or_fail()
@@ -525,7 +525,7 @@ fn check_finds_lines_in_range() -> Result<()> {
     TestRunner::new(config())
         .run(&multi_line(), |text| {
             let count = text.lines().count();
-            for found in lint.check(FilePath::from("a.md"), &text).findings {
+            for found in lint.check(FilePath::from("a.md"), &text).hits {
                 verify_that!(found.line, ge(first))?;
                 verify_that!(found.line, lt(first + count))?;
             }
@@ -542,7 +542,7 @@ fn check_reports_stable_lowercase_words_of_min_length() -> Result<()> {
     TestRunner::new(config())
         .run(&(multi_line(), 0..lints.len()), |(text, at)| {
             let lint = lints.get(at).or_fail()?;
-            for found in lint.check(FilePath::from("a.txt"), &text).findings {
+            for found in lint.check(FilePath::from("a.txt"), &text).hits {
                 if let Problem::UnknownWord(word) = found.problem {
                     verify_that!(Str::lowercase(&word), eq(&word))?;
                     verify_that!(word.chars().count(), ge(lint.min_word_length))?;
@@ -592,7 +592,7 @@ fn check_reports_each_non_ascii_symbol_once() -> Result<()> {
             }
             let found: Vec<(usize, usize, char)> = lint
                 .check(FilePath::from("a.txt"), &text)
-                .findings
+                .hits
                 .into_iter()
                 .filter_map(|found| {
                     if let Problem::Symbol(ch) = found.problem {
@@ -846,7 +846,7 @@ fn valid_config_lints_without_panics_or_bad_grades() -> Result<()> {
             };
             grades_ok(
                 lint.check(FilePath::from("a.md"), &joined(&lines, "\n"))
-                    .findings,
+                    .hits,
             )?;
             Ok(())
         })

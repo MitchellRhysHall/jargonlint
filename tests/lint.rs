@@ -3,9 +3,8 @@ use core::fmt::Write as _;
 
 use googletest::prelude::*;
 use jargonlint::{
-    Config, FileFindings, FilePath, Finding, Format, Globs, Lint, Num, Problem, Prose,
-    ReadingLevel, Report, Rules, RunError, Sentence, Set, SettingsRepo, Source, Str, StrBuf,
-    SyllableRepo,
+    Config, FileHits, FilePath, Format, Globs, Hit, Lint, Num, Problem, Prose, ReadingLevel,
+    Report, Rules, RunError, Sentence, Set, SettingsRepo, Source, Str, StrBuf, SyllableRepo,
 };
 
 fn config(text: &str) -> jargonlint::AppError<Config> {
@@ -36,7 +35,7 @@ fn num(text: &str) -> Result<Num> {
     text.parse().or_fail()
 }
 
-fn report(files: &[FileFindings<'_>], format: Format) -> Result<Str> {
+fn report(files: &[FileHits<'_>], format: Format) -> Result<Str> {
     let mut text = StrBuf::new();
     write!(text, "{}", Report { files, format }).or_fail()?;
     Ok(text.take())
@@ -82,7 +81,7 @@ fn hard_sentences_fail_and_short_ones_are_skipped() -> Result<()> {
     let text = "# Extraordinarily\n\nUnquestionably sophisticated institutional terminology overwhelms readers.\n";
     let lines: Vec<usize> = lint
         .check(FilePath::from("a.md"), text)
-        .findings
+        .hits
         .into_iter()
         .map(|item| item.line)
         .collect();
@@ -110,24 +109,24 @@ fn readability_grade_parse() -> Result<()> {
 fn report_formats() -> Result<()> {
     let limit = Num::from(9);
     let files = [
-        FileFindings {
+        FileHits {
             path: FilePath::from("a.md"),
-            findings: vec![
-                Finding {
+            hits: vec![
+                Hit {
                     line: 1,
                     col: 2,
                     problem: Problem::UnknownWord(Str::from("first")),
                 },
-                Finding {
+                Hit {
                     line: 10,
                     col: 3,
                     problem: Problem::Symbol('\u{e9}'),
                 },
             ],
         },
-        FileFindings {
+        FileHits {
             path: FilePath::from("b.rs"),
-            findings: vec![Finding {
+            hits: vec![Hit {
                 line: 4,
                 col: 1,
                 problem: Problem::Grade {
@@ -176,7 +175,7 @@ fn sentences_skip_code_tables_and_front_matter() -> Result<()> {
 }
 
 #[gtest]
-fn grade_findings_cut_long_sentences() -> Result<()> {
+fn grade_hits_cut_long_sentences() -> Result<()> {
     let mut long = StrBuf::new();
     (0..20).for_each(|_| long.push_str("word "));
     let mut expected = StrBuf::new();
@@ -443,7 +442,7 @@ fn values_out_of_range_are_invalid() -> Result<()> {
 }
 
 #[gtest]
-fn exit_failed_must_not_shadow_clean_or_findings() -> Result<()> {
+fn exit_failed_must_not_shadow_clean_or_hits() -> Result<()> {
     let code = |value: &str| {
         let mut text = StrBuf::new();
         text.push_str("include = []\nwords = []\n[rules]\nexit_failed = ");

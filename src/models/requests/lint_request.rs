@@ -10,7 +10,7 @@ use crate::models::{Input, Overrides};
     version,
     about,
     args_conflicts_with_subcommands = true,
-    after_help = "Exit code 0 means clean, 1 means findings, and 2 means a config, read or write error."
+    after_help = "Exit code 0 means clean, 1 means hits, and 2 means a config, read or write error."
 )]
 pub struct LintRequest {
     #[command(subcommand)]
