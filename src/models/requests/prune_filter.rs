@@ -23,6 +23,12 @@ pub struct PruneFilter {
     )]
     pub more_syllables_than: Option<usize>,
     #[arg(
+        long = "only-in",
+        value_name = "GLOB",
+        help = "Drop only words used in files matching this glob and no other files; may repeat"
+    )]
+    pub only_in: Vec<Str>,
+    #[arg(
         long = "word",
         value_name = "WORD",
         help = "Drop only this word; may repeat"
