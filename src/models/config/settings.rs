@@ -11,6 +11,8 @@ pub struct Config {
     #[garde(skip)]
     pub format: Format,
     #[garde(skip)]
+    pub gitignore: bool,
+    #[garde(skip)]
     pub include: Vec<Str>,
     #[garde(skip)]
     pub min_word_length: usize,

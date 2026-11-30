@@ -21,11 +21,13 @@ impl FileRepo {
     }
 
     pub(crate) fn walk(
-        globs: Globs,
+        exclude: Globs,
+        include: &Globs,
         files: &FileRules,
+        gitignore: bool,
         paths: &[FilePath],
     ) -> AppError<Vec<FilePath>> {
-        globs.walk(files, paths)
+        exclude.walk(include, files, gitignore, paths)
     }
 
     pub(crate) fn write(path: FilePath, report: &Report<'_>) -> AppError<()> {
