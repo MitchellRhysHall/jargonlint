@@ -1,6 +1,6 @@
 # jargonlint
 
-An extremely fast linter of words, symbols and reading level for any text file.
+A fast linter of words, symbols and reading level for any text file.
 
 Language models love jargon. They fill code and docs with words few people
 know and sentences few people can read. jargonlint holds them to a fixed set
@@ -105,7 +105,7 @@ In `[rules]`, `scale` must be at least 1, `formulas.smog_sample` at least 0,
 `formulas.polysyllable` and `syllables.least` at least 1, and
 `syllables.vowels` and `text.sentence_ends` must not be empty.
 
-With no `jargonlint.toml`, the defaults apply and every word of four or more
+With no `jargonlint.toml`, the defaults apply and each word of four or more
 letters is a hit. Run `jargonlint init` to start from a list of common words.
 
 ### Text patterns
