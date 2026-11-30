@@ -1,6 +1,6 @@
 # jargonlint
 
-An extremely fast linter for words, symbols and reading level in code and docs.
+An extremely fast linter of words, symbols and reading level for any text file.
 
 Language models love jargon. They fill code and docs with words few people
 know and sentences few people can read. jargonlint holds them to a fixed set
