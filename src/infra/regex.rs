@@ -1,4 +1,5 @@
 use core::mem;
+use core::num::NonZeroUsize;
 
 use regex::{Captures, Regex};
 use serde::de::Error as _;
@@ -8,16 +9,20 @@ use crate::models::{Paragraph, Pattern, Sentence, Str, StrBuf, TextRules};
 
 impl Paragraph {
     pub fn parse(text: &str, rules: &TextRules) -> Vec<Self> {
-        let visible = rules.hide.strip(text, rules);
+        let visible = strip_all(&rules.hide, text, rules);
         let mut found = Vec::new();
         let mut lines: Vec<(usize, Str)> = Vec::new();
         for (line, number) in visible.split(rules.newline).zip(rules.first_line..) {
-            if line.trim().is_empty() || rules.starts.is_match(line) {
+            let heading = rules.heading.is_match(line);
+            if heading || line.trim().is_empty() || rules.starts.is_match(line) {
                 flush(&mut lines, &mut found, rules);
             }
-            let plain = rules.markup.strip(line, rules);
+            let plain = strip_all(&rules.markup, line, rules);
             if !plain.trim().is_empty() {
                 lines.push((number, plain));
+            }
+            if heading {
+                flush(&mut lines, &mut found, rules);
             }
         }
         flush(&mut lines, &mut found, rules);
@@ -38,9 +43,18 @@ impl Pattern {
 
     pub fn strip(&self, text: &str, rules: &TextRules) -> Str {
         let kept = self.0.replace_all(text, |found: &Captures<'_>| -> String {
-            found.get(usize::MIN).map_or_else(String::new, |whole| {
-                whole.as_str().matches(rules.newline).collect()
-            })
+            let mut out: String = found
+                .iter()
+                .skip(NonZeroUsize::MIN.get())
+                .flatten()
+                .map(|group| group.as_str())
+                .collect();
+            let lines = found.get(usize::MIN).map_or(usize::MIN, |whole| {
+                whole.as_str().matches(rules.newline).count()
+            });
+            let kept_lines = out.matches(rules.newline).count();
+            (kept_lines..lines).for_each(|_| out.push(rules.newline));
+            out
         });
         Str::from(kept.as_ref())
     }
@@ -111,7 +125,9 @@ fn split_paragraph(paragraph: Paragraph, found: &mut Vec<Sentence>, rules: &Text
                 current.clear();
             }
         }
-        current.push(rules.joiner);
+        if !current.is_empty() {
+            current.push(rules.joiner);
+        }
     }
     if current.as_str().chars().any(char::is_alphabetic) {
         found.push(Sentence {
@@ -119,4 +135,10 @@ fn split_paragraph(paragraph: Paragraph, found: &mut Vec<Sentence>, rules: &Text
             text: Str::from(current.as_str().trim()),
         });
     }
+}
+
+fn strip_all(patterns: &[Pattern], text: &str, rules: &TextRules) -> Str {
+    patterns
+        .iter()
+        .fold(Str::from(text), |kept, pattern| pattern.strip(&kept, rules))
 }

@@ -236,6 +236,54 @@ fn sentences_drop_code_links_and_list_marks() -> Result<()> {
 }
 
 #[gtest]
+fn sentences_skip_markdown_edge_cases() -> Result<()> {
+    let cases: [(&str, Vec<(usize, &str)>); 14] = [
+        (
+            "Intro.\r\n\r\n```\r\nnot prose.\r\n```\r\n",
+            vec![(1, "Intro.")],
+        ),
+        (
+            "1. Step\n\n   ```sh\n   cargo run.\n   ```\n",
+            vec![(1, "Step")],
+        ),
+        ("~~~\nnot prose.\n~~~\nAfter.\n", vec![(4, "After.")]),
+        ("Text.\n\n```\nnot closed.\n", vec![(1, "Text.")]),
+        (
+            "Text.\n\n    one.\n\n    two.\nAfter.\n",
+            vec![(1, "Text."), (6, "After.")],
+        ),
+        ("    code.\r\n\r\nText.\r\n", vec![(3, "Text.")]),
+        ("- a\n\n    - b.\n", vec![(1, "a"), (3, "b.")]),
+        ("- a\n\n    More.\n", vec![(1, "a"), (3, "More.")]),
+        ("# Install\nRun it.\n", vec![(1, "Install"), (2, "Run it.")]),
+        ("# Title\r\nBody.\r\n", vec![(1, "Title"), (2, "Body.")]),
+        (
+            "Use a < b.\nThen c > d.\n",
+            vec![(1, "Use a < b."), (2, "Then c > d.")],
+        ),
+        ("Use <b>bold</b> text.\n", vec![(1, "Use bold text.")]),
+        (
+            "This is _very_ __good__.\n",
+            vec![(1, "This is very good.")],
+        ),
+        ("Set max_words now.\n", vec![(1, "Set max_words now.")]),
+    ];
+    let rules = rules()?;
+    for (text, expected) in cases {
+        let found: Vec<(usize, Str)> = Sentence::parse(text, &rules.text)
+            .into_iter()
+            .map(|sentence| (sentence.line, sentence.text))
+            .collect();
+        let expected: Vec<(usize, Str)> = expected
+            .into_iter()
+            .map(|(line, sentence)| (line, Str::from(sentence)))
+            .collect();
+        verify_that!(found, eq(&expected))?;
+    }
+    Ok(())
+}
+
+#[gtest]
 fn sentences_come_from_any_file() -> Result<()> {
     let code = "fn main() {}\n\n// Comment one. Comment\n// two!\n";
     let texts: Vec<(usize, Str)> = Sentence::parse(code, &rules()?.text)
@@ -324,6 +372,24 @@ fn unknown_rules_key_is_rejected() -> Result<()> {
     let source = Error::source(&error).or_fail()?;
     write!(text, "{source}").or_fail()?;
     verify_that!(text.as_str(), contains_substring("unknown field"))
+}
+
+#[gtest]
+fn user_config_sets_text_patterns() -> Result<()> {
+    let custom =
+        config("include = []\nwords = []\n[rules.text]\nhide = ['(?m)^NOTE.*$']\n").or_fail()?;
+    let texts: Vec<Str> = Sentence::parse("NOTE: skip me.\nKeep me.\n", &custom.rules.text)
+        .into_iter()
+        .map(|found| found.text)
+        .collect();
+    verify_that!(texts, eq(&vec![Str::from("Keep me.")]))?;
+    let error = config("include = []\nwords = []\n[rules.text]\nhide = ['(']\n")
+        .err()
+        .or_fail()?;
+    let mut text = StrBuf::new();
+    let source = Error::source(&error).or_fail()?;
+    write!(text, "{source}").or_fail()?;
+    verify_that!(text.as_str(), contains_substring("regex parse error"))
 }
 
 #[gtest]
