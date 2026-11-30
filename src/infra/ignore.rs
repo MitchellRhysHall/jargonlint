@@ -43,12 +43,12 @@ impl Globs {
             let _: &mut WalkBuilder = walk.add(&path.0);
         }
         let skip = Str::from(files.skip.as_ref());
-        let walker = walk
+        let entries = walk
             .hidden(false)
             .filter_entry(move |entry| entry.file_name() != skip.as_ref())
             .overrides(self.0)
             .build();
-        for entry in walker {
+        for entry in entries {
             let entry = entry.map_err(Self::error)?;
             if entry.path().is_file() {
                 found.push(FilePath(entry.into_path()));

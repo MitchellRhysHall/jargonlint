@@ -24,7 +24,7 @@ impl PruneService {
             more_syllables_than,
         } = request;
         let (config, user) = match config(&mut input, &builtin) {
-            Ok(loaded) => loaded,
+            Ok(pair) => pair,
             Err(error) => {
                 Log::failed(&error);
                 return LintResponse::Failed(builtin.exit_failed);
