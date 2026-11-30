@@ -1,7 +1,8 @@
 name: release-plz
 
 # On every push to main, `release-pr` opens or refreshes one release PR
-# (version bump in Cargo.toml + Cargo.lock, CHANGELOG.md). Merging that PR is
+# (version bump in Cargo.toml + Cargo.lock, CHANGELOG.md), then sets the
+# same version in plugin.json and the marketplace entry. Merging that PR is
 # the release: `release` then publishes to crates.io, pushes the v* tag and
 # creates the GitHub release.
 #
@@ -68,11 +69,21 @@ jobs:
 
       - name: Open or refresh the release PR
         if: steps.creds.outputs.enabled == '1'
+        id: release-plz
         uses: release-plz/action@66b324fd6c72d05d2a08568492ecdd62bfb8a62b # v0.5.148
         with:
           command: release-pr
         env:
           GITHUB_TOKEN: ${{ steps.app.outputs.token }}
+
+      # release-plz force-pushes over bot commits each time it refreshes the
+      # PR, so this runs after every refresh, not only when the version moves.
+      - name: Set the plugin version on the release PR
+        if: steps.creds.outputs.enabled == '1' && steps.release-plz.outputs.prs_created == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          PR: ${{ steps.release-plz.outputs.pr }}
+        run: ./.github/workflows/lint/plugin-sync.sh
 
   release:
     name: Publish and tag
