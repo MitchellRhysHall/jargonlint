@@ -33,7 +33,7 @@ fn bench(criterion: &mut Criterion) {
         .iter()
         .flat_map(|text| text.lines())
         .flat_map(|line| lint.rules.text.words(line))
-        .map(|(_, word)| word)
+        .map(|(_, word)| Str::lowercase(word))
         .collect();
     let _: &mut Criterion = criterion
         .bench_function("check code", |bencher| {

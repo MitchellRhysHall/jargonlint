@@ -5,7 +5,6 @@ use crate::models::{Pattern, Str};
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TextRules {
-    pub apostrophe: char,
     pub ellipsis: char,
     pub escape: char,
     pub first_col: usize,

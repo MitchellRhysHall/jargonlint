@@ -327,7 +327,11 @@ impl Display for Report<'_> {
 }
 
 impl<Item: Eq + Hash> Set<Item> {
-    pub fn contains(&self, item: &Item) -> bool {
+    pub fn contains<Key>(&self, item: &Key) -> bool
+    where
+        Item: Borrow<Key>,
+        Key: Eq + Hash + ?Sized,
+    {
         self.0.contains(item)
     }
 
@@ -383,6 +387,12 @@ impl Str {
 
 impl AsRef<str> for Str {
     fn as_ref(&self) -> &str {
+        self.0.as_str()
+    }
+}
+
+impl Borrow<str> for Str {
+    fn borrow(&self) -> &str {
         self.0.as_str()
     }
 }

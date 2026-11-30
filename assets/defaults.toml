@@ -51,7 +51,6 @@ silent = "e"
 vowels = ["a", "e", "i", "o", "u", "y"]
 
 [rules.text]
-apostrophe = "'"
 ellipsis = "\u2026"
 escape = "\\"
 first_col = 1

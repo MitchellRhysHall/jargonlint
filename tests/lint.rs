@@ -203,17 +203,18 @@ fn split_words_handles_case_and_apostrophes() -> Result<()> {
     verify_that!(
         rules()?
             .text
-            .words("parseHTTPServer don't snake_case \\nname \u{130}stanbulCity"),
+            .words("parseHTTPServer don't snake_case \\nname \u{130}stanbulCity")
+            .collect::<Vec<_>>(),
         eq(&vec![
-            (1, Str::from("parse")),
-            (6, Str::from("http")),
-            (10, Str::from("server")),
-            (17, Str::from("don't")),
-            (23, Str::from("snake")),
-            (29, Str::from("case")),
-            (36, Str::from("name")),
-            (41, Str::from("i\u{307}stanbul")),
-            (49, Str::from("city")),
+            (1, "parse"),
+            (6, "HTTP"),
+            (10, "Server"),
+            (17, "don't"),
+            (23, "snake"),
+            (29, "case"),
+            (36, "name"),
+            (41, "\u{130}stanbul"),
+            (49, "City"),
         ])
     )
 }

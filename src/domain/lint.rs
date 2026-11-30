@@ -1,18 +1,29 @@
 use crate::models::{
-    FileFindings, FilePath, Finding, Lint, Num, Problem, ReadingLevel, Sentence, Str,
+    FileFindings, FilePath, Finding, Lint, Num, Problem, ReadingLevel, Sentence, Str, StrBuf,
 };
 
 impl Lint {
     pub fn check(&self, path: FilePath, text: &str) -> FileFindings<'_> {
         let rules = &self.rules.text;
         let mut findings = Vec::new();
+        let mut lower = StrBuf::new();
         for (line, number) in text.lines().zip(rules.first_line..) {
-            for (col, word) in rules.words(line) {
-                if word.chars().count() >= self.min_word_length && !self.words.contains(&word) {
+            for (col, piece) in rules.words(line) {
+                let word = if piece.chars().any(|ch| ch.to_lowercase().ne([ch])) {
+                    lower.clear();
+                    piece
+                        .chars()
+                        .flat_map(char::to_lowercase)
+                        .for_each(|ch| lower.push(ch));
+                    lower.as_str()
+                } else {
+                    piece
+                };
+                if word.chars().count() >= self.min_word_length && !self.words.contains(word) {
                     findings.push(Finding {
                         line: number,
                         col,
-                        problem: Problem::UnknownWord(word),
+                        problem: Problem::UnknownWord(Str::from(word)),
                     });
                 }
             }
