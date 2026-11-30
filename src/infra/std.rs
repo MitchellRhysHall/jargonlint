@@ -18,7 +18,7 @@ use std::string::FromUtf8Error;
 
 use crate::models::{
     AppError, Cause, FileHits, FilePath, Format, Hit, LintResponse, Log, Num, Problem, PruneFilter,
-    Report, RunError, Set, Source, Str, StrBuf, Tally,
+    PruneRules, Report, RunError, Set, Source, Str, StrBuf, Tally,
 };
 
 impl Display for Cause {
@@ -518,16 +518,25 @@ impl<'words> Tally<'words> {
         }
     }
 
+    fn has_base(&self, word: &str, ends: &[Str]) -> bool {
+        ends.iter().any(|end| {
+            word.strip_suffix(end.as_ref())
+                .is_some_and(|base| self.0.contains_key(base))
+        })
+    }
+
     pub fn matching<Count>(
         &self,
         filter: &PruneFilter,
         outside: &Self,
+        rules: &PruneRules,
         syllables: Count,
     ) -> Set<&'words str>
     where
         Count: Fn(&str) -> usize,
     {
         let PruneFilter {
+            has_base,
             max_count,
             longer_than,
             more_syllables_than,
@@ -535,7 +544,8 @@ impl<'words> Tally<'words> {
             words,
         } = filter;
         let max_count = max_count.or_else(|| {
-            (longer_than.is_none()
+            (!has_base
+                && longer_than.is_none()
                 && more_syllables_than.is_none()
                 && only_in.is_empty()
                 && words.is_empty())
@@ -550,6 +560,7 @@ impl<'words> Tally<'words> {
                     && (only_in.is_empty()
                         || (*count > usize::MIN
                             && outside.0.get(word).is_none_or(|other| *other == usize::MIN)))
+                    && (!has_base || self.has_base(word, &rules.ends))
                     && (words.is_empty()
                         || words.iter().any(|only| only.eq_ignore_ascii_case(word)))
             })

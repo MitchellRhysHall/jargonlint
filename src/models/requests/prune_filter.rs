@@ -12,6 +12,11 @@ pub struct PruneFilter {
     pub max_count: Option<usize>,
     #[arg(
         long,
+        help = "Drop only words with a base form on the list, as in exits for exit"
+    )]
+    pub has_base: bool,
+    #[arg(
+        long,
         value_name = "LENGTH",
         help = "Drop words with more characters than this"
     )]

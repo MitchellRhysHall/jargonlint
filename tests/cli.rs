@@ -389,6 +389,22 @@ fn prune_only_in_drops_words_used_only_in_matches() -> Result<()> {
 }
 
 #[gtest]
+fn prune_has_base_drops_words_with_an_allowed_base() -> Result<()> {
+    let dir = folder(
+        "prune-base",
+        "include = [\"**/*.md\"]\nwords = [\"exit\", \"exits\", \"tests\"]\n",
+    )?;
+    fs::write(dir.join("a.md"), "exit exits tests\n").or_fail()?;
+    verify_that!(prune(&dir, &["--has-base"])?.status.code(), some(eq(0)))?;
+    verify_that!(
+        Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
+            .or_fail()?
+            .as_ref(),
+        eq("include = [\"**/*.md\"]\nwords = [\"exit\", \"tests\"]\n")
+    )
+}
+
+#[gtest]
 fn prune_skips_the_config_words_list() -> Result<()> {
     let dir = folder(
         "prune-self",

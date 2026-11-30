@@ -7,7 +7,7 @@ mod structs;
 
 pub(crate) use config::Defaults;
 pub use config::{
-    Builtin, Config, FileRules, Formulas, Readability, Rules, SyllableRules, TextRules,
+    Builtin, Config, FileRules, Formulas, PruneRules, Readability, Rules, SyllableRules, TextRules,
 };
 pub use enums::{Command, Format, Problem};
 pub use errors::{AppError, Cause, RunError};
