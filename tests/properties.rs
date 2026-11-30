@@ -168,6 +168,32 @@ fn fields() -> Vec<Field> {
             |config| int(config.words.skip_longer_than),
         ),
         (
+            "readability.max_file_bytes",
+            (1..100_000_i64).prop_map(Value::Integer).boxed(),
+            Just(Value::Integer(0)).boxed(),
+            |config| int(config.readability.max_file_bytes),
+        ),
+        (
+            "files.skip_larger_than_bytes",
+            (1..100_000_i64).prop_map(Value::Integer).boxed(),
+            Just(Value::Integer(0)).boxed(),
+            |config| {
+                i64::try_from(config.files.skip_larger_than_bytes)
+                    .ok()
+                    .map(Value::Integer)
+            },
+        ),
+        (
+            "files.skip_smaller_than_bytes",
+            (1..100_000_i64).prop_map(Value::Integer).boxed(),
+            Just(Value::Integer(0)).boxed(),
+            |config| {
+                i64::try_from(config.files.skip_smaller_than_bytes)
+                    .ok()
+                    .map(Value::Integer)
+            },
+        ),
+        (
             "readability.formulas_over_grade",
             (1..=5_i64).prop_map(Value::Integer).boxed(),
             prop_oneof![Just(0_i64), 6..i64::MAX]
@@ -223,7 +249,7 @@ fn fields() -> Vec<Field> {
 fn grade_rules(rules: &Rules) -> Result<GradeRules> {
     Ok(GradeRules {
         include: Globs::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
-        max_file_bytes: 0,
+        max_file_bytes: usize::MAX,
         max_grade: Num::from(0),
         max_nots: 0,
         max_words: 0,

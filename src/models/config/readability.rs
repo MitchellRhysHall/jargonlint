@@ -10,7 +10,7 @@ pub struct Readability {
     pub formulas_over_grade: usize,
     #[garde(skip)]
     pub include: Vec<Str>,
-    #[garde(skip)]
+    #[garde(range(min = 1))]
     pub max_file_bytes: usize,
     #[garde(skip)]
     pub max_grade: Num,

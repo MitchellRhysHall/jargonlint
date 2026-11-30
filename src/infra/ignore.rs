@@ -63,11 +63,7 @@ impl Globs {
             let named = entry.depth() == usize::MIN;
             if entry.path().is_file() {
                 let bytes = entry.metadata().map_err(Self::error)?.len();
-                if (config.skip_smaller_than_bytes > u64::MIN
-                    && bytes < config.skip_smaller_than_bytes)
-                    || (config.skip_larger_than_bytes > u64::MIN
-                        && bytes > config.skip_larger_than_bytes)
-                {
+                if bytes < config.skip_smaller_than_bytes || bytes > config.skip_larger_than_bytes {
                     continue;
                 }
                 let path = FilePath(entry.into_path());

@@ -97,7 +97,7 @@ settings, then an `allowed` list of the common English words that the files
 it lints use, one per line. It sets `readability.include` to the files it
 lints, so their sentences get checked. It writes the three byte settings too
 (`files.skip_smaller_than_bytes`, `files.skip_larger_than_bytes` and
-`readability.max_file_bytes`) at 0, which is off. If the file exists, it fails and leaves the file
+`readability.max_file_bytes`) at their defaults. If the file exists, it fails and leaves the file
 as it was. If it fails to read a file, it writes nothing. Next, run `jargonlint`
 to find the other words you need.
 
@@ -155,8 +155,8 @@ overrides the default, and a flag overrides both.
 | `files.include` | `**/*.md` | | |
 | `files.exclude` | none | | |
 | `files.skip_gitignored` | `true` | | |
-| `files.skip_smaller_than_bytes` | `0` | 0 is off | |
-| `files.skip_larger_than_bytes` | `0` | 0 is off | |
+| `files.skip_smaller_than_bytes` | `1` | 1 or more | |
+| `files.skip_larger_than_bytes` | `1_048_576` | 1 or more | |
 | `words.allowed` | none | | |
 | `words.skip_shorter_than` | `4` | | `--skip-words-shorter-than` |
 | `words.skip_longer_than` | `30` | 1 or more | `--skip-words-longer-than` |
@@ -164,7 +164,7 @@ overrides the default, and a flag overrides both.
 | `readability.include` | none | | |
 | `readability.max_grade` | `9` | | `--max-grade` |
 | `readability.formulas_over_grade` | `3` | 1 to 5 | `--formulas-over-grade` |
-| `readability.max_file_bytes` | `0` | 0 is off | |
+| `readability.max_file_bytes` | `15_000` | 1 or more | |
 | `readability.max_words` | `25` | 0 is off | |
 | `readability.max_nots` | `1` | 0 is off | |
 | `readability.skip_sentences_shorter_than` | `5` | | `--skip-sentences-shorter-than` |

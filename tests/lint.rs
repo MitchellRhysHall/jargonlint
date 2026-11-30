@@ -91,7 +91,7 @@ fn hard_sentences_fail_and_short_ones_are_skipped() -> Result<()> {
     let mut lint = lint(
         Some(GradeRules {
             include: Globs::new(&rules()?.files, &[Str::from("*.md")], &[]).or_fail()?,
-            max_file_bytes: 0,
+            max_file_bytes: usize::MAX,
             max_grade: Num::from(8),
             max_nots: 0,
             max_words: 0,
@@ -255,7 +255,7 @@ fn grade_hits_cut_long_sentences() -> Result<()> {
     let lint = lint(
         Some(GradeRules {
             include: Globs::new(&rules()?.files, &[Str::from("*.md")], &[]).or_fail()?,
-            max_file_bytes: 0,
+            max_file_bytes: usize::MAX,
             max_grade: Num::from(9),
             max_nots: 0,
             max_words: 0,
@@ -581,7 +581,7 @@ fn long_sentences_and_nots_are_hits() -> Result<()> {
     let grade_rules = |max_words: usize, max_nots: usize| -> Result<GradeRules> {
         Ok(GradeRules {
             include: Globs::new(&rules()?.files, &[Str::from("*.md")], &[]).or_fail()?,
-            max_file_bytes: 0,
+            max_file_bytes: usize::MAX,
             max_grade: Num::from(100),
             max_nots,
             max_words,
@@ -631,6 +631,5 @@ fn big_files_are_hits() -> Result<()> {
     };
     verify_that!(problems("a.md", 8)?, eq("a.md:1:1: too big (9/8 bytes)\n"))?;
     verify_that!(problems("a.md", 9)?, eq(""))?;
-    verify_that!(problems("a.md", 0)?, eq(""))?;
     verify_that!(problems("a.rs", 8)?, eq(""))
 }

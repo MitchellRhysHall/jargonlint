@@ -42,7 +42,7 @@ impl Lint {
             && grade_rules.include.matches(&path)
         {
             let (bytes, limit) = (text.len(), grade_rules.max_file_bytes);
-            if limit > usize::MIN && bytes > limit {
+            if bytes > limit {
                 hits.push(Hit {
                     line: rules.first_line,
                     col: rules.first_col,

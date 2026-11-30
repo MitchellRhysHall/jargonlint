@@ -22,7 +22,7 @@ fn bench(criterion: &mut Criterion) {
             .ok()
             .map(|include| GradeRules {
                 include,
-                max_file_bytes: 0,
+                max_file_bytes: usize::MAX,
                 max_grade: Num::from(9),
                 max_nots: 0,
                 max_words: 0,

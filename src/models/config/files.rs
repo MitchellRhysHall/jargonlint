@@ -12,8 +12,8 @@ pub struct Files {
     pub include: Vec<Str>,
     #[garde(skip)]
     pub skip_gitignored: bool,
-    #[garde(skip)]
+    #[garde(range(min = 1))]
     pub skip_larger_than_bytes: u64,
-    #[garde(skip)]
+    #[garde(range(min = 1))]
     pub skip_smaller_than_bytes: u64,
 }
