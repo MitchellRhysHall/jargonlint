@@ -101,6 +101,9 @@ words = [
     "array", "canonicalize", "decor", "document", "dropped", "edit", "fewest", "gone", "info",
     "lists", "loaded", "lowered", "most", "prune", "pruned", "rare", "retain", "same", "save",
     "skips", "sorted", "sources", "subcommand", "subcommands", "tally", "times",
+    "boxed", "collection", "disagree", "encode", "hold", "oneof", "pair", "persistence", "prop",
+    "proptest", "reject", "runner", "select", "slices", "strategy", "titlecase", "tricky",
+    "columns", "copied", "just", "never", "point", "their",
 ]
 symbols = []
 min_word_length = 4
