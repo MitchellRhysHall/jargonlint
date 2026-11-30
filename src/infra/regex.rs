@@ -1,5 +1,5 @@
-use core::mem;
 use core::num::NonZeroUsize;
+use core::{iter, mem};
 
 use regex::{Captures, Regex};
 use serde::de::Error as _;
@@ -78,6 +78,58 @@ impl Sentence {
         }
         found
     }
+}
+
+impl TextRules {
+    pub fn words<'line>(&self, line: &'line str) -> impl Iterator<Item = (usize, &'line str)> {
+        let mut col = self.first_col;
+        let mut seen = usize::MIN;
+        self.word.find_iter(line).flat_map(move |(start, token)| {
+            col += line
+                .get(seen..start)
+                .map_or(usize::MIN, |gap| gap.chars().count());
+            seen = start + token.len();
+            let first = col;
+            col += token.chars().count();
+            let pieces = (!token.starts_with(self.escape)).then(|| case_pieces(token));
+            pieces
+                .into_iter()
+                .flatten()
+                .map(move |(offset, piece)| (first + offset, piece))
+        })
+    }
+}
+
+fn case_pieces(token: &str) -> impl Iterator<Item = (usize, &str)> {
+    let mut rest = token;
+    let mut col = usize::MIN;
+    iter::from_fn(move || {
+        if rest.is_empty() {
+            return None;
+        }
+        let mut end = rest.len();
+        let mut prev: Option<char> = None;
+        let mut chars = rest.char_indices().peekable();
+        while let Some((at, ch)) = chars.next() {
+            let next = chars.peek().map(|&(_, after)| after);
+            let boundary = prev.is_some_and(|before| {
+                (before.is_lowercase() && ch.is_uppercase())
+                    || (before.is_uppercase()
+                        && ch.is_uppercase()
+                        && next.is_some_and(char::is_lowercase))
+            });
+            if boundary {
+                end = at;
+                break;
+            }
+            prev = Some(ch);
+        }
+        let (piece, tail) = rest.split_at_checked(end)?;
+        rest = tail;
+        let start = col;
+        col += piece.chars().count();
+        Some((start, piece))
+    })
 }
 
 fn flush(lines: &mut Vec<(usize, Str)>, found: &mut Vec<Paragraph>, rules: &TextRules) {
