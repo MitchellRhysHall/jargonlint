@@ -68,7 +68,8 @@ To lint a folder named `init`, pass it as `./init`.
 ### Prune
 
 ```sh
-jargonlint prune [--max-count COUNT] [--longer-than LENGTH] [--more-syllables-than COUNT] [-c PATH] [PATH...]
+jargonlint prune [--max-count COUNT] [--longer-than LENGTH] [--more-syllables-than COUNT]
+                [--word WORD]... [--places] [-f FORMAT] [-c PATH] [PATH...]
 ```
 
 `prune` counts each use of each allowed word in the files it lints. It
@@ -78,11 +79,15 @@ by default, so only unused words go. Pass a count above 0 to drop rare words
 too, then run `jargonlint` to find the places that still use them. Words in
 the `words` list don't count.
 
-Pass `--longer-than LENGTH` to drop each word of more than `LENGTH`
-characters, used or not. Pass `--more-syllables-than COUNT` to drop each word
-of more than `COUNT` syllables, used or not. Fog and SMOG count a word of 3
-syllables as hard, so `2` drops each hard word. With more than one flag,
-`prune` drops only the words that match all of them.
+Pass `--longer-than LENGTH` to drop each word of more than `LENGTH` characters,
+used or not. Pass `--more-syllables-than COUNT` to drop each word of more than
+`COUNT` syllables, used or not. Fog and SMOG count a word of 3 syllables as
+hard, so `2` drops each hard word. Pass `--word WORD` to drop only that word.
+You can pass it more than once. With more than one flag, `prune` drops only the
+words that match all of them.
+
+Pass `--places` to list each place where a word it drops is used. It prints
+them in the `-f` format, after the counts.
 
 To lint a folder named `prune`, pass it as `./prune`.
 

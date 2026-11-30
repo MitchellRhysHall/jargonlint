@@ -1,27 +1,15 @@
 use clap::Args;
 
-use crate::models::Input;
+use crate::models::{Format, Input, PruneFilter};
 
 #[derive(Args, Debug)]
 pub struct PruneRequest {
     #[command(flatten)]
     pub input: Input,
-    #[arg(
-        long,
-        value_name = "COUNT",
-        help = "Drop words used this many times or fewer (0 if no other filter)"
-    )]
-    pub max_count: Option<usize>,
-    #[arg(
-        long,
-        value_name = "LENGTH",
-        help = "Drop words with more characters than this"
-    )]
-    pub longer_than: Option<usize>,
-    #[arg(
-        long,
-        value_name = "COUNT",
-        help = "Drop words with more syllables than this"
-    )]
-    pub more_syllables_than: Option<usize>,
+    #[command(flatten)]
+    pub filter: PruneFilter,
+    #[arg(short, long, value_enum, help = "Output format for --places")]
+    pub format: Option<Format>,
+    #[arg(long, help = "List each place where a word to drop is used")]
+    pub places: bool,
 }

@@ -11,4 +11,5 @@ pub enum Problem<'lint> {
     },
     Symbol(char),
     UnknownWord(Str),
+    Use(Str),
 }

@@ -1,5 +1,5 @@
 use crate::models::{
-    FileHits, FilePath, Hit, Lint, Num, Problem, ReadingLevel, Sentence, Str, StrBuf, Tally,
+    FileHits, FilePath, Hit, Lint, Num, Problem, ReadingLevel, Sentence, Set, Str, StrBuf, Tally,
 };
 
 impl Lint {
@@ -58,6 +58,25 @@ impl Lint {
                                 rules.ellipsis,
                             ),
                         },
+                    });
+                }
+            }
+        }
+        FileHits::new(path, hits)
+    }
+
+    pub fn places(&self, path: FilePath, text: &str, drop: &Set<&str>) -> FileHits<'_> {
+        let rules = &self.rules.text;
+        let mut hits = Vec::new();
+        let mut lower = StrBuf::new();
+        for (line, number) in text.lines().zip(rules.first_line..) {
+            for (col, piece) in rules.words(line) {
+                let word = lowered(piece, &mut lower);
+                if drop.contains(word) {
+                    hits.push(Hit {
+                        line: number,
+                        col,
+                        problem: Problem::Use(Str::from(word)),
                     });
                 }
             }
