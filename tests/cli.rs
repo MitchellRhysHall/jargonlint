@@ -371,6 +371,24 @@ fn prune_dry_run_keeps_the_config() -> Result<()> {
 }
 
 #[gtest]
+fn prune_only_in_drops_words_used_only_in_matches() -> Result<()> {
+    let dir = folder("prune-only-in", RARE)?;
+    fs::create_dir_all(dir.join("t")).or_fail()?;
+    fs::write(dir.join("a.md"), "used\n").or_fail()?;
+    fs::write(dir.join("t/b.md"), "rare used\n").or_fail()?;
+    verify_that!(
+        prune(&dir, &["--only-in", "**/t/*.md"])?.status.code(),
+        some(eq(0))
+    )?;
+    verify_that!(
+        Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
+            .or_fail()?
+            .as_ref(),
+        eq("# keep\ninclude = [\"**/*.md\"]\nwords = [\"Used\", \"unused\"]\n")
+    )
+}
+
+#[gtest]
 fn prune_skips_the_config_words_list() -> Result<()> {
     let dir = folder(
         "prune-self",

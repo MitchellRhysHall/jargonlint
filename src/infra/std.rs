@@ -518,7 +518,12 @@ impl<'words> Tally<'words> {
         }
     }
 
-    pub fn matching<Count>(&self, filter: &PruneFilter, syllables: Count) -> Set<&'words str>
+    pub fn matching<Count>(
+        &self,
+        filter: &PruneFilter,
+        outside: &Self,
+        syllables: Count,
+    ) -> Set<&'words str>
     where
         Count: Fn(&str) -> usize,
     {
@@ -526,11 +531,15 @@ impl<'words> Tally<'words> {
             max_count,
             longer_than,
             more_syllables_than,
+            only_in,
             words,
         } = filter;
         let max_count = max_count.or_else(|| {
-            (longer_than.is_none() && more_syllables_than.is_none() && words.is_empty())
-                .then_some(usize::MIN)
+            (longer_than.is_none()
+                && more_syllables_than.is_none()
+                && only_in.is_empty()
+                && words.is_empty())
+            .then_some(usize::MIN)
         });
         self.0
             .iter()
@@ -538,6 +547,9 @@ impl<'words> Tally<'words> {
                 max_count.is_none_or(|max| *count <= max)
                     && longer_than.is_none_or(|length| word.chars().count() > length)
                     && more_syllables_than.is_none_or(|most| syllables(word) > most)
+                    && (only_in.is_empty()
+                        || (*count > usize::MIN
+                            && outside.0.get(word).is_none_or(|other| *other == usize::MIN)))
                     && (words.is_empty()
                         || words.iter().any(|only| only.eq_ignore_ascii_case(word)))
             })

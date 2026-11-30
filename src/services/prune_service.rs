@@ -1,6 +1,6 @@
 use crate::models::{
-    AppError, Builtin, Config, FileHits, FilePath, Format, Input, LintResponse, Log, PruneFilter,
-    PruneRequest, ReadingLevel, Report, Source, Tally,
+    AppError, Builtin, Config, FileHits, FilePath, Format, Globs, Input, LintResponse, Log,
+    PruneFilter, PruneRequest, ReadingLevel, Report, Source, Tally,
 };
 use crate::repos::{ConsoleRepo, FileRepo, SettingsRepo};
 use crate::services::lint_service::{build, walk};
@@ -79,13 +79,25 @@ fn run(
             }
         }
     }
+    let only_in = if filter.only_in.is_empty() {
+        None
+    } else {
+        Some(Globs::new(&config.rules.files, &filter.only_in, &[])?)
+    };
     let lint = build(config)?;
     let mut tally = Tally::new(&lint.words);
+    let mut outside = Tally::new(&lint.words);
     for source in &sources {
         lint.tally(&source.text, &mut tally);
+        if only_in
+            .as_ref()
+            .is_some_and(|globs| !globs.matches(&source.path))
+        {
+            lint.tally(&source.text, &mut outside);
+        }
     }
     ConsoleRepo::tally(FilePath::from(lint.rules.files.stdout.as_ref()), &tally)?;
-    let drop = tally.matching(filter, |word| {
+    let drop = tally.matching(filter, &outside, |word| {
         ReadingLevel::syllables(word, lint.dictionary, &lint.rules.syllables)
     });
     if places {
