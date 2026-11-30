@@ -616,6 +616,25 @@ fn long_sentences_and_negative_words_are_hits() -> Result<()> {
 }
 
 #[gtest]
+fn negative_words_match() -> Result<()> {
+    let rules = rules()?;
+    let cases = [
+        ("No.", 1),
+        ("never none nothing", 3),
+        ("nobody nowhere", 2),
+        ("neither this nor that", 2),
+        ("cannot, can not, NOT", 3),
+        ("don't don\u{2019}t don\u{2bc}t no-op", 4),
+        ("note noun unknown canonicalize gitignore n't", 0),
+    ];
+    let counts: Vec<(&str, usize)> = cases
+        .iter()
+        .map(|(text, _)| (*text, rules.text.negative_words.find_iter(text).count()))
+        .collect();
+    verify_that!(counts, eq(&cases.to_vec()))
+}
+
+#[gtest]
 fn big_files_are_hits() -> Result<()> {
     let text = "One two.\n";
     let problems = |path: &str, max_file_bytes: usize| -> Result<Str> {

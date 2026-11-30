@@ -14,7 +14,9 @@ letters is a hit.
 Five formulas each give a sentence a US school grade. A sentence fails when
 three of them put it over 9. Sentences of four words or fewer get no grade.
 A sentence of more than 25 words is a hit, and so is a sentence with more than
-one "not". `don't` and `cannot` count as a not too.
+one negative word. The negative words are `not`, `no`, `never`, `none`,
+`nothing`, `nobody`, `nowhere`, `neither`, `nor`, `cannot` and words that end
+in `n't`.
 
 Only files that match `readability.include` get the sentence checks. This
 repo sets it to `**/*.md`, and `jargonlint init` sets it to that too.
