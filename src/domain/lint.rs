@@ -7,7 +7,7 @@ impl Lint {
         let rules = &self.rules.text;
         let mut findings = Vec::new();
         for (line, number) in text.lines().zip(rules.first_line..) {
-            for (col, word) in Str::words(line, rules) {
+            for (col, word) in rules.words(line) {
                 if word.chars().count() >= self.min_word_length && !self.words.contains(&word) {
                     findings.push(Finding {
                         line: number,

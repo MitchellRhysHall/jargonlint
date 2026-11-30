@@ -201,7 +201,9 @@ fn grade_findings_cut_long_sentences() -> Result<()> {
 #[gtest]
 fn split_words_handles_case_and_apostrophes() -> Result<()> {
     verify_that!(
-        Str::words("parseHTTPServer don't snake_case \\nname", &rules()?.text),
+        rules()?
+            .text
+            .words("parseHTTPServer don't snake_case \\nname \u{130}stanbulCity"),
         eq(&vec![
             (1, Str::from("parse")),
             (6, Str::from("http")),
@@ -210,6 +212,8 @@ fn split_words_handles_case_and_apostrophes() -> Result<()> {
             (23, Str::from("snake")),
             (29, Str::from("case")),
             (36, Str::from("name")),
+            (41, Str::from("i\u{307}stanbul")),
+            (49, Str::from("city")),
         ])
     )
 }
@@ -227,6 +231,23 @@ fn sentences_drop_code_links_and_list_marks() -> Result<()> {
             (1, Str::from("Run see docs at now.")),
             (3, Str::from("First item here")),
             (4, Str::from("See a cat too")),
+        ])
+    )
+}
+
+#[gtest]
+fn sentences_come_from_any_file() -> Result<()> {
+    let code = "fn main() {}\n\n// Comment one. Comment\n// two!\n";
+    let texts: Vec<(usize, Str)> = Sentence::parse(code, &rules()?.text)
+        .into_iter()
+        .map(|found| (found.line, found.text))
+        .collect();
+    verify_that!(
+        texts,
+        eq(&vec![
+            (1, Str::from("fn main() {}")),
+            (3, Str::from("Comment one.")),
+            (3, Str::from("Comment two!")),
         ])
     )
 }

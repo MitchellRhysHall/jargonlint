@@ -32,7 +32,7 @@ fn bench(criterion: &mut Criterion) {
     lint.words = [CODE, PROSE]
         .iter()
         .flat_map(|text| text.lines())
-        .flat_map(|line| Str::words(line, &lint.rules.text))
+        .flat_map(|line| lint.rules.text.words(line))
         .map(|(_, word)| word)
         .collect();
     let _: &mut Criterion = criterion
