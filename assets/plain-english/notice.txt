@@ -1,0 +1,32 @@
+Plain English rules in skills/jargonlint/SKILL.md
+
+The twelve rules in the "Write plain English" section of the jargonlint skill
+are original wording, released under the MIT license of this repository. They
+restate findings that are public in reading research and in plain language
+style guides. sources.txt lists the evidence for each rule.
+
+Simplified Technical English
+
+Some rules follow the ideas behind ASD-STE100 Simplified Technical English:
+an approved word list, one meaning per word, short sentences, active voice
+and one instruction per sentence. No text, rule wording, dictionary entry or
+example from ASD-STE100 is copied into this repository.
+
+ASD-STE100 is (c) ASD (Aerospace, Security and Defence Industries Association
+of Europe), all rights reserved. "ASD-STE100 Simplified Technical English" is
+an EU registered trade mark of ASD (017966390). It is named here only to say
+where the ideas come from. jargonlint is not affiliated with, approved by or
+endorsed by ASD or the STE Maintenance Group (STEMG), and its output is not
+checked for STE compliance.
+
+A free official copy of the standard can be requested from ASD:
+https://www.asd-ste100.org/STE_downloads.html
+
+Other style guides cited
+
+Federal Plain Language Guidelines (plainlanguage.gov): a work of the United
+States government, in the public domain in the United States.
+
+GOV.UK style guide (https://www.gov.uk/guidance/style-guide): contains public
+sector information licensed under the Open Government Licence v3.0.
+https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/

@@ -1,0 +1,104 @@
+Evidence for the plain English rules in skills/jargonlint/SKILL.md
+
+Collected 2026-11-30. Strength: strong = lab studies, replicated or across
+languages; moderate = style guides with some data, or field studies; weak =
+mixed or little controlled data. Rule numbers match the skill.
+
+1. Main point or action first
+   Weak. Readers scan and read about a quarter of a web page (Nielsen Norman
+   Group, cited by GOV.UK). Little controlled comprehension data.
+   https://www.gov.uk/guidance/content-design/writing-for-gov-uk
+
+2. One step or one claim per sentence
+   Moderate. Core rule of ASD-STE100 for procedures (one instruction per
+   sentence) and of the Federal Plain Language Guidelines.
+   https://www.asd-ste100.org/about_STE.html
+
+3. Who acts, then the verb, then the object (active voice)
+   Strong. Readers misread passives and fall back on "who did what" guesses,
+   most of all when the passive says something unlikely.
+   Ferreira, F. (2003). Misinterpretations of noncanonical sentences.
+   Cognitive Psychology 47(2).
+   https://tallinzen.net/media/readings/ferreira_2003.pdf
+   Limit: a passive is fine when the actor is unknown or not the topic.
+   Ferreira, F. (2021). In defense of the passive voice. American Psychologist.
+   https://psycnet.apa.org/record/2020-19385-001
+
+4. Keep the subject near its verb
+5. No clause inside a clause
+   Strong. Processing cost grows with the distance between linked words;
+   center-embedding is the worst case.
+   Gibson, E. (1998). Linguistic complexity: locality of syntactic
+   dependencies. Cognition 68(1).
+   https://tedlab.mit.edu/tedlab_website/researchpapers/Gibson_1998_Cogn.pdf
+   Across 37 languages, word order keeps linked words closer than chance.
+   Futrell, R., Mahowald, K., Gibson, E. (2015). Large-scale evidence of
+   dependency length minimization in 37 languages. PNAS 112(33).
+   https://www.pnas.org/doi/10.1073/pnas.1502134112
+
+6. Swap a rare word for a common one before splitting a sentence
+   Strong. Word frequency is the main driver of word recognition time; once
+   frequency is controlled, length and syllables add little. Syllable counts,
+   which the grade formulas use, are only a rough proxy.
+   Brysbaert, M., New, B. (2009). Moving beyond Kucera and Francis: SUBTLEX-US.
+   Behavior Research Methods 41(4).
+   https://www.ugent.be/pp/experimentele-psychologie/en/research/documents/subtlexus/brysbaertnew.pdf
+
+7. One sense per word
+   Moderate. Core rule of ASD-STE100 and of controlled languages for
+   translation; Google developer style guide for global readers.
+   https://developers.google.com/style/translation
+
+8. Turn nouns made from verbs back into verbs
+   Weak to mixed on recall alone.
+   Spyridakis, J., Isakson, C. (1998). Nominalizations vs. denominalizations:
+   do they influence what readers recall? J. Technical Writing and
+   Communication 28(2).
+   Kept because the verb form also restores who-does-what order (rule 3).
+
+9. Condition first ("If X, do Y")
+   Moderate. Federal Plain Language Guidelines; Google developer style guide.
+   https://developers.google.com/style/clause-order
+
+10. Keep because, so, if and then
+    Strong. Readers new to a topic understand and learn more from cohesive
+    text; experts lose little.
+    McNamara, D., Kintsch, E., Songer, N., Kintsch, W. (1996). Are good texts
+    always better? Cognition and Instruction 14(1).
+    https://www.jstor.org/stable/3233687
+    Rewriting to beat a formula: in Klare's review only about half of the
+    studies that raised scores also raised comprehension. Charrow and Charrow
+    (1979) raised jury comprehension while scores got worse, by adding the
+    words that link ideas. Both are summed up in:
+    Redish, J. (2000). Readability formulas have even more limitations than
+    Klare discusses. ACM Journal of Computer Documentation 24(3).
+    https://redish.net/wp-content/uploads/Redish_on_Readability_Formulas.pdf
+
+11. At most 20 words for a step, 25 for a description
+    Moderate. ASD-STE100 sets 20 (procedural) and 25 (descriptive). GOV.UK
+    sets 25.
+    https://insidegovuk.blog.gov.uk/2014/08/04/sentence-length-why-25-words-is-our-limit/
+    The often quoted American Press Institute figures (over 90% understood at
+    14 words, under 10% at 43) were never published; treat them as weak.
+
+12. Say what to do; no double negatives
+    Moderate. Negatives take longer to verify than positives (Clark and
+    Chase, 1972, Cognitive Psychology 3(3)). Not checked against the full text.
+
+Reading grade target
+
+The default max_grade of 7 is a ceiling that raises a flag, not a target.
+The claim that the average US adult reads at grade 7 or 8 has no primary
+source; it traces back to secondary writing guides. Adult literacy surveys
+report levels, not grades: in PIAAC 2023, 28% of US adults scored at level 1
+or below in literacy (OECD average 26%).
+https://nces.ed.gov/surveys/piaac/2023/national_results.asp
+Grade norms come from children: a text "passed" a grade if half the
+children answered half the questions.
+
+Not checked
+
+The ASD-STE100 standard itself (all rights reserved; see notice.txt), the
+full Futrell et al. paper, the Spyridakis and Isakson paper, and newer work
+on controlled language and neural machine translation. Claims above that
+rest on abstracts or secondary pages say so.
