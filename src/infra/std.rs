@@ -17,8 +17,8 @@ use std::process::{ExitCode, Termination};
 use std::string::FromUtf8Error;
 
 use crate::models::{
-    AppError, Cause, FileHits, FilePath, Format, Hit, LintResponse, Log, Num, Problem, Report,
-    RunError, Set, Source, Str, StrBuf, Tally,
+    AppError, Cause, FileHits, FilePath, Format, Hit, LintResponse, Log, Num, Problem, PruneFilter,
+    Report, RunError, Set, Source, Str, StrBuf, Tally,
 };
 
 impl Display for Cause {
@@ -304,6 +304,7 @@ impl Display for Problem<'_> {
             ),
             Self::Symbol(symbol) => write!(f, "symbol '{symbol}' not allowed"),
             Self::UnknownWord(word) => write!(f, "unknown word \"{word}\""),
+            Self::Use(word) => write!(f, "use of \"{word}\""),
         }
     }
 }
@@ -517,18 +518,19 @@ impl<'words> Tally<'words> {
         }
     }
 
-    pub fn matching<Count>(
-        &self,
-        max_count: Option<usize>,
-        longer_than: Option<usize>,
-        more_syllables_than: Option<usize>,
-        syllables: Count,
-    ) -> Set<&'words str>
+    pub fn matching<Count>(&self, filter: &PruneFilter, syllables: Count) -> Set<&'words str>
     where
         Count: Fn(&str) -> usize,
     {
+        let PruneFilter {
+            max_count,
+            longer_than,
+            more_syllables_than,
+            words,
+        } = filter;
         let max_count = max_count.or_else(|| {
-            (longer_than.is_none() && more_syllables_than.is_none()).then_some(usize::MIN)
+            (longer_than.is_none() && more_syllables_than.is_none() && words.is_empty())
+                .then_some(usize::MIN)
         });
         self.0
             .iter()
@@ -536,6 +538,8 @@ impl<'words> Tally<'words> {
                 max_count.is_none_or(|max| *count <= max)
                     && longer_than.is_none_or(|length| word.chars().count() > length)
                     && more_syllables_than.is_none_or(|most| syllables(word) > most)
+                    && (words.is_empty()
+                        || words.iter().any(|only| only.eq_ignore_ascii_case(word)))
             })
             .map(|(&word, _)| word)
             .collect()

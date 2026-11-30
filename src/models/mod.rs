@@ -11,7 +11,7 @@ pub use config::{
 };
 pub use enums::{Command, Format, Problem};
 pub use errors::{AppError, Cause, RunError};
-pub use requests::{InitRequest, Input, LintRequest, Overrides, PruneRequest};
+pub use requests::{InitRequest, Input, LintRequest, Overrides, PruneFilter, PruneRequest};
 pub use responses::LintResponse;
 pub use structs::{
     Dictionary, FileHits, FilePath, Globs, GradeRules, Hit, Lint, Log, Num, Paragraph, Pattern,

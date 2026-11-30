@@ -9,8 +9,9 @@ pub use controllers::LintController;
 pub use models::{
     AppError, Builtin, Cause, Command, Config, Dictionary, FileHits, FilePath, FileRules, Format,
     Formulas, Globs, GradeRules, Hit, InitRequest, Input, Lint, LintRequest, LintResponse, Log,
-    Num, Overrides, Paragraph, Pattern, Problem, PruneRequest, Readability, ReadingLevel, Report,
-    Rules, RunError, Sentence, Set, Source, Str, StrBuf, SyllableRules, Tally, TextRules,
+    Num, Overrides, Paragraph, Pattern, Problem, PruneFilter, PruneRequest, Readability,
+    ReadingLevel, Report, Rules, RunError, Sentence, Set, Source, Str, StrBuf, SyllableRules,
+    Tally, TextRules,
 };
 pub use repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo, WordRepo};
 pub use services::{InitService, LintService, PruneService};

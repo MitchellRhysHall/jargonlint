@@ -316,6 +316,43 @@ fn prune_more_syllables_than_with_max_count_drops_matches_of_both() -> Result<()
 }
 
 #[gtest]
+fn prune_places_lists_each_use_of_dropped_words() -> Result<()> {
+    let dir = folder("prune-places", RARE)?;
+    fs::write(
+        dir.join("a.md"),
+        "used used rare
+",
+    )
+    .or_fail()?;
+    let output = prune(&dir, &["--places", "-f", "unix", "--max-count", "1"])?;
+    verify_that!(output.status.code(), some(eq(0)))?;
+    let stdout = Str::from_utf8(output.stdout).or_fail()?;
+    verify_that!(
+        stdout.as_ref(),
+        contains_substring("a.md:1:11: use of \"rare\"")
+    )?;
+    verify_that!(stdout.as_ref(), not(contains_substring("use of \"used\"")))
+}
+
+#[gtest]
+fn prune_word_drops_only_that_word() -> Result<()> {
+    let dir = folder("prune-word", RARE)?;
+    fs::write(
+        dir.join("a.md"),
+        "used rare
+",
+    )
+    .or_fail()?;
+    verify_that!(prune(&dir, &["--word", "Rare"])?.status.code(), some(eq(0)))?;
+    verify_that!(
+        Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)
+            .or_fail()?
+            .as_ref(),
+        eq("# keep\ninclude = [\"**/*.md\"]\nwords = [\"Used\", \"unused\"]\n")
+    )
+}
+
+#[gtest]
 fn prune_skips_the_config_words_list() -> Result<()> {
     let dir = folder(
         "prune-self",

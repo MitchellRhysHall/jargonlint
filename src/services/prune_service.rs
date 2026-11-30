@@ -1,6 +1,6 @@
 use crate::models::{
-    AppError, Builtin, Config, FilePath, Input, LintResponse, Log, PruneRequest, ReadingLevel,
-    Source, Tally,
+    AppError, Builtin, Config, FileHits, FilePath, Format, Input, LintResponse, Log, PruneFilter,
+    PruneRequest, ReadingLevel, Report, Source, Tally,
 };
 use crate::repos::{ConsoleRepo, FileRepo, SettingsRepo};
 use crate::services::lint_service::{build, walk};
@@ -19,9 +19,9 @@ impl PruneService {
         };
         let PruneRequest {
             mut input,
-            max_count,
-            longer_than,
-            more_syllables_than,
+            filter,
+            format,
+            places,
         } = request;
         let (config, user) = match config(&mut input, &builtin) {
             Ok(pair) => pair,
@@ -31,14 +31,7 @@ impl PruneService {
             }
         };
         let failed = config.rules.exit_failed;
-        match run(
-            input,
-            max_count,
-            longer_than,
-            more_syllables_than,
-            user,
-            config,
-        ) {
+        match run(input, &filter, format, places, user, config) {
             Ok(()) => LintResponse::Clean,
             Err(error) => {
                 Log::failed(&error);
@@ -60,14 +53,17 @@ fn config(input: &mut Input, builtin: &Builtin) -> AppError<(Config, Source)> {
 
 fn run(
     input: Input,
-    max_count: Option<usize>,
-    longer_than: Option<usize>,
-    more_syllables_than: Option<usize>,
+    filter: &PruneFilter,
+    format: Option<Format>,
+    places: bool,
     user: Source,
     config: Config,
 ) -> AppError<()> {
+    let format = match format {
+        Some(format) => format,
+        None => config.format,
+    };
     let file_rules = &config.rules.files;
-    let stdout = FilePath::from(file_rules.stdout.as_ref());
     let mut sources = Vec::new();
     if input.stdin {
         sources.push(ConsoleRepo::read_stdin(input.stdin_filename.map_or_else(
@@ -86,10 +82,25 @@ fn run(
     for source in &sources {
         lint.tally(&source.text, &mut tally);
     }
-    ConsoleRepo::tally(stdout, &tally)?;
-    let drop = tally.matching(max_count, longer_than, more_syllables_than, |word| {
+    ConsoleRepo::tally(FilePath::from(lint.rules.files.stdout.as_ref()), &tally)?;
+    let drop = tally.matching(filter, |word| {
         ReadingLevel::syllables(word, lint.dictionary, &lint.rules.syllables)
     });
+    if places {
+        let files: Vec<FileHits<'_>> = sources
+            .into_iter()
+            .map(|source| lint.places(source.path, &source.text, &drop))
+            .filter(|file| !file.hits.is_empty())
+            .collect();
+        let stdout = FilePath::from(lint.rules.files.stdout.as_ref());
+        ConsoleRepo::stdout(
+            stdout,
+            &Report {
+                files: &files,
+                format,
+            },
+        )?;
+    }
     let (pruned, removed) = user.prune(&lint.rules, &drop)?;
     Log::pruned(removed, &pruned.path);
     FileRepo::save(pruned)
