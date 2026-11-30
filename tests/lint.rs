@@ -238,6 +238,15 @@ fn sentences_drop_code_links_and_list_marks() -> Result<()> {
 }
 
 #[gtest]
+fn sentences_need_a_letter() -> Result<()> {
+    let texts: Vec<(usize, Str)> = Sentence::parse(". Done. ?! 42.\n", &rules()?.text)
+        .into_iter()
+        .map(|found| (found.line, found.text))
+        .collect();
+    verify_that!(texts, eq(&vec![(1, Str::from("Done."))]))
+}
+
+#[gtest]
 fn sentences_skip_markdown_edge_cases() -> Result<()> {
     let cases: [(&str, Vec<(usize, &str)>); 14] = [
         (

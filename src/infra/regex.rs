@@ -154,6 +154,16 @@ fn prose(text: &str, rules: &TextRules) -> Str {
     out.take()
 }
 
+fn push_sentence(current: &mut StrBuf, line: usize, found: &mut Vec<Sentence>) {
+    if current.as_str().chars().any(char::is_alphabetic) {
+        found.push(Sentence {
+            line,
+            text: Str::from(current.as_str().trim()),
+        });
+    }
+    current.clear();
+}
+
 fn split_paragraph(paragraph: Paragraph, found: &mut Vec<Sentence>, rules: &TextRules) {
     let mut current = StrBuf::new();
     let mut start = usize::MIN;
@@ -170,23 +180,14 @@ fn split_paragraph(paragraph: Paragraph, found: &mut Vec<Sentence>, rules: &Text
             if rules.sentence_ends.contains(ch)
                 && chars.peek().is_none_or(|next| next.is_whitespace())
             {
-                found.push(Sentence {
-                    line: start,
-                    text: Str::from(current.as_str().trim()),
-                });
-                current.clear();
+                push_sentence(&mut current, start, found);
             }
         }
         if !current.is_empty() {
             current.push(rules.joiner);
         }
     }
-    if current.as_str().chars().any(char::is_alphabetic) {
-        found.push(Sentence {
-            line: start,
-            text: Str::from(current.as_str().trim()),
-        });
-    }
+    push_sentence(&mut current, start, found);
 }
 
 fn strip_all(patterns: &[Pattern], text: &str, rules: &TextRules) -> Str {
