@@ -154,7 +154,7 @@ fn gitignore_true_skips_files_and_folders() -> Result<()> {
 fn gitignore_false_lints_each_path() -> Result<()> {
     let mut config = StrBuf::new();
     config.push_str(CONFIG);
-    config.push_str("gitignore = false\n");
+    config.push_str("skip_gitignored = false\n");
     let stdout = skipped_tree("no-gitignore", config.as_str())?;
     verify_that!(
         stdout.as_ref(),
@@ -179,14 +179,14 @@ fn named_file_outside_include_is_checked() -> Result<()> {
 #[gtest]
 fn threshold_flag_out_of_range_exits_two() -> Result<()> {
     let dir = folder("threshold", CONFIG)?;
-    let output = run(&dir, &["--stdin", "--threshold", "9"], b"word\n")?;
+    let output = run(&dir, &["--stdin", "--formulas-over-grade", "9"], b"word\n")?;
     verify_that!(output.status.code(), some(eq(2)))?;
     let stderr = Str::from_utf8(output.stderr).or_fail()?;
     verify_that!(
         stderr.as_ref(),
         all!(
             contains_substring("settings have invalid values"),
-            contains_substring("readability.threshold")
+            contains_substring("readability.formulas_over_grade")
         )
     )
 }

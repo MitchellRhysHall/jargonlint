@@ -9,7 +9,7 @@ pub struct SyllableRules {
     #[garde(skip)]
     pub keep_before: Vec<char>,
     #[garde(range(min = 1))]
-    pub least: usize,
+    pub min_per_word: usize,
     #[garde(skip)]
     pub plural_ends: Vec<char>,
     #[garde(skip)]

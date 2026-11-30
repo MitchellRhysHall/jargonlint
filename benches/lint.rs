@@ -20,14 +20,14 @@ fn bench(criterion: &mut Criterion) {
         skip_words_longer_than: 30,
         grade_rules: Globs::new(&rules.files, &[Str::from("*.md")], &[])
             .ok()
-            .map(|files| GradeRules {
-                files,
-                grade: Num::from(9),
-                min_words: 5,
-                threshold: 3,
+            .map(|include| GradeRules {
+                include,
+                max_grade: Num::from(9),
+                skip_sentences_shorter_than: 5,
+                formulas_over_grade: 3,
             }),
         rules,
-        snippet_chars: 60,
+        cut_quotes_longer_than: 60,
         symbols: Set::new(),
         words: Set::new(),
     };

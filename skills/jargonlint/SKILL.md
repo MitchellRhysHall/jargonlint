@@ -29,7 +29,8 @@ error.
 With `-f unix`, each line is `path:line:col: problem`. A problem is one of:
 
 - `unknown word "foo"`: the word is not in the `words` list.
-- `symbol 'x' not allowed`: the char is not ASCII and is not in `symbols`.
+- `symbol 'x' not allowed`: the char is not ASCII and is not in
+  `allowed_symbols`.
 - `grade 9.2 (3/5 formulas over 7): "..."`: the sentence at this place is
   too hard to read.
 
@@ -82,11 +83,11 @@ In `jargonlint.toml`, you are most apt to need:
 | Key | Use |
 | --- | --- |
 | `words` | The allowed words |
-| `symbols` | Chars that are not ASCII but are allowed |
+| `allowed_symbols` | Chars that are not ASCII but are allowed |
 | `skip_words_longer_than` | Longer words are skipped; 30 by default |
 | `include`, `exclude` | Globs of the files to lint |
-| `readability.files` | Globs of the files to grade |
-| `readability.grade` | The top grade a sentence can have |
+| `readability.include` | Globs of the files to grade |
+| `readability.max_grade` | The top grade a sentence can have |
 
 Flags come first, then the config, then the defaults. See `jargonlint --help`
 for each flag.

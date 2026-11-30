@@ -8,8 +8,8 @@ use crate::models::Str;
 pub struct PruneRules {
     #[garde(skip)]
     pub comment_marks: Vec<Str>,
-    #[garde(length(min = 1))]
-    pub ends: Vec<Str>,
     #[garde(skip)]
     pub string_mark: char,
+    #[garde(length(min = 1))]
+    pub suffixes: Vec<Str>,
 }

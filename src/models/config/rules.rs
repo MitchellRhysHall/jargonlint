@@ -15,7 +15,7 @@ pub struct Rules {
     #[garde(dive)]
     pub prune: PruneRules,
     #[garde(range(min = 1.0_f64))]
-    pub scale: Num,
+    pub rounding_scale: Num,
     #[garde(dive)]
     pub syllables: SyllableRules,
     #[garde(dive)]

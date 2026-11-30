@@ -152,10 +152,10 @@ fn few() -> Cases {
 fn fields() -> Vec<Field> {
     vec![
         (
-            "snippet_chars",
+            "cut_quotes_longer_than",
             (1..500_i64).prop_map(Value::Integer).boxed(),
             Just(Value::Integer(0)).boxed(),
-            |config| int(config.snippet_chars),
+            |config| int(config.cut_quotes_longer_than),
         ),
         (
             "skip_words_longer_than",
@@ -164,20 +164,20 @@ fn fields() -> Vec<Field> {
             |config| int(config.skip_words_longer_than),
         ),
         (
-            "readability.threshold",
+            "readability.formulas_over_grade",
             (1..=5_i64).prop_map(Value::Integer).boxed(),
             prop_oneof![Just(0_i64), 6..i64::MAX]
                 .prop_map(Value::Integer)
                 .boxed(),
-            |config| int(config.readability.threshold),
+            |config| int(config.readability.formulas_over_grade),
         ),
         (
-            "rules.scale",
+            "rules.rounding_scale",
             (1.0..1e12_f64).prop_map(Value::Float).boxed(),
             prop_oneof![Just(0.0_f64), Just(-0.0_f64), -1e12..1.0_f64]
                 .prop_map(Value::Float)
                 .boxed(),
-            |config| Some(Value::Float(config.rules.scale.0)),
+            |config| Some(Value::Float(config.rules.rounding_scale.0)),
         ),
         (
             "rules.formulas.smog_sample",
@@ -194,10 +194,10 @@ fn fields() -> Vec<Field> {
             |config| int(config.rules.formulas.polysyllable),
         ),
         (
-            "rules.syllables.least",
+            "rules.syllables.min_per_word",
             (1..5_i64).prop_map(Value::Integer).boxed(),
             Just(Value::Integer(0)).boxed(),
-            |config| int(config.rules.syllables.least),
+            |config| int(config.rules.syllables.min_per_word),
         ),
         (
             "rules.syllables.vowels",
@@ -218,10 +218,10 @@ fn fields() -> Vec<Field> {
 
 fn grade_rules(rules: &Rules) -> Result<GradeRules> {
     Ok(GradeRules {
-        files: Globs::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
-        grade: Num::from(0),
-        min_words: 1,
-        threshold: 0,
+        include: Globs::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
+        max_grade: Num::from(0),
+        skip_sentences_shorter_than: 1,
+        formulas_over_grade: 0,
     })
 }
 
@@ -297,7 +297,7 @@ fn lint(
         skip_words_longer_than: 30,
         grade_rules,
         rules: SettingsRepo::rules().or_fail()?,
-        snippet_chars: 60,
+        cut_quotes_longer_than: 60,
         symbols: Set::new(),
         words,
     })
@@ -354,13 +354,13 @@ fn split_at(before: char, ch: char, next: Option<char>) -> bool {
 fn spoil() -> BoxedStrategy<Spoil> {
     prop_oneof![
         Just(("wrods", Value::Array(Vec::new()))),
-        Just(("readability.threshold", Value::from("3"))),
-        Just(("snippet_chars", Value::Table(Table::new()))),
+        Just(("readability.formulas_over_grade", Value::from("3"))),
+        Just(("cut_quotes_longer_than", Value::Table(Table::new()))),
         (
             select(
                 [
-                    "readability.grade",
-                    "rules.scale",
+                    "readability.max_grade",
+                    "rules.rounding_scale",
                     "rules.formulas.smog_sample"
                 ]
                 .as_slice()
@@ -707,7 +707,7 @@ fn grades_are_five_finite_numbers() -> Result<()> {
 #[gtest]
 fn syllables_stay_between_least_and_letters() -> Result<()> {
     let rules = SettingsRepo::rules().or_fail()?;
-    let least = rules.syllables.least;
+    let least = rules.syllables.min_per_word;
     TestRunner::new(config())
         .run(&prop_oneof!["[a-z]{1,20}", "zq[a-z]{0,18}"], |word| {
             let count =
@@ -851,13 +851,13 @@ fn valid_config_lints_without_panics_or_bad_grades() -> Result<()> {
                 skip_words_shorter_than: merged.skip_words_shorter_than,
                 skip_words_longer_than: merged.skip_words_longer_than,
                 grade_rules: Some(GradeRules {
-                    files: Globs::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
-                    grade: readability.grade,
-                    min_words: readability.min_words,
-                    threshold: readability.threshold,
+                    include: Globs::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
+                    max_grade: readability.max_grade,
+                    skip_sentences_shorter_than: readability.skip_sentences_shorter_than,
+                    formulas_over_grade: readability.formulas_over_grade,
                 }),
                 rules,
-                snippet_chars: merged.snippet_chars,
+                cut_quotes_longer_than: merged.cut_quotes_longer_than,
                 symbols: Set::new(),
                 words: Set::new(),
             };

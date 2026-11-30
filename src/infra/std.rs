@@ -518,8 +518,8 @@ impl<'words> Tally<'words> {
         }
     }
 
-    fn has_base(&self, word: &str, ends: &[Str]) -> bool {
-        ends.iter().any(|end| {
+    fn has_base(&self, word: &str, suffixes: &[Str]) -> bool {
+        suffixes.iter().any(|end| {
             word.strip_suffix(end.as_ref())
                 .is_some_and(|base| self.0.contains_key(base))
         })
@@ -562,7 +562,7 @@ impl<'words> Tally<'words> {
                     && (!within
                         || (*count > usize::MIN
                             && outside.0.get(word).is_none_or(|other| *other == usize::MIN)))
-                    && (!has_base || self.has_base(word, &rules.ends))
+                    && (!has_base || self.has_base(word, &rules.suffixes))
                     && (words.is_empty()
                         || words.iter().any(|only| only.eq_ignore_ascii_case(word)))
             })

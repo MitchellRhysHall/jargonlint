@@ -6,12 +6,12 @@ use crate::models::{Num, Str};
 #[derive(Debug, Deserialize, Validate)]
 #[serde(deny_unknown_fields)]
 pub struct Readability {
-    #[garde(skip)]
-    pub files: Vec<Str>,
-    #[garde(skip)]
-    pub grade: Num,
-    #[garde(skip)]
-    pub min_words: usize,
     #[garde(range(min = 1, max = 5))]
-    pub threshold: usize,
+    pub formulas_over_grade: usize,
+    #[garde(skip)]
+    pub include: Vec<Str>,
+    #[garde(skip)]
+    pub max_grade: Num,
+    #[garde(skip)]
+    pub skip_sentences_shorter_than: usize,
 }

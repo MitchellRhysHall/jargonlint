@@ -63,7 +63,7 @@ impl Dictionary {
             self.0.get(Str::lowercase(word).as_ref())
         };
         match found {
-            Some(&count) => usize::from(count).max(rules.least),
+            Some(&count) => usize::from(count).max(rules.min_per_word),
             None => estimate(word, rules),
         }
     }

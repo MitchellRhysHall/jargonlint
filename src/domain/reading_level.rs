@@ -29,7 +29,7 @@ impl ReadingLevel {
             level.automated_readability(formulas),
         ]
         .iter()
-        .map(|grade| grade.round(&rules.scale))
+        .map(|grade| grade.round(&rules.rounding_scale))
         .collect()
     }
 
@@ -62,16 +62,16 @@ fn estimate(word: &str, rules: &SyllableRules) -> usize {
         })
         .filter(|starts| *starts)
         .count();
-    count -= usize::from(letters.last() == Some(&rules.silent) && count > rules.least);
+    count -= usize::from(letters.last() == Some(&rules.silent) && count > rules.min_per_word);
     if let [.., before, middle, last] = letters.as_slice() {
         count -= usize::from(
             *middle == rules.silent
                 && rules.plural_ends.contains(last)
                 && !vowel(before)
                 && !rules.keep_before.contains(before)
-                && count > rules.least,
+                && count > rules.min_per_word,
         );
         count += usize::from(*middle == rules.before_le && *last == rules.silent && !vowel(before));
     }
-    count.max(rules.least)
+    count.max(rules.min_per_word)
 }

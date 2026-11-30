@@ -26,7 +26,7 @@ fn lint(grade_rules: Option<GradeRules>, symbols: Set<char>, words: Set<Str>) ->
         skip_words_longer_than: 30,
         grade_rules,
         rules,
-        snippet_chars: 60,
+        cut_quotes_longer_than: 60,
         symbols,
         words,
     })
@@ -86,10 +86,10 @@ fn words_over_max_length_are_skipped() -> Result<()> {
 fn hard_sentences_fail_and_short_ones_are_skipped() -> Result<()> {
     let mut lint = lint(
         Some(GradeRules {
-            files: Globs::new(&rules()?.files, &[Str::from("*.md")], &[]).or_fail()?,
-            grade: Num::from(8),
-            min_words: 5,
-            threshold: 3,
+            include: Globs::new(&rules()?.files, &[Str::from("*.md")], &[]).or_fail()?,
+            max_grade: Num::from(8),
+            skip_sentences_shorter_than: 5,
+            formulas_over_grade: 3,
         }),
         Set::new(),
         Set::new(),
@@ -109,11 +109,11 @@ fn hard_sentences_fail_and_short_ones_are_skipped() -> Result<()> {
 fn readability_grade_parse() -> Result<()> {
     let grade = |value: &str| {
         let mut text = StrBuf::new();
-        text.push_str("include = []\nwords = []\n[readability]\ngrade = ");
+        text.push_str("include = []\nwords = []\n[readability]\nmax_grade = ");
         text.push_str(value);
         text.push_str("\n");
         config(text.as_str())
-            .map(|config| config.readability.grade)
+            .map(|config| config.readability.max_grade)
             .ok()
     };
     verify_that!(grade("9"), eq(&Some(Num::from(9))))?;
@@ -200,10 +200,10 @@ fn grade_hits_cut_long_sentences() -> Result<()> {
     expected.push_str("\u{2026}");
     let lint = lint(
         Some(GradeRules {
-            files: Globs::new(&rules()?.files, &[Str::from("*.md")], &[]).or_fail()?,
-            grade: Num::from(9),
-            min_words: 5,
-            threshold: 0,
+            include: Globs::new(&rules()?.files, &[Str::from("*.md")], &[]).or_fail()?,
+            max_grade: Num::from(9),
+            skip_sentences_shorter_than: 5,
+            formulas_over_grade: 0,
         }),
         Set::new(),
         Set::new(),
@@ -429,10 +429,16 @@ fn defaults_pass_the_value_checks() -> Result<()> {
 #[gtest]
 fn values_out_of_range_are_invalid() -> Result<()> {
     let cases = [
-        ("snippet_chars = 0", "snippet_chars"),
-        ("[readability]\nthreshold = 0", "readability.threshold"),
-        ("[readability]\nthreshold = 6", "readability.threshold"),
-        ("[rules]\nscale = 0.5", "rules.scale"),
+        ("cut_quotes_longer_than = 0", "cut_quotes_longer_than"),
+        (
+            "[readability]\nformulas_over_grade = 0",
+            "readability.formulas_over_grade",
+        ),
+        (
+            "[readability]\nformulas_over_grade = 6",
+            "readability.formulas_over_grade",
+        ),
+        ("[rules]\nrounding_scale = 0.5", "rules.rounding_scale"),
         (
             "[rules.formulas]\nsmog_sample = -1.0",
             "rules.formulas.smog_sample",
@@ -441,7 +447,10 @@ fn values_out_of_range_are_invalid() -> Result<()> {
             "[rules.formulas]\npolysyllable = 0",
             "rules.formulas.polysyllable",
         ),
-        ("[rules.syllables]\nleast = 0", "rules.syllables.least"),
+        (
+            "[rules.syllables]\nmin_per_word = 0",
+            "rules.syllables.min_per_word",
+        ),
         ("[rules.syllables]\nvowels = []", "rules.syllables.vowels"),
         (
             "[rules.text]\nsentence_ends = \"\"",

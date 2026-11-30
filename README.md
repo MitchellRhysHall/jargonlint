@@ -14,7 +14,7 @@ letters is a hit.
 Five formulas each give a sentence a US school grade. A sentence fails when
 three of them put it over 9. Sentences of four words or fewer get no grade.
 
-Only files that match `readability.files` get a grade. This repo sets it to
+Only files that match `readability.include` get a grade. This repo sets it to
 `**/*.md`.
 
 ## Install
@@ -87,12 +87,12 @@ hard, so `2` drops each hard word. Pass `--word WORD` to drop only that word.
 You can pass it more than once. Pass `--only-in GLOB` to drop each word that is
 used only in files that match the glob, as in `'tests/**'`. Those words are
 simple to rename. Pass `--has-base` to drop each word with a base form on the
-list, as in `exits` when `exit` is on it. The `rules.prune.ends` key lists the
-word ends to try. It only cuts the end, so `dropped` finds no base. Pass
-`--only-text` to drop each word used only as text: in files `readability.files`
-matches, in a string or after a comment mark. A word used as a name in code is
-kept. With more than one flag, `prune` drops only the words that match all of
-them.
+list, as in `exits` when `exit` is on it. The `rules.prune.suffixes` key lists
+the word ends to try. It only cuts the end, so `dropped` finds no base. Pass
+`--only-text` to drop each word used only as text: in files
+`readability.include` matches, in a string or after a comment mark. A word used
+as a name in code is kept. With more than one flag, `prune` drops only the words
+that match all of them.
 
 Pass `--uses` to list each use of each word it drops. It prints them in the
 `-f` format, after the counts. Each use ends in `(text)` or `(name)`. The check
@@ -113,21 +113,21 @@ overrides the default, and a flag overrides both.
 | `format` | `stylish` | | `-f, --format` |
 | `skip_words_shorter_than` | `4` | | `--skip-words-shorter-than` |
 | `skip_words_longer_than` | `30` | 1 or more | `--skip-words-longer-than` |
-| `snippet_chars` | `60` | 1 or more | `--snippet-chars` |
-| `readability.grade` | `9` | | `--grade` |
-| `readability.threshold` | `3` | 1 to 5 | `--threshold` |
-| `readability.min_words` | `5` | | `--min-words` |
-| `gitignore` | `true` | | |
+| `cut_quotes_longer_than` | `60` | 1 or more | `--cut-quotes-longer-than` |
+| `readability.max_grade` | `9` | | `--max-grade` |
+| `readability.formulas_over_grade` | `3` | 1 to 5 | `--formulas-over-grade` |
+| `readability.skip_sentences_shorter_than` | `5` | | `--skip-sentences-shorter-than` |
+| `skip_gitignored` | `true` | | |
 | `include` | `**/*.md` | | |
-| `readability.files` | none | | |
-| `exclude`, `symbols`, `words` | none | | |
+| `readability.include` | none | | |
+| `exclude`, `allowed_symbols`, `words` | none | | |
 
-In `[rules]`, `scale` must be at least 1, `formulas.smog_sample` at least 0,
-`formulas.polysyllable` and `syllables.least` at least 1, and
+In `[rules]`, `rounding_scale` must be at least 1, `formulas.smog_sample` at
+least 0, `formulas.polysyllable` and `syllables.min_per_word` at least 1, and
 `syllables.vowels` and `text.sentence_ends` must not be empty.
 
-With `gitignore = true`, files and folders that git ignores are skipped. Set
-it to `false` to lint them.
+With `skip_gitignored = true`, files and folders that git ignores are skipped.
+Set it to `false` to lint them.
 
 With no `jargonlint.toml`, the defaults apply and each word of 4 to 30
 letters is a hit. Run `jargonlint init` to start from a list of common words.

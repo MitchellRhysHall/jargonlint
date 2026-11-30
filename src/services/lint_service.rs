@@ -43,22 +43,22 @@ impl LintService {
 
 const fn apply(config: &mut Config, overrides: Overrides) {
     let Overrides {
-        grade,
-        min_words,
+        max_grade,
+        skip_sentences_shorter_than,
         skip_words_shorter_than,
         skip_words_longer_than,
-        snippet_chars,
-        threshold,
+        cut_quotes_longer_than,
+        formulas_over_grade,
     } = overrides;
     let readability = &mut config.readability;
-    if let Some(grade) = grade {
-        readability.grade = grade;
+    if let Some(max_grade) = max_grade {
+        readability.max_grade = max_grade;
     }
-    if let Some(min_words) = min_words {
-        readability.min_words = min_words;
+    if let Some(skip_sentences_shorter_than) = skip_sentences_shorter_than {
+        readability.skip_sentences_shorter_than = skip_sentences_shorter_than;
     }
-    if let Some(threshold) = threshold {
-        readability.threshold = threshold;
+    if let Some(formulas_over_grade) = formulas_over_grade {
+        readability.formulas_over_grade = formulas_over_grade;
     }
     if let Some(skip_words_shorter_than) = skip_words_shorter_than {
         config.skip_words_shorter_than = skip_words_shorter_than;
@@ -66,22 +66,22 @@ const fn apply(config: &mut Config, overrides: Overrides) {
     if let Some(skip_words_longer_than) = skip_words_longer_than {
         config.skip_words_longer_than = skip_words_longer_than;
     }
-    if let Some(snippet_chars) = snippet_chars {
-        config.snippet_chars = snippet_chars;
+    if let Some(cut_quotes_longer_than) = cut_quotes_longer_than {
+        config.cut_quotes_longer_than = cut_quotes_longer_than;
     }
 }
 
 pub(crate) fn build(config: Config) -> AppError<Lint> {
     let readability = config.readability;
     let rules = config.rules;
-    let grade_rules = if readability.files.is_empty() {
+    let grade_rules = if readability.include.is_empty() {
         None
     } else {
         Some(GradeRules {
-            files: Globs::new(&rules.files, &readability.files, &[])?,
-            grade: readability.grade,
-            min_words: readability.min_words,
-            threshold: readability.threshold,
+            include: Globs::new(&rules.files, &readability.include, &[])?,
+            max_grade: readability.max_grade,
+            skip_sentences_shorter_than: readability.skip_sentences_shorter_than,
+            formulas_over_grade: readability.formulas_over_grade,
         })
     };
     Ok(Lint {
@@ -90,8 +90,8 @@ pub(crate) fn build(config: Config) -> AppError<Lint> {
         skip_words_longer_than: config.skip_words_longer_than,
         grade_rules,
         rules,
-        snippet_chars: config.snippet_chars,
-        symbols: config.symbols.into_iter().collect(),
+        cut_quotes_longer_than: config.cut_quotes_longer_than,
+        symbols: config.allowed_symbols.into_iter().collect(),
         words: config
             .words
             .iter()
@@ -200,5 +200,11 @@ pub(crate) fn walk(input: Input, config: &Config) -> AppError<Vec<FilePath>> {
     };
     let exclude = Globs::new(file_rules, &[], &config.exclude)?;
     let include = Globs::new(file_rules, &config.include, &[])?;
-    FileRepo::walk(exclude, &include, file_rules, config.gitignore, &roots)
+    FileRepo::walk(
+        exclude,
+        &include,
+        file_rules,
+        config.skip_gitignored,
+        &roots,
+    )
 }

@@ -7,7 +7,7 @@ pub struct Lint {
     pub skip_words_longer_than: usize,
     pub grade_rules: Option<GradeRules>,
     pub rules: Rules,
-    pub snippet_chars: usize,
+    pub cut_quotes_longer_than: usize,
     pub symbols: Set<char>,
     pub words: Set<Str>,
 }

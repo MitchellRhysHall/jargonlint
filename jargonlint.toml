@@ -29,7 +29,7 @@ words = [
     "flat", "flatten", "float", "flush", "fold", "folder",
     "format", "formatter",
     "formulas", "found", "four", "from", "function",
-    "gitignore", "glob", "global", "globs", "good", "googletest", "grade",
+    "gitignore", "gitignored", "glob", "global", "globs", "good", "googletest", "grade",
     "grades", "group", "gtest", "hand",
     "hard", "hash", "heading", "help", "here", "hit", "hits",
     "hide", "http", "https", "ignore", "impl",
@@ -88,7 +88,7 @@ words = [
     "fewer", "five", "flag", "ident", "joiner", "keep",
     "layered", "least", "merge",
     "merged", "middle", "names", "negate", "newline", "percent", "planted", "plural",
-    "polysyllable", "prefix", "punct", "rename", "root", "round",
+    "polysyllable", "prefix", "punct", "rename", "root", "round", "rounding",
     "sample", "scale", "scan", "settings", "stream",
     "tree", "trees", "user", "vowels", "weight", "zero",
     "child", "exists", "exits", "part", "piped",
@@ -145,13 +145,13 @@ words = [
     "overwhelms", "package", "panic", "parts", "pascal", "pedantic", "persistence",
     "phone", "places", "point", "preserve", "println", "prints", "private", "problems",
     "proc", "process", "processing", "profile", "public", "qualifications", "question",
-    "quoted", "reach", "readers", "redundant", "reject", "repeat", "replacen",
+    "quoted", "quotes", "reach", "readers", "redundant", "reject", "repeat", "replacen",
     "repository", "requests", "requires", "rerun", "responses", "restriction", "results",
     "retain", "reuse", "rhys", "roots", "rustfmt", "safety", "save", "school", "second",
     "semicolon", "send", "shadow", "shell", "shorthand", "side", "simple", "single",
     "sink", "sized", "skill", "skills", "skips", "slices", "slicing", "slot", "smile", "sophisticated",
     "span", "spawn", "spelling", "spoiled", "stable", "stanbul", "stay", "step", "still",
-    "subcommands", "subscriber", "success", "successors", "suffix", "super",
+    "subcommands", "subscriber", "success", "successors", "suffix", "suffixes", "super",
     "support", "sync", "syntax", "system", "tables", "tail", "targets", "template",
     "templates", "termination", "terminology", "terms", "tests", "their", "they",
     "thiserror", "those", "time", "times", "titlecase", "todo", "todos", "toolchain",
@@ -161,13 +161,13 @@ words = [
     "wait", "warn", "warnings", "weighted", "which", "whitelist", "whole", "within",
     "works", "writes", "wrods",
 ]
-symbols = []
+allowed_symbols = []
 skip_words_shorter_than = 4
 skip_words_longer_than = 30
 include = ["**/*.rs", "**/*.md", "**/*.toml"]
 exclude = ["target/**", "CHANGELOG.md"]
 
 [readability]
-files = ["**/*.md"]
-grade = 7
-threshold = 3
+formulas_over_grade = 3
+include = ["**/*.md"]
+max_grade = 7

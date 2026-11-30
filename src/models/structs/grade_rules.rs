@@ -2,8 +2,8 @@ use crate::models::{Globs, Num};
 
 #[derive(Debug)]
 pub struct GradeRules {
-    pub files: Globs,
-    pub grade: Num,
-    pub min_words: usize,
-    pub threshold: usize,
+    pub formulas_over_grade: usize,
+    pub include: Globs,
+    pub max_grade: Num,
+    pub skip_sentences_shorter_than: usize,
 }

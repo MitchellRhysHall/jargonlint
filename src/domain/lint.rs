@@ -34,21 +34,23 @@ impl Lint {
             }
         }
         if let Some(grade_rules) = &self.grade_rules
-            && grade_rules.files.matches(&path)
+            && grade_rules.include.matches(&path)
         {
             for sentence in Sentence::parse(text, rules) {
-                if sentence.text.split_whitespace().count() < grade_rules.min_words {
+                if sentence.text.split_whitespace().count()
+                    < grade_rules.skip_sentences_shorter_than
+                {
                     continue;
                 }
                 let grades = ReadingLevel::grades(&sentence.text, self.dictionary, &self.rules);
                 let over = grades
                     .iter()
-                    .filter(|grade| **grade > grade_rules.grade)
+                    .filter(|grade| **grade > grade_rules.max_grade)
                     .count();
-                if over >= grade_rules.threshold {
+                if over >= grade_rules.formulas_over_grade {
                     let formulas = grades.len();
                     let mean = (grades.into_iter().sum::<Num>() / Num::from(formulas))
-                        .round(&self.rules.scale);
+                        .round(&self.rules.rounding_scale);
                     hits.push(Hit {
                         line: sentence.line,
                         col: rules.first_col,
@@ -56,10 +58,10 @@ impl Lint {
                             mean,
                             over,
                             formulas,
-                            limit: &grade_rules.grade,
+                            limit: &grade_rules.max_grade,
                             sentence: Str::snippet(
                                 &sentence.text,
-                                self.snippet_chars,
+                                self.cut_quotes_longer_than,
                                 rules.ellipsis,
                             ),
                         },
@@ -79,7 +81,7 @@ impl Lint {
         let markdown = self
             .grade_rules
             .as_ref()
-            .is_some_and(|grade_rules| grade_rules.files.matches(path));
+            .is_some_and(|grade_rules| grade_rules.include.matches(path));
         let mut lower = StrBuf::new();
         for (line, number) in text.lines().zip(rules.first_line..) {
             for (col, piece) in rules.words(line) {
