@@ -304,11 +304,12 @@ fn sentences_come_from_any_file() -> Result<()> {
 
 #[gtest]
 fn syllable_counts() -> Result<()> {
-    let expected: [(&str, usize); 12] = [
+    let expected: [(&str, usize); 13] = [
         ("area,", 3),
         ("create", 2),
         ("created.", 3),
         ("Create", 2),
+        ("fs", 1),
         ("jargonlint", 3),
         ("the", 1),
         ("make", 1),
