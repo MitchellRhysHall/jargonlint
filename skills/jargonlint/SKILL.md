@@ -58,12 +58,22 @@ jargonlint prune    # drop each word on the list that no file has
 
 `init` fails if the file exists. `prune` can drop more words:
 
-- `--max-count N`: words used `N` times or fewer
+- `--max-count N`: words used `N` times or fewer (0 if no other flag)
 - `--longer-than N`: words of more than `N` chars
 - `--more-syllables-than N`: words of more than `N` syllables
+- `--word WORD`: only this word; pass it more than once for more words
+- `--only-in GLOB`: words used only in files that match, as in `'tests/**'`
+- `--has-base`: words with a base form on the list, as in `exits` for `exit`
+- `--only-text`: words used only as text, and never as a name in code
 
-With more than one, it drops only the words that match each one. To lint a folder
-named `init` or `prune`, pass `./init` or `./prune`.
+With more than one, it drops only the words that match each one.
+
+Pass `--dry-run --uses` first. It prints the counts and each use of each word
+to drop, with `(text)` or `(name)` at the end, and keeps the config as it is.
+`-f` sets the format of the uses. Check the list with the user, then run it
+with no `--dry-run`.
+
+To lint a folder named `init` or `prune`, pass `./init` or `./prune`.
 
 ## Config
 
