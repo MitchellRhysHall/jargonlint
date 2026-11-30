@@ -33,20 +33,6 @@ fn folder(case: &str, config: &str) -> Result<PathBuf> {
     Ok(dir)
 }
 
-fn skipped_tree(case: &str, config: &str) -> Result<Str> {
-    let dir = folder(case, config)?;
-    fs::create_dir_all(dir.join(".git")).or_fail()?;
-    fs::create_dir_all(dir.join(".hidden")).or_fail()?;
-    fs::create_dir_all(dir.join("build")).or_fail()?;
-    fs::write(dir.join(".gitignore"), "build/\nprivate.md\n").or_fail()?;
-    for file in ["a.md", "private.md", "build/b.md", ".hidden/h.md"] {
-        fs::write(dir.join(file), "unknown\n").or_fail()?;
-    }
-    let output = run(&dir, &["-f", "unix", dir.to_str().or_fail()?], &[])?;
-    verify_that!(output.status.code(), some(eq(1_i32)))?;
-    Str::from_utf8(output.stdout).or_fail()
-}
-
 fn init(dir: &Path) -> Result<Output> {
     Command::new(env!("CARGO_BIN_EXE_jargonlint"))
         .arg("init")
@@ -82,6 +68,20 @@ fn run(dir: &Path, args: &[&str], stdin: &[u8]) -> Result<Output> {
         .or_fail()?;
     child.stdin.take().or_fail()?.write_all(stdin).or_fail()?;
     child.wait_with_output().or_fail()
+}
+
+fn skipped_tree(case: &str, config: &str) -> Result<Str> {
+    let dir = folder(case, config)?;
+    fs::create_dir_all(dir.join(".git")).or_fail()?;
+    fs::create_dir_all(dir.join(".hidden")).or_fail()?;
+    fs::create_dir_all(dir.join("build")).or_fail()?;
+    fs::write(dir.join(".gitignore"), "build/\nprivate.md\n").or_fail()?;
+    for file in ["a.md", "private.md", "build/b.md", ".hidden/h.md"] {
+        fs::write(dir.join(file), "unknown\n").or_fail()?;
+    }
+    let output = run(&dir, &["-f", "unix", dir.to_str().or_fail()?], &[])?;
+    verify_that!(output.status.code(), some(eq(1_i32)))?;
+    Str::from_utf8(output.stdout).or_fail()
 }
 
 #[gtest]
