@@ -7,4 +7,5 @@ ignore:
   - Cargo.toml
   - Cargo.lock
   - .githooks
+  - .claude-plugin
   - .github
