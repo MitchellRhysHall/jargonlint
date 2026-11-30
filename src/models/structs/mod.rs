@@ -16,6 +16,7 @@ mod set;
 mod source;
 mod str;
 mod str_buf;
+mod tally;
 
 pub use dictionary::Dictionary;
 pub use file_findings::FileFindings;
@@ -35,3 +36,4 @@ pub use set::Set;
 pub use source::Source;
 pub use str::Str;
 pub use str_buf::StrBuf;
+pub use tally::Tally;

@@ -21,6 +21,7 @@ impl LintService {
             mut input,
             output_file,
             overrides,
+            command: _unused,
         } = request;
         let config = match config(&mut input, overrides, &builtin) {
             Ok(config) => config,
@@ -66,7 +67,7 @@ const fn apply(config: &mut Config, overrides: Overrides) {
     }
 }
 
-fn build(config: Config) -> AppError<Lint> {
+pub(crate) fn build(config: Config) -> AppError<Lint> {
     let readability = config.readability;
     let rules = config.rules;
     let prose = if readability.files.is_empty() {
@@ -99,7 +100,7 @@ fn config(input: &mut Input, overrides: Overrides, builtin: &Builtin) -> AppErro
         Some(path) => FileRepo::read(FilePath(path))?,
         None => FileRepo::read_or_empty(FilePath::from(builtin.files.config.as_ref()))?,
     };
-    let mut config = Config::layered(SettingsRepo::defaults(), user)?;
+    let (mut config, _) = Config::layered(SettingsRepo::defaults(), user)?;
     apply(&mut config, overrides);
     config.exclude.append(&mut input.ignore_patterns);
     Ok(config)
@@ -153,17 +154,7 @@ fn run(
         }
         return Ok(exit(report(&files, format, output, stdout)?));
     }
-    let roots: Vec<FilePath> = if input.paths.is_empty() {
-        file_rules
-            .paths
-            .iter()
-            .map(|path| FilePath::from(path.as_ref()))
-            .collect()
-    } else {
-        input.paths.into_iter().map(FilePath).collect()
-    };
-    let globs = Globs::new(file_rules, &config.include, &config.exclude)?;
-    let paths = FileRepo::walk(globs, file_rules, &roots)?;
+    let paths = walk(input, &config)?;
     let failed = config.rules.exit_failed;
     let lint = build(config)?;
     let mut broken = false;
@@ -188,4 +179,19 @@ fn run(
     } else {
         exit(clean)
     })
+}
+
+pub(crate) fn walk(input: Input, config: &Config) -> AppError<Vec<FilePath>> {
+    let file_rules = &config.rules.files;
+    let roots: Vec<FilePath> = if input.paths.is_empty() {
+        file_rules
+            .paths
+            .iter()
+            .map(|path| FilePath::from(path.as_ref()))
+            .collect()
+    } else {
+        input.paths.into_iter().map(FilePath).collect()
+    };
+    let globs = Globs::new(file_rules, &config.include, &config.exclude)?;
+    FileRepo::walk(globs, file_rules, &roots)
 }

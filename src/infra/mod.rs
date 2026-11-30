@@ -5,4 +5,5 @@ mod regex;
 mod serde;
 mod std;
 mod toml;
+mod toml_edit;
 mod tracing;

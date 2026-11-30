@@ -1,11 +1,14 @@
-use crate::models::{LintRequest, LintResponse};
-use crate::services::LintService;
+use crate::models::{Command, LintRequest, LintResponse};
+use crate::services::{LintService, PruneService};
 
 #[derive(Debug)]
 pub struct LintController;
 
 impl LintController {
-    pub fn lint(request: LintRequest) -> LintResponse {
-        LintService::lint(request)
+    pub fn lint(mut request: LintRequest) -> LintResponse {
+        match request.command.take() {
+            Some(Command::Prune(prune)) => PruneService::prune(prune),
+            None => LintService::lint(request),
+        }
     }
 }

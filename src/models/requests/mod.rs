@@ -1,7 +1,9 @@
 mod input;
 mod lint_request;
 mod overrides;
+mod prune_request;
 
 pub use input::Input;
 pub use lint_request::LintRequest;
 pub use overrides::Overrides;
+pub use prune_request::PruneRequest;

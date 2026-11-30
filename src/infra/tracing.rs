@@ -25,4 +25,8 @@ impl Log {
     pub(crate) fn no_config(path: &FilePath) {
         tracing::warn!("jargonlint: no {path} found, so the defaults apply");
     }
+
+    pub(crate) fn pruned(count: usize, path: &FilePath) {
+        tracing::info!("jargonlint: pruned {count} words from {path}");
+    }
 }

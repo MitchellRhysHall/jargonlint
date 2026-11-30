@@ -9,7 +9,7 @@ use core::mem;
 use core::num::NonZeroUsize;
 use core::ops::{Add, Deref, Div, Mul, Sub};
 use core::str::FromStr;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::fs::{self, File};
 use std::io::{self, BufWriter, Read as _, Write as _};
 use std::path::PathBuf;
@@ -18,7 +18,7 @@ use std::string::FromUtf8Error;
 
 use crate::models::{
     AppError, Cause, FileFindings, FilePath, Finding, Format, LintResponse, Log, Num, Problem,
-    Report, RunError, Set, Source, Str, StrBuf,
+    Report, RunError, Set, Source, Str, StrBuf, Tally,
 };
 
 impl Display for Cause {
@@ -72,7 +72,17 @@ impl FilePath {
         self.decode(read)
     }
 
-    pub(crate) fn write(self, report: &Report<'_>) -> AppError<()> {
+    pub(crate) fn same(&self, other: &Self) -> bool {
+        matches!(
+            (fs::canonicalize(&self.0), fs::canonicalize(&other.0)),
+            (Ok(left), Ok(right)) if left == right
+        )
+    }
+
+    pub(crate) fn write<Text>(self, report: &Text) -> AppError<()>
+    where
+        Text: Display,
+    {
         let written = File::create(&self.0).and_then(|file| {
             let mut out = BufWriter::new(file);
             write!(out, "{report}")?;
@@ -84,7 +94,10 @@ impl FilePath {
         })
     }
 
-    pub(crate) fn write_stdout(self, report: &Report<'_>) -> AppError<()> {
+    pub(crate) fn write_stdout<Text>(self, report: &Text) -> AppError<()>
+    where
+        Text: Display,
+    {
         let mut out = io::stdout().lock();
         write!(out, "{report}")
             .and_then(|()| out.flush())
@@ -470,6 +483,43 @@ impl StrBuf {
 impl fmt::Write for StrBuf {
     fn write_str(&mut self, s: &str) -> fmt::Result {
         self.0.push_str(s);
+        Ok(())
+    }
+}
+
+impl<'words> Tally<'words> {
+    pub fn add(&mut self, word: &str) {
+        if let Some(count) = self.0.get_mut(word) {
+            *count += NonZeroUsize::MIN.get();
+        }
+    }
+
+    pub fn at_most(&self, max: usize) -> Set<&'words str> {
+        self.0
+            .iter()
+            .filter(|&(_, count)| *count <= max)
+            .map(|(&word, _)| word)
+            .collect()
+    }
+
+    pub fn new(words: &'words Set<Str>) -> Self {
+        Self(
+            words
+                .0
+                .iter()
+                .map(|word| (word.as_ref(), usize::MIN))
+                .collect::<HashMap<_, _>>(),
+        )
+    }
+}
+
+impl Display for Tally<'_> {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        let mut sorted: Vec<(&&str, &usize)> = self.0.iter().collect();
+        sorted.sort_by(|left, right| left.1.cmp(right.1).then_with(|| left.0.cmp(right.0)));
+        for (word, count) in sorted {
+            writeln!(f, "{count:>4} {word}")?;
+        }
         Ok(())
     }
 }

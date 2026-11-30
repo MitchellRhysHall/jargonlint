@@ -24,6 +24,7 @@ root = "."
 skip = ".git"
 stdin = "<text>"
 stdout = "-"
+words = "words"
 
 [rules.formulas]
 ari_letters = 4.71
