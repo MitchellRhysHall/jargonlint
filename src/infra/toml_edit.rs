@@ -37,7 +37,7 @@ impl Source {
         let count = array.len();
         let mut doc = DocumentMut::new();
         drop(doc.insert(&rules.files.words, Item::Value(Value::Array(array))));
-        let max = &rules.files.max_word_length;
+        let max = &rules.files.skip_words_longer_than;
         if let Some(item) = defaults.remove(max) {
             drop(doc.insert(max, item));
         }

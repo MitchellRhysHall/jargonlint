@@ -22,8 +22,8 @@ fn lint(grade_rules: Option<GradeRules>, symbols: Set<char>, words: Set<Str>) ->
     let rules = rules()?;
     Ok(Lint {
         dictionary: SyllableRepo::dictionary(),
-        min_word_length: 4,
-        max_word_length: 30,
+        skip_words_shorter_than: 4,
+        skip_words_longer_than: 30,
         grade_rules,
         rules,
         snippet_chars: 60,
@@ -69,7 +69,7 @@ fn grades_match_hand_counts() -> Result<()> {
 #[gtest]
 fn words_over_max_length_are_skipped() -> Result<()> {
     let mut lint = lint(None, Set::new(), Set::new())?;
-    lint.max_word_length = 8;
+    lint.skip_words_longer_than = 8;
     let problems: Vec<Problem<'_>> = lint
         .check(FilePath::from("a.txt"), "syllable readability")
         .hits
@@ -94,7 +94,7 @@ fn hard_sentences_fail_and_short_ones_are_skipped() -> Result<()> {
         Set::new(),
         Set::new(),
     )?;
-    lint.min_word_length = 100;
+    lint.skip_words_shorter_than = 100;
     let text = "# Extraordinarily\n\nUnquestionably sophisticated institutional terminology overwhelms readers.\n";
     let lines: Vec<usize> = lint
         .check(FilePath::from("a.md"), text)

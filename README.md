@@ -56,9 +56,9 @@ jargonlint init [-c PATH]
 ```
 
 `init` writes a config file with a `words` list of about 10,000 common
-English words, one per line, and `max_word_length = 30`. If the file exists, it fails and leaves the file
-as it was. Next, run `jargonlint` to find the other words you need, then run
-`prune` to drop the ones you never use.
+English words, one per line, and `skip_words_longer_than = 30`. If the file
+exists, it fails and leaves the file as it was. Next, run `jargonlint` to find
+the other words you need, then run `prune` to drop the ones you never use.
 
 The list holds the 2,807 most common words of 12dicts by Alan Beale, with
 each form of those words. See `assets/12dicts/LICENSE` for its terms.
@@ -111,8 +111,8 @@ overrides the default, and a flag overrides both.
 | Key | Default | Range | Flag |
 | --- | --- | --- | --- |
 | `format` | `stylish` | | `-f, --format` |
-| `min_word_length` | `4` | | `--min-word-length` |
-| `max_word_length` | `30` | 1 or more | `--max-word-length` |
+| `skip_words_shorter_than` | `4` | | `--skip-words-shorter-than` |
+| `skip_words_longer_than` | `30` | 1 or more | `--skip-words-longer-than` |
 | `snippet_chars` | `60` | 1 or more | `--snippet-chars` |
 | `readability.grade` | `9` | | `--grade` |
 | `readability.threshold` | `3` | 1 to 5 | `--threshold` |

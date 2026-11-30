@@ -158,10 +158,10 @@ fn fields() -> Vec<Field> {
             |config| int(config.snippet_chars),
         ),
         (
-            "max_word_length",
+            "skip_words_longer_than",
             (1..500_i64).prop_map(Value::Integer).boxed(),
             Just(Value::Integer(0)).boxed(),
-            |config| int(config.max_word_length),
+            |config| int(config.skip_words_longer_than),
         ),
         (
             "readability.threshold",
@@ -286,11 +286,15 @@ fn line() -> BoxedStrategy<Str> {
         .boxed()
 }
 
-fn lint(min_word_length: usize, words: Set<Str>, grade_rules: Option<GradeRules>) -> Result<Lint> {
+fn lint(
+    skip_words_shorter_than: usize,
+    words: Set<Str>,
+    grade_rules: Option<GradeRules>,
+) -> Result<Lint> {
     Ok(Lint {
         dictionary: SyllableRepo::dictionary(),
-        min_word_length,
-        max_word_length: 30,
+        skip_words_shorter_than,
+        skip_words_longer_than: 30,
         grade_rules,
         rules: SettingsRepo::rules().or_fail()?,
         snippet_chars: 60,
@@ -546,7 +550,7 @@ fn check_reports_stable_lowercase_words_of_min_length() -> Result<()> {
     let lints = (0..8_usize)
         .map(|min| {
             let mut lint = lint(min, Set::new(), None)?;
-            lint.max_word_length = min + 3;
+            lint.skip_words_longer_than = min + 3;
             Ok(lint)
         })
         .collect::<Result<Vec<Lint>>>()?;
@@ -556,8 +560,8 @@ fn check_reports_stable_lowercase_words_of_min_length() -> Result<()> {
             for found in lint.check(FilePath::from("a.txt"), &text).hits {
                 if let Problem::UnknownWord(word) = found.problem {
                     verify_that!(Str::lowercase(&word), eq(&word))?;
-                    verify_that!(word.chars().count(), ge(lint.min_word_length))?;
-                    verify_that!(word.chars().count(), le(lint.max_word_length))?;
+                    verify_that!(word.chars().count(), ge(lint.skip_words_shorter_than))?;
+                    verify_that!(word.chars().count(), le(lint.skip_words_longer_than))?;
                 }
             }
             Ok(())
@@ -844,8 +848,8 @@ fn valid_config_lints_without_panics_or_bad_grades() -> Result<()> {
             let readability = merged.readability;
             let lint = Lint {
                 dictionary: SyllableRepo::dictionary(),
-                min_word_length: merged.min_word_length,
-                max_word_length: merged.max_word_length,
+                skip_words_shorter_than: merged.skip_words_shorter_than,
+                skip_words_longer_than: merged.skip_words_longer_than,
                 grade_rules: Some(GradeRules {
                     files: Globs::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
                     grade: readability.grade,

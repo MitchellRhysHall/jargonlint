@@ -64,7 +64,7 @@ words = [
     "return", "right", "rules", "rust",
     "section", "seen", "self", "semver",
     "sentence", "sentences", "separated", "serde", "server", "service",
-    "sets", "short",
+    "sets", "short", "shorter",
     "silent", "size", "skip",
     "skipped", "slice", "smog", "snake", "snippet",
     "some", "sort", "source", "split",
@@ -162,8 +162,8 @@ words = [
     "works", "writes", "wrods",
 ]
 symbols = []
-min_word_length = 4
-max_word_length = 30
+skip_words_shorter_than = 4
+skip_words_longer_than = 30
 include = ["**/*.rs", "**/*.md", "**/*.toml"]
 exclude = ["target/**", "CHANGELOG.md"]
 

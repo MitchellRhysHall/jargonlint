@@ -16,8 +16,8 @@ fn bench(criterion: &mut Criterion) {
     let dictionary = SyllableRepo::dictionary();
     let mut lint = Lint {
         dictionary,
-        min_word_length: 4,
-        max_word_length: 30,
+        skip_words_shorter_than: 4,
+        skip_words_longer_than: 30,
         grade_rules: Globs::new(&rules.files, &[Str::from("*.md")], &[])
             .ok()
             .map(|files| GradeRules {

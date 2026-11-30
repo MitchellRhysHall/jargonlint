@@ -12,8 +12,8 @@ impl Lint {
             for (col, piece) in rules.words(line) {
                 let word = lowered(piece, &mut lower);
                 let length = word.chars().count();
-                if length >= self.min_word_length
-                    && length <= self.max_word_length
+                if length >= self.skip_words_shorter_than
+                    && length <= self.skip_words_longer_than
                     && !self.words.contains(word)
                 {
                     hits.push(Hit {
