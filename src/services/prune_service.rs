@@ -22,7 +22,7 @@ impl PruneService {
             dry_run,
             filter,
             format,
-            places,
+            uses,
         } = request;
         let (config, user) = match config(&mut input, &builtin) {
             Ok(pair) => pair,
@@ -32,7 +32,7 @@ impl PruneService {
             }
         };
         let failed = config.rules.exit_failed;
-        match run(input, dry_run, &filter, format, places, user, config) {
+        match run(input, dry_run, &filter, format, uses, user, config) {
             Ok(()) => LintResponse::Clean,
             Err(error) => {
                 Log::failed(&error);
@@ -57,7 +57,7 @@ fn run(
     dry_run: bool,
     filter: &PruneFilter,
     format: Option<Format>,
-    places: bool,
+    list_uses: bool,
     user: Source,
     config: Config,
 ) -> AppError<()> {
@@ -102,10 +102,10 @@ fn run(
     let drop = tally.matching(filter, &outside, &lint.rules.prune, |word| {
         ReadingLevel::syllables(word, lint.dictionary, &lint.rules.syllables)
     });
-    if places {
+    if list_uses {
         let files: Vec<FileHits<'_>> = sources
             .into_iter()
-            .map(|source| lint.places(source.path, &source.text, &drop))
+            .map(|source| lint.uses(source.path, &source.text, &drop))
             .filter(|file| !file.hits.is_empty())
             .collect();
         let stdout = FilePath::from(lint.rules.files.stdout.as_ref());

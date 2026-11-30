@@ -10,8 +10,8 @@ pub struct PruneRequest {
     pub dry_run: bool,
     #[command(flatten)]
     pub filter: PruneFilter,
-    #[arg(short, long, value_enum, help = "Output format for --places")]
+    #[arg(short, long, value_enum, help = "Output format for --uses")]
     pub format: Option<Format>,
-    #[arg(long, help = "List each place where a word to drop is used")]
-    pub places: bool,
+    #[arg(long, help = "List each use of each word to drop")]
+    pub uses: bool,
 }

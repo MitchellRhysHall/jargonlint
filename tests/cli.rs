@@ -316,15 +316,15 @@ fn prune_more_syllables_than_with_max_count_drops_matches_of_both() -> Result<()
 }
 
 #[gtest]
-fn prune_places_lists_each_use_of_dropped_words() -> Result<()> {
-    let dir = folder("prune-places", RARE)?;
+fn prune_uses_lists_each_use_of_dropped_words() -> Result<()> {
+    let dir = folder("prune-uses", RARE)?;
     fs::write(
         dir.join("a.md"),
         "used used rare
 ",
     )
     .or_fail()?;
-    let output = prune(&dir, &["--places", "-f", "unix", "--max-count", "1"])?;
+    let output = prune(&dir, &["--uses", "-f", "unix", "--max-count", "1"])?;
     verify_that!(output.status.code(), some(eq(0)))?;
     let stdout = Str::from_utf8(output.stdout).or_fail()?;
     verify_that!(
@@ -405,7 +405,7 @@ fn prune_has_base_drops_words_with_an_allowed_base() -> Result<()> {
 }
 
 #[gtest]
-fn prune_places_marks_names_and_text() -> Result<()> {
+fn prune_uses_marks_names_and_text() -> Result<()> {
     let dir = folder(
         "prune-kind",
         "include = [\"**/*.rs\"]\nwords = [\"rare\", \"used\", \"word\"]\n",
@@ -413,7 +413,7 @@ fn prune_places_marks_names_and_text() -> Result<()> {
     fs::write(dir.join("a.rs"), "let rare = \"used\"; // word\n").or_fail()?;
     let output = prune(
         &dir,
-        &["--dry-run", "--places", "-f", "unix", "--max-count", "1"],
+        &["--dry-run", "--uses", "-f", "unix", "--max-count", "1"],
     )?;
     let stdout = Str::from_utf8(output.stdout).or_fail()?;
     verify_that!(
