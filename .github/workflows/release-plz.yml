@@ -4,10 +4,14 @@ name: release-plz
 # set the open PR to the new state. The PR changes the version in Cargo.toml
 # and Cargo.lock, and has a new entry in CHANGELOG.md. Then the job sets the
 # same version in both plugin.json files and in the marketplace entry. A merge
-# of that PR is the release. Then the `release` job has four steps: put the
-# crate on crates.io, push the v* tag, make the GitHub release, and move the
-# `stable` branch fast to the release commit. The Claude plugin list has to
-# read `stable`, so it can see a new plugin version only once the crate is out.
+# of that PR is the release. Then the `release` job has three steps: put the
+# crate on crates.io, push the v* tag and make the GitHub release. Next the
+# `build` job runs once for each target. The `publish` job
+# has two steps: upload each build and its sha256 file to the release, and
+# move the `stable` branch fast to the release commit. The Claude plugin list
+# has to read `stable`, so it can see a new plugin version only once the crate
+# is out and each build is on the release. The plugin fetch script,
+# plugin/bin/jargonlint, can then get it.
 #
 # Both run with a GitHub App token, not GITHUB_TOKEN. The default token
 # cannot start workflows. With it, the release PR has no CI.
@@ -98,6 +102,9 @@ jobs:
     permissions:
       contents: read
       id-token: write
+    outputs:
+      created: ${{ steps.release-plz.outputs.releases_created }}
+      tag: ${{ steps.tag.outputs.tag }}
     steps:
       - name: Check the app credentials
         id: creds
@@ -144,14 +151,101 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
           RELEASES: ${{ steps.release-plz.outputs.releases }}
+        id: tag
         run: |
           tag="$(jq -r '.[0].tag' <<<"${RELEASES}")"
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
           zip="${RUNNER_TEMP}/jargonlint-plugin-${tag}.zip"
           git archive --format=zip -o "${zip}" "HEAD:plugin"
           gh release upload --clobber "${tag}" "${zip}"
 
+  build:
+    name: Build ${{ matrix.target }}
+    needs: release
+    if: needs.release.outputs.created == 'true'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-musl
+            runner: ubuntu-latest
+            exe: jargonlint
+          - target: aarch64-unknown-linux-musl
+            runner: ubuntu-24.04-arm
+            exe: jargonlint
+          - target: x86_64-apple-darwin
+            runner: macos-latest
+            exe: jargonlint
+          - target: aarch64-apple-darwin
+            runner: macos-latest
+            exe: jargonlint
+          - target: x86_64-pc-windows-msvc
+            runner: windows-latest
+            exe: jargonlint.exe
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the Rust version set in the toolchain file
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          rustup toolchain install
+          rustup target add "${TARGET}"
+
+      - name: Build jargonlint
+        env:
+          TARGET: ${{ matrix.target }}
+          EXE: ${{ matrix.exe }}
+          CARGO_PROFILE_RELEASE_LTO: 'true'
+          CARGO_PROFILE_RELEASE_STRIP: 'true'
+        run: |
+          cargo build --locked --release --target "${TARGET}"
+          tar -czf "jargonlint-${TARGET}.tar.gz" -C "target/${TARGET}/release" "${EXE}"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: jargonlint-${{ matrix.target }}
+          path: jargonlint-${{ matrix.target }}.tar.gz
+          if-no-files-found: error
+
+  publish:
+    name: Upload each build and move stable
+    needs: [release, build]
+    environment: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app
+        with:
+          client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: jargonlint-*
+          path: out
+
+      - name: Upload each build and its sha256 file to the GitHub release
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          TAG: ${{ needs.release.outputs.tag }}
+        run: |
+          cd out && mv ./*/jargonlint-*.tar.gz . || exit 1
+          for file in jargonlint-*.tar.gz; do
+            sha256sum "${file}" > "${file}.sha256" || exit 1
+          done
+          gh release upload --clobber --repo "${GITHUB_REPOSITORY}" "${TAG}" jargonlint-*.tar.gz*
+
       - name: Move the stable branch to the release commit
-        if: steps.creds.outputs.enabled == '1' && steps.release-plz.outputs.releases_created == 'true'
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
         run: gh api -X PATCH "repos/${GITHUB_REPOSITORY}/git/refs/heads/stable" -f sha="${GITHUB_SHA}" -F force=false
