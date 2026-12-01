@@ -20,14 +20,14 @@ skip_shorter_than = 4
 skip_longer_than = 30
 allowed = [
     "about", "above", "after", "agent", "alloc",
-    "allow", "allowed", "alphabetic",
+    "align", "allow", "allowed", "alphabetic",
     "always", "args", "ascii",
     "assert", "assets", "back", "base",
     "before", "below", "bench", "bencher",
     "black",
     "bool", "borrow", "build", "builder",
     "bytes", "cannot", "cargo",
-    "case", "cases", "cause", "changelog", "changes",
+    "case", "cases", "cause", "center", "changelog", "changes",
     "char", "chars", "check", "checked",
     "chore", "clap", "claude", "clause", "clean", "clear", "clippy", "clone", "codex", "copilot",
     "cmudict", "code", "coleman", "collect",
