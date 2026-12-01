@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.5](https://github.com/MitchellRhysHall/jargonlint/compare/v0.3.4...v0.3.5) - 2026-12-01
+
+### Added
+
+- *(plugin)* fetch a prebuilt jargonlint on first run ([#16](https://github.com/MitchellRhysHall/jargonlint/pull/16))
+
 ## [0.3.4](https://github.com/MitchellRhysHall/jargonlint/compare/v0.3.3...v0.3.4) - 2026-12-01
 
 ### Added
