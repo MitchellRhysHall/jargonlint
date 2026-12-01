@@ -2,7 +2,7 @@
 
 # jargonlint
 
-A fast lint for rare words and hard text.
+A fast lint for the words, symbols and grade of a file.
 
 Models put jargon in code and docs. This lint keeps text to a word list and
 a top grade. It lints this repo in 14 ms.
