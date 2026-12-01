@@ -34,7 +34,8 @@ Do each step in order. If the user names paths, pass them to each run.
    of each one. Ask which words to cut. Pass each one with `--word`, and run
    it once more with no `--dry-run`.
 6. Run `jargonlint -f unix`. The words you cut are now hits.
-7. Fix each hit. Use the rules in "Write plain English". Check new text
+7. Fix each hit. First see if you can cut it, as in "Cut first".
+   Then use the plain English rules. Check new text
    with `--stdin --stdin-filename PATH` before you put it in the file.
    Do not drop any point from the old text. If no word on the list can do,
    ask the user to add it.
@@ -105,6 +106,18 @@ Add a word to `words.allowed` if no other word can do. This is most apt for
 a name.
 Name each word you put in to the user. Do not add paths to `files.exclude`, or
 set a new grade, to hide a hit. Only the user can make that call.
+
+## Cut first
+
+Before you rewrite a hit, see if you can cut it. Try each size in this order:
+
+1. The word. Cut it if the sentence means the same with it gone.
+2. The sentence. Cut it if its point is in the text in some other place.
+   If the point is in no other place, ask the user first.
+3. The paragraph. Cut it if each point in it is in some other place.
+   If a point is in no other place, ask the user first.
+
+End at the first size you can cut. Rewrite only the text you keep.
 
 ## Write plain English
 
