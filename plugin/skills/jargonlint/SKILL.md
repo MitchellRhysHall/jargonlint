@@ -13,8 +13,9 @@ And it finds text that is hard to read. The list and the grade are in
 
 Do each step in order. If the user names paths, pass them to each run.
 
-1. Run `jargonlint --version`. If it is not found, ask the user to run
-   `cargo install jargonlint`, and end the run.
+1. Run `jargonlint --version`. In Claude Code, the plugin can get the tool
+   for you. If it fails, ask the user to run `cargo install jargonlint`,
+   and end the run.
 2. If the repo has no `jargonlint.toml`, run `jargonlint init`. Its list is
    the common words in the files. It sets the grade to run on Markdown. Say to the user that it wrote the file.
 3. See which files the lint checks. Run `jargonlint --list-files` and

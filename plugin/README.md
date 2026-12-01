@@ -16,7 +16,8 @@ Each part of the run has its own command:
 | `/jargonlint:rewrite` | Make a file or some text plain |
 | `/jargonlint:word` | Show each use of a word, and ask to cut it |
 
-The skill uses the `jargonlint` tool, so get it first:
+The skill uses the `jargonlint` tool. In Claude Code, the plugin can get it
+for you. If not, get it first:
 
 ```sh
 cargo install jargonlint
