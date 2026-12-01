@@ -1,7 +1,8 @@
 <h1 align="center"><img src="assets/img/words.svg" alt="jargonlint" width="100%"></h1>
 
 <h3 align="center">A fast lint for the words, symbols and <a href="https://en.wikipedia.org/wiki/Readability">grade</a> of a file.</h3>
-<br>
+
+&nbsp;
 
 AI models put jargon in code and docs. This lint keeps text to a word list
 and a top grade.
