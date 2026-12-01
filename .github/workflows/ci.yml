@@ -3,7 +3,9 @@ name: CI
 on:
   push:
     branches: [main]
+  # `edited` lints a new PR title; the squash merge uses it as the subject.
   pull_request:
+    types: [opened, synchronize, reopened, edited]
 
 permissions:
   contents: read
@@ -44,6 +46,16 @@ jobs:
             range="HEAD"
           fi
           ./.github/workflows/lint/commits.sh "$range"
+
+      - name: Lint the PR title as the squash commit subject
+        if: github.event_name == 'pull_request'
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          msg="${RUNNER_TEMP}/pr-title"
+          printf '%s (#%s)\n' "$TITLE" "$NUMBER" >"$msg"
+          ./.githooks/commit-msg "$msg"
 
   lint:
     name: Lint
