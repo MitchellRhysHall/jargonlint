@@ -2,6 +2,11 @@
 
 <h3 align="center">A fast lint for the words, symbols and <a href="https://en.wikipedia.org/wiki/Readability">grade</a> of a file.</h3>
 
+<p align="center">
+<a href="https://github.com/MitchellRhysHall/jargonlint/actions/workflows/ci.yml"><img src="https://github.com/MitchellRhysHall/jargonlint/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+<a href="https://github.com/MitchellRhysHall/jargonlint/actions/workflows/release-plz.yml"><img src="https://github.com/MitchellRhysHall/jargonlint/actions/workflows/release-plz.yml/badge.svg?branch=main" alt="release-plz"></a>
+</p>
+
 &nbsp;
 
 AI models put jargon in code and docs. This lint keeps text to a word list
