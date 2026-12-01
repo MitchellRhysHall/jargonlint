@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.2](https://github.com/MitchellRhysHall/jargonlint/compare/v0.3.1...v0.3.2) - 2026-12-01
+
+### Other
+
+- *(readme)* add a banner and the release bot avatar ([#10](https://github.com/MitchellRhysHall/jargonlint/pull/10))
+
 ## [0.3.1](https://github.com/MitchellRhysHall/jargonlint/compare/v0.3.0...v0.3.1) - 2026-11-30
 
 ### Fixed
