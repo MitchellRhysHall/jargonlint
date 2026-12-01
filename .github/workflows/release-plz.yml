@@ -146,7 +146,7 @@ jobs:
           tag="$(jq -r '.[0].tag' <<<"${RELEASES}")"
           zip="${RUNNER_TEMP}/jargonlint-plugin-${tag}.zip"
           git archive --format=zip -o "${zip}" "HEAD:plugin"
-          gh release upload "${tag}" "${zip}"
+          gh release upload --clobber "${tag}" "${zip}"
 
       - name: Move the stable branch to the released commit
         if: steps.creds.outputs.enabled == '1' && steps.release-plz.outputs.releases_created == 'true'

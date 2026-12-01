@@ -1,0 +1,29 @@
+name: rerun
+
+# A run on main that fails on its first try gets one more try. Most such
+# failures are a download or a runner that broke for a moment; a real fault
+# fails again and stays red. Every release step is safe to run twice:
+# release-plz skips a version that is already out, the ZIP upload replaces
+# the old file and the stable move to the same commit does nothing.
+
+on:
+  workflow_run:
+    workflows: [CI, release-plz]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  actions: write
+
+jobs:
+  rerun:
+    name: Rerun failed jobs
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Rerun the failed jobs once
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: gh run rerun "${RUN_ID}" --failed --repo "${GITHUB_REPOSITORY}"
