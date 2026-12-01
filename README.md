@@ -1,5 +1,7 @@
 # jargonlint
 
+<img src=".github/words.svg" alt="jargonlint" width="400">
+
 A fast linter of words, symbols and reading level for any text file.
 
 Language models love jargon. They fill code and docs with rare words and hard
