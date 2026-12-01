@@ -10,7 +10,7 @@ name: release-plz
 #
 # Both run with a GitHub App token, not GITHUB_TOKEN: events made with the
 # default token do not start workflows, so the release PR would get no CI.
-# The app id and key live in the `release` environment, whose branch policy
+# The app client id and key live in the `release` environment, whose branch policy
 # admits main alone.
 #
 # crates.io uses trusted publishing: `id-token: write` lets release-plz trade
@@ -40,11 +40,11 @@ jobs:
       - name: Check the app credentials
         id: creds
         env:
-          APP_ID: ${{ secrets.RELEASE_APP_ID }}
+          APP_CLIENT_ID: ${{ secrets.RELEASE_APP_CLIENT_ID }}
           APP_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
         run: |
-          if [ -z "$APP_ID" ] || [ -z "$APP_KEY" ]; then
-            echo "RELEASE_APP_ID / RELEASE_APP_PRIVATE_KEY not configured; skipping." >&2
+          if [ -z "$APP_CLIENT_ID" ] || [ -z "$APP_KEY" ]; then
+            echo "RELEASE_APP_CLIENT_ID / RELEASE_APP_PRIVATE_KEY not configured; skipping." >&2
             echo "enabled=0" >> "$GITHUB_OUTPUT"
           else
             echo "enabled=1" >> "$GITHUB_OUTPUT"
@@ -54,7 +54,7 @@ jobs:
         if: steps.creds.outputs.enabled == '1'
         id: app
         with:
-          app-id: ${{ secrets.RELEASE_APP_ID }}
+          client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
           permission-contents: write
           permission-pull-requests: write
@@ -100,11 +100,11 @@ jobs:
       - name: Check the app credentials
         id: creds
         env:
-          APP_ID: ${{ secrets.RELEASE_APP_ID }}
+          APP_CLIENT_ID: ${{ secrets.RELEASE_APP_CLIENT_ID }}
           APP_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
         run: |
-          if [ -z "$APP_ID" ] || [ -z "$APP_KEY" ]; then
-            echo "RELEASE_APP_ID / RELEASE_APP_PRIVATE_KEY not configured; skipping." >&2
+          if [ -z "$APP_CLIENT_ID" ] || [ -z "$APP_KEY" ]; then
+            echo "RELEASE_APP_CLIENT_ID / RELEASE_APP_PRIVATE_KEY not configured; skipping." >&2
             echo "enabled=0" >> "$GITHUB_OUTPUT"
           else
             echo "enabled=1" >> "$GITHUB_OUTPUT"
@@ -114,7 +114,7 @@ jobs:
         if: steps.creds.outputs.enabled == '1'
         id: app
         with:
-          app-id: ${{ secrets.RELEASE_APP_ID }}
+          client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
           permission-contents: write
 
@@ -146,7 +146,7 @@ jobs:
           tag="$(jq -r '.[0].tag' <<<"${RELEASES}")"
           zip="${RUNNER_TEMP}/jargonlint-plugin-${tag}.zip"
           git archive --format=zip -o "${zip}" "HEAD:plugin"
-          gh release upload "${tag}" "${zip}"
+          gh release upload --clobber "${tag}" "${zip}"
 
       - name: Move the stable branch to the released commit
         if: steps.creds.outputs.enabled == '1' && steps.release-plz.outputs.releases_created == 'true'
