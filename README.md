@@ -78,6 +78,7 @@ jargonlint --stdin [--stdin-filename PATH] < file.md
 | `-c, --config PATH` | Config file, `jargonlint.toml` by default |
 | `-f, --format FORMAT` | `stylish` (default), `compact`, `unix` or `words` |
 | `--ignore-pattern GLOB` | Skip more files; may repeat |
+| `--list-files` | List the files to lint, one per line, and lint none |
 | `-o, --output-file PATH` | Write the report to a file |
 | `--stdin` | Lint text from stdin |
 | `--stdin-filename PATH` | Name for stdin text in the report |

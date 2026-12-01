@@ -17,8 +17,8 @@ use std::process::{ExitCode, Termination};
 use std::string::FromUtf8Error;
 
 use crate::models::{
-    AppError, Cause, FileHits, FilePath, Format, Hit, LintResponse, Log, Num, Problem, PruneFilter,
-    PruneRules, Report, RunError, Set, Source, Str, StrBuf, Tally, UseKind,
+    AppError, Cause, FileHits, FileList, FilePath, Format, Hit, LintResponse, Log, Num, Problem,
+    PruneFilter, PruneRules, Report, RunError, Set, Source, Str, StrBuf, Tally, UseKind,
 };
 
 impl Display for Cause {
@@ -37,6 +37,15 @@ impl<'lint> FileHits<'lint> {
     pub fn new(path: FilePath, mut hits: Vec<Hit<'lint>>) -> Self {
         hits.sort();
         Self { path, hits }
+    }
+}
+
+impl Display for FileList<'_> {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        for path in self.0 {
+            writeln!(f, "{path}")?;
+        }
+        Ok(())
     }
 }
 

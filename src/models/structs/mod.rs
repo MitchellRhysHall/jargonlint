@@ -1,5 +1,6 @@
 mod dictionary;
 mod file_hits;
+mod file_list;
 mod file_path;
 mod globs;
 mod grade_rules;
@@ -20,6 +21,7 @@ mod tally;
 
 pub use dictionary::Dictionary;
 pub use file_hits::FileHits;
+pub use file_list::FileList;
 pub use file_path::FilePath;
 pub use globs::Globs;
 pub use grade_rules::GradeRules;

@@ -18,9 +18,9 @@ Do each step in order. If the user names paths, pass them to each command.
 2. If the repo has no `jargonlint.toml`, run `jargonlint init`. It writes
    only the common words that some file uses. It sets the sentence checks
    to run on Markdown. Say to the user that it wrote the file.
-3. Check which files the lint checks. Run `git ls-files`, and find the
-   text files that no glob in `files.include` matches, or that
-   `files.exclude` skips. Group them by type, as in `*.sh` or `*.yml`.
+3. Check which files the lint checks. Run `jargonlint --list-files` and
+   `git ls-files`, and find the text files that only `git` lists.
+   Group them by type, as in `*.sh` or `*.yml`.
    Run `jargonlint -f words PATHS` on each group to count its new words.
    Give the user a table of each group, with its count of files and of
    new words. Ask which globs to put in `files.include`. Ask the same of
@@ -61,6 +61,7 @@ jargonlint                     # each file that matches include
 jargonlint docs/ src/main.rs   # only the paths you name
 jargonlint -f unix             # one hit per line
 jargonlint -f words            # one line per word, most used first
+jargonlint --list-files        # the files it lints, and no lint
 jargonlint --stdin --stdin-filename docs/NEW.md < text.md
 ```
 

@@ -1,3 +1,4 @@
+use core::fmt::Write as _;
 use std::fs;
 use std::io::Write as _;
 use std::os::unix::fs::symlink;
@@ -601,5 +602,23 @@ fn init_keeps_a_config_that_exists() -> Result<()> {
             .or_fail()?
             .as_ref(),
         eq(CONFIG)
+    )
+}
+
+#[gtest]
+fn list_files_prints_matches_and_lints_none() -> Result<()> {
+    let dir = folder("list-files", CONFIG)?;
+    fs::write(dir.join("b.md"), "unknown\n").or_fail()?;
+    fs::write(dir.join("a.md"), "word\n").or_fail()?;
+    fs::write(dir.join("c.txt"), "unknown\n").or_fail()?;
+    let output = run(&dir, &["--list-files", dir.to_str().or_fail()?], &[])?;
+    let mut expected = StrBuf::new();
+    for name in ["a.md", "b.md"] {
+        writeln!(expected, "{}", dir.join(name).display()).or_fail()?;
+    }
+    verify_that!(output.status.code(), some(eq(0)))?;
+    verify_that!(
+        Str::from_utf8(output.stdout).or_fail()?.as_ref(),
+        eq(expected.take().as_ref())
     )
 }
