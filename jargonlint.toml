@@ -203,7 +203,7 @@ allowed = [
     "uname", "alnum", "basename", "shasum", "schema", "schemas", "homepage", "author",
     "category", "yaml", "commitlintrc", "oidc", "fixup", "cliff", "productivity",
     "disable", "releases", "pinned", "directive", "merges", "paste", "layer", "mutation", "wiki",
-    "temp", "publish", "hooks", "argument", "setup",
+    "temp", "publish", "hooks", "argument", "setup", "agents", "commands",
 ]
 
 [rules.text]

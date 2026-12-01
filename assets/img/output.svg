@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 290" width="980" height="290">
+  <rect width="980" height="290" rx="12" fill="#1f2937"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" xml:space="preserve">
+    <text x="24" y="38" fill="#f9fafb">$ jargonlint docs/intro.md</text>
+    <text x="24" y="60" fill="#ef4444">docs/intro.md:1:1: grade 10.4 (5/5 formulas over 3): "We leverage a robust pipeline to orchestrate the deploy."</text>
+    <text x="24" y="82" fill="#ef4444">docs/intro.md:1:4: unknown word "leverage" (text)</text>
+    <text x="24" y="104" fill="#ef4444">docs/intro.md:1:15: unknown word "robust" (text)</text>
+    <text x="24" y="126" fill="#ef4444">docs/intro.md:1:22: unknown word "pipeline" (text)</text>
+    <text x="24" y="148" fill="#ef4444">docs/intro.md:1:34: unknown word "orchestrate" (text)</text>
+    <text x="24" y="170" fill="#ef4444">docs/intro.md:1:50: unknown word "deploy" (text)</text>
+    <text x="24" y="214" fill="#9ca3af"># fixed: "We run one script to make the build."</text>
+    <text x="24" y="236" fill="#f9fafb">$ jargonlint docs/intro.md &amp;&amp; echo clean</text>
+    <text x="24" y="258" fill="#f9fafb">clean</text>
+  </g>
+</svg>

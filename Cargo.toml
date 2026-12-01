@@ -2,7 +2,7 @@
 name = "jargonlint"
 version = "0.3.3"
 edition = "2024"
-description = "A fast linter of words, symbols and reading level for any text file."
+description = "A fast lint for rare words and hard text."
 license = "MIT"
 repository = "https://github.com/MitchellRhysHall/jargonlint"
 include = ["/src", "/assets", "!/assets/img", "/build.rs", "/LICENSE", "/README.md"]

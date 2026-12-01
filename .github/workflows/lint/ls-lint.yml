@@ -3,6 +3,8 @@ ls:
   .*: kebab-case
   .md: SCREAMING_SNAKE_CASE
   .rs: snake_case
+  plugin/commands:
+    .md: kebab-case
 ignore:
   - Cargo.toml
   - Cargo.lock
