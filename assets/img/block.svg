@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <rect width="256" height="256" rx="56" fill="#1f2937"/>
+  <path d="M43 65l22 -22h148v148l-22 22z" fill="#9ca3af"/>
+  <rect x="43" y="65" width="148" height="148" rx="12" fill="#f9fafb"/>
+  <text x="111" y="188" font-family="Roboto Condensed, Arial Narrow, sans-serif" font-weight="700" font-size="140" text-anchor="middle" fill="#ef4444">J</text>
+</svg>

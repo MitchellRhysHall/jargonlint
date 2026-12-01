@@ -1,3 +1,5 @@
+<img src="assets/img/words.svg" alt="jargonlint" width="400">
+
 # jargonlint
 
 A fast linter of words, symbols and reading level for any text file.
