@@ -5,10 +5,10 @@
 A fast linter of words, symbols and reading level for any text file.
 
 Language models love jargon. They fill code and docs with rare words and hard
-text. jargonlint holds them to a fixed set of English words and a target
+text. jargonlint keeps them to a set list of English words and a target
 grade. It lints this repo in 9 ms.
 
-## How it works
+## How it checks
 
 List the words you allow in `jargonlint.toml`. Any other word of four or more
 letters is a hit.
@@ -66,7 +66,7 @@ words to drop, and then writes each hit in plain English. Or copy the
 `plugin/skills/jargonlint` folder into the skills folder that the
 agent uses.
 
-## Usage
+## Run it
 
 ```sh
 jargonlint [OPTIONS] [PATH...]
@@ -108,11 +108,11 @@ their defaults:
 - `[words]`: the two skip settings, then an `allowed` list of the common
   English words that the files it lints use, one per line.
 
-If the file exists, it fails and leaves the file as it was. If it fails to read a file, it writes nothing. Next, run `jargonlint`
+If the file exists, it fails and keeps the file as it was. If it fails to read a file, it writes nothing. Next, run `jargonlint`
 to find the other words you need.
 
-The list holds the 2,807 most common words of 12dicts by Alan Beale, with
-each form of those words. See `assets/12dicts/LICENSE` for its terms.
+The list has the 2,807 most common words of 12dicts by Alan Beale, with
+each form of those words. See `assets/12dicts/LICENSE` for its license.
 
 To lint a folder named `init`, pass it as `./init`.
 
@@ -128,10 +128,10 @@ jargonlint prune [--max-count COUNT] [--longer-than LENGTH] [--more-syllables-th
 prints the words with their counts, fewest first. Then it drops the words
 used `COUNT` times or fewer from the `words.allowed` list in the config. `COUNT` is 0
 by default, so only unused words go. Pass a count above 0 to drop rare words
-too, then run `jargonlint` to find the places that still use them. Words in
+too, then run `jargonlint` to find the files that still use them. Words in
 the `words.allowed` list don't count.
 
-Pass `--longer-than LENGTH` to drop each word of more than `LENGTH` characters,
+Pass `--longer-than LENGTH` to drop each word of more than `LENGTH` chars,
 used or not. Pass `--more-syllables-than COUNT` to drop each word of more than
 `COUNT` syllables, used or not. Fog and SMOG count a word of 3 syllables as
 hard, so `2` drops each hard word. Pass `--word WORD` to drop only that word.

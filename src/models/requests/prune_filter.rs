@@ -18,7 +18,7 @@ pub struct PruneFilter {
     #[arg(
         long,
         value_name = "LENGTH",
-        help = "Drop words with more characters than this"
+        help = "Drop words with more chars than this"
     )]
     pub longer_than: Option<usize>,
     #[arg(

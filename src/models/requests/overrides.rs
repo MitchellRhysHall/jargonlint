@@ -7,7 +7,7 @@ pub struct Overrides {
     #[arg(
         long,
         value_name = "COUNT",
-        help = "Cut quoted sentences to this many characters"
+        help = "Cut quoted sentences to this many chars"
     )]
     pub cut_quotes_longer_than: Option<usize>,
     #[arg(
@@ -19,7 +19,7 @@ pub struct Overrides {
     #[arg(
         long,
         value_name = "GRADE",
-        help = "Reading grade a sentence may reach"
+        help = "Top reading grade a sentence may have"
     )]
     pub max_grade: Option<Num>,
     #[arg(long, value_name = "COUNT", help = "Skip sentences with fewer words")]
