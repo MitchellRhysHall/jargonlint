@@ -204,7 +204,7 @@ allowed = [
     "category", "yaml", "commitlintrc", "oidc", "fixup", "cliff", "productivity",
     "disable", "releases", "pinned", "directive", "merges", "paste", "layer", "mutation", "wiki",
     "temp", "publish", "hooks", "argument", "setup", "agents", "commands",
-    "matrix", "needs", "musl", "macos", "msvc", "artifact", "data",
+    "matrix", "needs", "musl", "macos", "msvc", "artifact", "data", "wikipedia",
 ]
 
 [rules.text]

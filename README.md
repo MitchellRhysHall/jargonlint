@@ -1,6 +1,6 @@
 <h1 align="center"><img src="assets/img/words.svg" alt="jargonlint" width="100%"></h1>
 
-A fast lint for the words, symbols and grade of a file.
+A fast lint for the words, symbols and [grade](https://en.wikipedia.org/wiki/Readability) of a file.
 
 Models put jargon in code and docs. This lint keeps text to a word list and
 a top grade. It lints this repo in 14 ms.
