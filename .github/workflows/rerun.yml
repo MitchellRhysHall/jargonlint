@@ -4,7 +4,7 @@ name: rerun
 # this kind come from a download, or a runner that was out for a short time. A
 # true bug fails on the second try too, and the run is left red. Each release
 # step can run two times with the same result. release-plz skips a version that is already
-# out. The ZIP upload writes over the old file. To move stable to the same
+# out. The ZIP upload and each build upload write over the old file. To move stable to the same
 # commit changes nothing.
 
 on:

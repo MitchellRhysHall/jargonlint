@@ -36,12 +36,15 @@ fn bad_sha256_fails_and_keeps_nothing() -> Result<()> {
 #[gtest]
 fn fetch_once_then_use_the_cache() -> Result<()> {
     let dir = release("plugin_bin_fetch", false)?;
+    let old = dir.join("cache").join("v0.0.0");
+    fs::create_dir_all(&old).or_fail()?;
     let first = plugin_bin(&dir, &["--version"])?;
     verify_that!(first.status.code(), some(eq(0)))?;
     verify_that!(
         first.stdout.as_slice(),
         eq(b"script --version\n".as_slice())
     )?;
+    verify_that!(old.exists(), eq(false))?;
     fs::remove_dir_all(dir.join("rel")).or_fail()?;
     let second = plugin_bin(&dir, &["-f", "unix"])?;
     verify_that!(second.status.code(), some(eq(0)))?;
