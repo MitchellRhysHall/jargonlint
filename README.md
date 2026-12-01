@@ -1,4 +1,4 @@
-<img src="assets/art/words.svg" alt="jargonlint" width="400">
+<img src="assets/img/words.svg" alt="jargonlint" width="400">
 
 # jargonlint
 
