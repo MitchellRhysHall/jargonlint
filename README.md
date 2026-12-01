@@ -1,6 +1,4 @@
-<p align="center"><img src="assets/img/words.svg" alt="jargonlint" width="100%"></p>
-
-# jargonlint
+<h1 align="center"><img src="assets/img/words.svg" alt="jargonlint" width="100%"></h1>
 
 A fast lint for the words, symbols and grade of a file.
 
