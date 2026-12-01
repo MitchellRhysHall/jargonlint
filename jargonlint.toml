@@ -23,7 +23,7 @@ skip_shorter_than = 4
 skip_longer_than = 30
 allowed = [
     "about", "above", "after", "agent", "alloc",
-    "align", "allow", "allowed", "alphabetic",
+    "align", "allow", "href", "allowed", "alphabetic",
     "always", "args", "ascii",
     "assert", "assets", "back", "base",
     "before", "below", "bench", "bencher",
