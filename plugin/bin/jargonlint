@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+set -uo pipefail
+
+me=jargonlint
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)" || exit 2
+version="$(sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' "${here}/../plugin.json" | head -n 1)"
+[[ -n "${version}" ]] || {
+  echo "${me}: no version in ${here}/../plugin.json" >&2
+  exit 2
+}
+
+os="$(uname -s)"
+arch="$(uname -m)"
+exe=jargonlint
+case "${os}-${arch}" in
+  Linux-x86_64) target=x86_64-unknown-linux-musl ;;
+  Linux-aarch64 | Linux-arm64) target=aarch64-unknown-linux-musl ;;
+  Darwin-x86_64) target=x86_64-apple-darwin ;;
+  Darwin-arm64) target=aarch64-apple-darwin ;;
+  MINGW*-x86_64 | MSYS*-x86_64 | CYGWIN*-x86_64) target=x86_64-pc-windows-msvc exe=jargonlint.exe ;;
+  *)
+    echo "${me}: no prebuilt jargonlint for ${os} ${arch}; run cargo install jargonlint" >&2
+    exit 2
+    ;;
+esac
+
+dir="${CLAUDE_PLUGIN_DATA:-${XDG_CACHE_HOME:-${HOME}/.cache}/jargonlint}/v${version}"
+[[ -x "${dir}/${exe}" ]] && exec "${dir}/${exe}" "$@"
+
+sha256_of() {
+  local out
+  if command -v sha256sum >/dev/null; then
+    out="$(sha256sum "$1")" || return
+  else
+    out="$(shasum -a 256 "$1")" || return
+  fi
+  echo "${out%% *}"
+}
+
+fetch() {
+  local base="${JARGONLINT_RELEASE_URL:-https://github.com/MitchellRhysHall/jargonlint/releases/download/v${version}}"
+  local name="jargonlint-${target}.tar.gz"
+  mkdir -p "${dir}" || return 2
+  local part
+  part="$(mktemp -d "${dir}/.part.XXXXXX")" || return 2
+  echo "${me}: fetch jargonlint ${version} for ${target}" >&2
+  if curl --proto =https,file --tlsv1.2 -fsSL -o "${part}/${name}" "${base}/${name}" &&
+    curl --proto =https,file --tlsv1.2 -fsSL -o "${part}/${name}.sha256" "${base}/${name}.sha256"; then
+    local want got
+    want="$(cut -d ' ' -f 1 "${part}/${name}.sha256")" || want=""
+    got="$(sha256_of "${part}/${name}")" || got=""
+    if [[ -n "${want}" && "${got}" == "${want}" ]]; then
+      if tar -xzOf "${part}/${name}" "${exe}" >"${part}/.bin" && chmod +x "${part}/.bin" && mv -f "${part}/.bin" "${dir}/${exe}"; then
+        rm -rf "${part}"
+        find "${dir%/*}" -mindepth 1 -maxdepth 1 -name 'v*' ! -name "v${version}" -exec rm -rf {} +
+        return 0
+      fi
+    else
+      echo "${me}: ${name} has a bad sha256" >&2
+    fi
+  fi
+  rm -rf "${part}"
+  echo "${me}: could not fetch jargonlint ${version}; run cargo install jargonlint" >&2
+  return 2
+}
+
+fetch || exit 2
+exec "${dir}/${exe}" "$@"
