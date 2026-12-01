@@ -7,7 +7,7 @@ A fast lint for the words, symbols and grade of a file.
 Models put jargon in code and docs. This lint keeps text to a word list and
 a top grade. It lints this repo in 14 ms.
 
-<p align="center"><img src="assets/img/output.svg" alt="jargonlint flags a sentence over the grade and four rare words, and the rewrite is clean" width="742"></p>
+<p align="center"><img src="assets/img/output.svg" alt="jargonlint flags a sentence of jargon: its grade and ten rare words. The rewrite, We build what you need, is clean" width="757"></p>
 
 ```sh
 cargo install jargonlint
