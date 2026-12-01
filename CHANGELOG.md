@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.4](https://github.com/MitchellRhysHall/jargonlint/compare/v0.3.3...v0.3.4) - 2026-12-01
+
+### Added
+
+- *(cli)* add --list-files and plugin commands, rewrite README ([#14](https://github.com/MitchellRhysHall/jargonlint/pull/14))
+
 ## [0.3.3](https://github.com/MitchellRhysHall/jargonlint/compare/v0.3.2...v0.3.3) - 2026-12-01
 
 ### Other
