@@ -14,8 +14,8 @@ std="(^|[^:[:alnum:]_])(std|core|alloc)::"
 git grep -nE "${std}" -- 'src/*.rs' ':!src/infra/' ':!src/models/' && status=1
 git grep -nE "${std}" -- 'src/models/*.rs' | grep -vE '^[^:]+:[0-9]+:use ' && status=1
 if git grep -nwE 'String' -- '*.rs' ':!src/infra/' ':!src/models/structs/str.rs' ':!src/models/structs/str_buf.rs'; then
-    echo "infra: String only inside the Str and StrBuf adapters; use Str or StrBuf" >&2
+    echo "infra: use Str or StrBuf; String is only for the Str and StrBuf types" >&2
     status=1
 fi
-((status == 0)) || echo "infra: third-party crates go through src/infra/<crate>.rs, and so do std, core and alloc; src/models may only import either for derives and newtype fields" >&2
+((status == 0)) || echo "infra: outside crates, std, core and alloc go in src/infra/<crate>.rs; src/models may only import them for derive macros and the fields of one-field structs" >&2
 exit "${status}"

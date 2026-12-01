@@ -5,37 +5,52 @@ description: Run the jargonlint CLI on a repo, prune its word list with the user
 
 # jargonlint
 
-jargonlint checks text files. It finds words that are not on a list, and
-sentences that are too hard to read. The list and the grade are in
+jargonlint checks text files. It finds words that are not on a list.
+And it finds text that is hard to read. The list and the grade are in
 `jargonlint.toml` at the repo root.
 
 ## Run /jargonlint
 
-Do each step in order. If the user names paths, pass them to each command.
+Do each step in order. If the user names paths, pass them to each run.
 
 1. Run `jargonlint --version`. If it is not found, ask the user to run
    `cargo install jargonlint`, and end the run.
-2. If the repo has no `jargonlint.toml`, run `jargonlint init`. It writes
-   only the common words that some file uses. It sets the sentence checks
-   to run on Markdown. Say to the user that it wrote the file.
-3. Run `jargonlint -f words`. Each line is the count, the word, `name` or
+2. If the repo has no `jargonlint.toml`, run `jargonlint init`. Its list is
+   the common words in the files. It sets the grade to run on Markdown. Say to the user that it wrote the file.
+3. See which files the lint checks. Run `jargonlint --list-files` and
+   `git ls-files`. Find the text files that only `git` lists.
+   Group them by type, as in `*.sh` or `*.yml`.
+   Run `jargonlint -f words PATHS` on each group to count its new words.
+   Give the user a table with a row for each group. Show its count of files
+   and of new words. Ask which globs to put in `files.include`. Ask the same of
+   `readability.include` for files of plain text, as in `*.txt`.
+4. Run `jargonlint -f words`. Each line is the count, the word, `name` or
    `text`, and its first use. A `name` word can go on the list. List those
    for the user and ask which to put in `words.allowed`. Each other hit is
-   text to rewrite in step 6.
-4. Run `jargonlint prune --dry-run --uses -f words --max-count 3 --only-text`.
-   It lists rare words that only text uses, with the count and the first use.
-   Give the user a table of those words, with a common word to use in place
+   text to rewrite in step 7.
+5. Run `jargonlint prune --dry-run --uses -f words --max-count 3 --only-text`.
+   It lists the rare words in text only. Each has its count and first use.
+   Give the user a table of those words. Put a common word to use in place
    of each one. Ask which words to cut. Pass each one with `--word`, and run
    it once more with no `--dry-run`.
-5. Run `jargonlint -f unix`. The words you cut are now hits.
-6. Rewrite each hit with the rules in "Write plain English". Check new text
-   with `--stdin --stdin-filename PATH` before you write it to the file.
-   Do not drop any point from the old text. If no word on the list can make it,
-   ask the user to put the word on the list.
-7. Run `jargonlint` once more, and fix hits while it exits 1. At the end,
+6. Run `jargonlint -f unix`. The words you cut are now hits.
+7. Fix each hit. First see if you can cut it, as in "Cut first".
+   Then use the plain English rules. Check new text
+   with `--stdin --stdin-filename PATH` before you put it in the file.
+   Do not drop any point from the old text. If no word on the list can do,
+   ask the user to add it.
+8. Check if the text can pass a lower grade. Take `readability.max_grade` from
+   `jargonlint.toml`, and run `jargonlint -f unix --max-grade N` with `N`
+   one below it. Show the user the count of grade hits and a few of them.
+   Ask if you can set the grade to `N`. If yes, set
+   `readability.max_grade` to `N`, and ask the same for one grade lower.
+   End at the first no. The new grade hits are text to fix in step 9.
+9. Run `jargonlint` once more, and fix hits while it exits 1. At the end,
    list for the user:
-   - the words you cut, which are the words you put after `--word`
+   - the words you cut with `--word`
    - the words you put on the list
+   - the globs you put in `files.include` or `readability.include`
+   - the grade at the start and at the end
    - the count of lines you changed
    - each hit left, and the reason for it
 
@@ -46,13 +61,14 @@ jargonlint                     # each file that matches include
 jargonlint docs/ src/main.rs   # only the paths you name
 jargonlint -f unix             # one hit per line
 jargonlint -f words            # one line per word, most used first
+jargonlint --list-files        # the files it lints, and no lint
 jargonlint --stdin --stdin-filename docs/NEW.md < text.md
 ```
 
 Use `--stdin` to check text before you write it to a file. The name you pass
 to `--stdin-filename` picks the rules, so use the path the file is to have.
 
-Exit code 0 means clean, 1 means hits, and 2 means a config, read or write
+Exit code 0 means clean and 1 means hits. 2 means a config, read or write
 error.
 
 ## Read the hits
@@ -69,37 +85,52 @@ With `-f unix`, each line is `path:line:col: problem`. A problem is one of:
   `readability.max_file_bytes`.
 - `too long (31/25 words): "..."`: the sentence has more words than
   `readability.max_words`.
-- `too many negative words (3/1): "..."`: the sentence has more of `not`,
-  `no`, `never`, `none`, `nothing`, `nobody`, `nowhere`, `neither`, `nor`,
-  `cannot` and words that end in `n't` than
-  `readability.max_negative_words`.
+- `too many negative words (3/1): "..."`: the count of the words below is
+  over `readability.max_negative_words`. They are `not`, `no`, `never`,
+  `none`, `nothing`, `nobody`, `nowhere`, `neither`, `nor` and `cannot`.
+  Words that end in `n't` count too.
 
-Words in code and front matter count too. Only the grade skips code.
+The lint checks words in code too. It checks the front matter too. Only the
+grade skips code.
 
 ## Fix the hits
 
 Fix the text, not the config.
 
-- Unknown word: say the same with words on the list. Then check the
+- Unknown word: use words on the list. Then check the
   text once more, as the new words may not be on the list.
-- Symbol: use the plain ASCII form, as `-` in place of a long line.
-- A sentence hit: rewrite the sentence with the rules below.
+- Symbol: use the plain ASCII form, as `-` for a long line.
+- A hit on a sentence: use the rules below.
 
-Put a word in `words.allowed` only when no other word can do, as with a name.
+Add a word to `words.allowed` if no other word can do. This is most apt for
+a name.
 Name each word you put in to the user. Do not add paths to `files.exclude`, or
 set a new grade, to hide a hit. Only the user can make that call.
 
+## Cut first
+
+Before you rewrite a hit, see if you can cut it. Try each size in this order:
+
+1. The word. Cut it if the sentence means the same with it gone.
+2. The sentence. Cut it if its point is in the text in some other place.
+   If the point is in no other place, ask the user first.
+3. The paragraph. Cut it if each point in it is in some other place.
+   If a point is in no other place, ask the user first.
+
+End at the first size you can cut. Rewrite only the text you keep.
+
 ## Write plain English
 
-Use the rules below each time you write or rewrite text, in this order. The
-sources for the rules are in `assets/plain-english/sources.txt` in the jargonlint repo.
+Use the rules below in this order. Use them each time you write or fix text.
+The sources for the rules are in `assets/plain-english/sources.txt` in the
+`jargonlint` repo.
 
 1. Put the main point or the step first.
-2. Write one step or one point per sentence.
-3. Name the subject, then the verb, then the object.
+2. Put one step or point in a sentence.
+3. Name the subject first. Then the verb, then the object.
 4. Keep the subject near its verb.
 5. Never put a clause within a clause.
-6. Replace a rare word with a word on the list before you split a sentence.
+6. Use a word on the list for a rare word. Do this before you split a sentence.
 7. Give each word one job only, in each place.
 8. If a noun names an act, use the verb in its place.
 9. Put the if part first: "If X, do Y."
@@ -109,12 +140,11 @@ sources for the rules are in `assets/plain-english/sources.txt` in the jargonlin
 12. Say what to do. Use at most one "not" in a sentence. The lint checks
     this one.
 
-The grade is a limit only. Do not cut a sentence into short parts
-just to pass it, because the parts then drop the words that link them. If a sentence
-must stay long, make it plain first. Then split it only where you can keep
-the link.
+The grade is a limit only. Do not cut a sentence up just to pass the grade.
+If you do, the parts drop the words that link them. Make a long sentence
+plain first. Then split it only where you can keep the link.
 
-Each pair below has a sentence, then the same sentence in plain English:
+Each pair below has a hard form, then the plain one:
 
 ```text
 The list is checked by the user.
@@ -140,18 +170,18 @@ jargonlint prune    # drop each word on the list that no file has
 
 `init` fails if the file exists. `prune` can drop more words:
 
-- `--max-count N`: words used `N` times or fewer (0 if no other flag)
+- `--max-count N`: words used `N` times or fewer, or `0` if no other flag
 - `--longer-than N`: words of more than `N` chars
-- `--more-syllables-than N`: words of more than `N` syllables
-- `--word WORD`: only this word; pass it more than once for more words
+- `--more-syllables-than N`: words of more than `N` `syllables`
+- `--word WORD`: only this word; pass it once for each word
 - `--only-in GLOB`: words used only in files that match, as in `'tests/**'`
 - `--has-base`: words with a base form on the list, as in `exits` for `exit`
 - `--only-text`: words used only as text, and never as a name in code
 
-With more than one, it drops only the words that match each one.
+With two or more, it drops the words that match all.
 
-Pass `--dry-run --uses` first. It prints the counts and each use of each word
-to drop, with `(text)` or `(name)` at the end, and keeps the config as it is.
+Pass `--dry-run --uses` first. It prints each word to drop, its count and
+each use. Each use ends in `(text)` or `(name)`. It keeps the config as it is.
 `-f` sets the format of the uses. Check the list with the user, then run it
 with no `--dry-run`.
 
@@ -175,5 +205,5 @@ In `jargonlint.toml`, you are most apt to need:
 | `readability.max_words` | The most words a sentence can have; 1 or more |
 | `readability.max_negative_words` | The most negative words a sentence can have; 0 means none |
 
-Flags come first, then the config, then the defaults. See `jargonlint --help`
+A flag is used first, then the key, then the default. See `jargonlint --help`
 for each flag.

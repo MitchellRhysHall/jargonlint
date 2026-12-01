@@ -1,10 +1,11 @@
 name: rerun
 
-# A run on main that fails on its first try gets one more try. Most such
-# failures are a download or a runner that broke for a moment; a real fault
-# fails again and stays red. Every release step is safe to run twice:
-# release-plz skips a version that is already out, the ZIP upload replaces
-# the old file and the stable move to the same commit does nothing.
+# If a run on main fails on its first try, it has one more try. Most fails of
+# this kind come from a download, or a runner that was out for a short time. A
+# true bug fails on the second try too, and the run is left red. Each release
+# step can run two times with the same result. release-plz skips a version that is already
+# out. The ZIP upload writes over the old file. To move stable to the same
+# commit changes nothing.
 
 on:
   workflow_run:

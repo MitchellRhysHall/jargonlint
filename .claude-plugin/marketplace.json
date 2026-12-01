@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "jargonlint",
-  "description": "Plain-English linting for code and docs.",
+  "description": "Lint code and docs for plain English.",
   "owner": {
     "name": "MitchellRhysHall",
     "url": "https://github.com/MitchellRhysHall"

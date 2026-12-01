@@ -1,7 +1,9 @@
-# Conventional Commits, strict enough for release-plz / git-cliff changelogs.
-# commitlint-rs cannot check the whole-subject length or the blank line before
+# Commit subject lines in the `type(scope): subject` form, as strict as release-plz /
+# git-cliff need to write CHANGELOG.md.
+# commitlint-rs cannot check the whole-subject length or the empty line before
 # the body; .githooks/commit-msg checks those two.
-# Turn the hook on once per clone: git config core.hooksPath .githooks
+# To run .githooks/commit-msg in a clone, set it up once:
+#   git config core.hooksPath .githooks
 rules:
   type-empty: { level: error }
   type-format: { level: error, format: '^[a-z]+$' }

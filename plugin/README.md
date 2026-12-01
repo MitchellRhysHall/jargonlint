@@ -1,14 +1,26 @@
 # jargonlint plugin
 
-With this plugin, an agent can use the `/jargonlint` skill. Run it in a repo.
+This plugin is a skill for an agent: `/jargonlint`. Run it in a repo.
 It sets up the config and has you pick the rare words to drop. Then it writes
-each hit in plain English at the grade you set.
+hits in plain English. It uses the grade you set.
 
-The skill uses the `jargonlint` command, so install it first:
+Each part of the run has its own command:
+
+| Command | Use it to |
+|---|---|
+| `/jargonlint:check` | Show why the lint flags each hit, and edit no files |
+| `/jargonlint:setup` | Set up the lint, and pick the files it checks |
+| `/jargonlint:prune` | Find rare words on the list, and cut them |
+| `/jargonlint:fix` | Rewrite each hit while the lint fails |
+| `/jargonlint:grade` | Set the grade one lower each time you say yes |
+| `/jargonlint:rewrite` | Make a file or some text plain |
+| `/jargonlint:word` | Show each use of a word, and ask to cut it |
+
+The skill uses the `jargonlint` tool, so get it first:
 
 ```sh
 cargo install jargonlint
 ```
 
-The plugin has the same version as the crate. See the
+The plugin is at the same version as the crate. See the
 [main README](https://github.com/MitchellRhysHall/jargonlint) for the rest.

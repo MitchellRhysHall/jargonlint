@@ -2,17 +2,17 @@
 
 help_text() {
   cat <<'EOF2'
-Runs ShellCheck over every tracked shell script with the settings in
-.shellcheckrc: every optional check on and style-level findings fail.
+Runs ShellCheck over each tracked shell script with the settings in
+.shellcheckrc: all checks are on, and hits at each level fail.
 
-Usage: just shellcheck
+Run it: just shellcheck
 
-Shell scripts are tracked *.sh files and tracked files whose first line is a
-sh or bash shebang.
+Shell scripts are tracked *.sh files, and tracked files that start with #!
+and sh or bash.
 
 Runs ShellCheck 0.11.0 (github.com/koalaman/shellcheck): the copy on PATH if it
-is that version, else a release tarball fetched once into
-${XDG_CACHE_HOME:-~/.cache}/shellcheck-0.11.0 and checked against its sha256.
+is that version, else the release file, which it can fetch once into
+${XDG_CACHE_HOME:-~/.cache}/shellcheck-0.11.0 and check with its sha256.
 EOF2
 }
 set -uo pipefail
@@ -26,7 +26,7 @@ case "${1:-}" in
     ;;
   "") ;;
   *)
-    echo "shellcheck-lint: unknown argument: $1" >&2
+    echo "shellcheck-lint: unknown flag: $1" >&2
     exit 2
     ;;
 esac
@@ -76,5 +76,5 @@ done
 SHELLCHECK="$(find_shellcheck)" || exit 2
 "${SHELLCHECK}" -- "${FILES[@]}" && exit 0
 
-echo "shellcheck-lint: fix the findings above; see https://www.shellcheck.net/wiki/SC<code>." >&2
+echo "shellcheck-lint: fix the hits above; see https://www.shellcheck.net/wiki/SC<code>." >&2
 exit 1

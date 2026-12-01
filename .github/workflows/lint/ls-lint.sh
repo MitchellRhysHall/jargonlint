@@ -2,22 +2,22 @@
 
 help_text() {
   cat <<'EOF'
-Refuses a file or directory name that breaks the naming rules in
+Fails on a file or folder name that fails the name rules in
 .github/workflows/lint/ls-lint.yml: kebab-case by default, snake_case for Rust,
 SCREAMING_SNAKE_CASE for Markdown.
 
-Usage: just ls-lint [--staged]
-  (no args)  every tracked path
-  --staged   the paths a commit adds or renames
+Run: just ls-lint [--staged]
+  (no args)  each tracked path
+  --staged   the new paths in the staged commit
 
-Only tracked names are checked: they are copied as empty files into a temp
-tree and ls-lint walks that tree, so build output, caches and other untracked
-files never count. ls-lint given paths as arguments checks only the files, not
-the directories they sit in; the temp tree has both.
+Only tracked names are checked: they are copied as empty files into a new
+tree and ls-lint checks that tree, so build output, cache and other files
+not tracked never count. ls-lint run on paths as args checks only the files,
+not the folders they sit in; the new tree has both.
 
 Runs ls-lint 2.3.2 (github.com/loeffel-io/ls-lint): the copy on PATH if it is
-that version, else a release binary fetched once into
-${XDG_CACHE_HOME:-~/.cache}/ls-lint-2.3.2 and checked against its sha256.
+that version, else a release file it got once into
+${XDG_CACHE_HOME:-~/.cache}/ls-lint-2.3.2 and checks with its sha256.
 EOF
 }
 set -uo pipefail
@@ -33,7 +33,7 @@ case "${1:-}" in
     ;;
   "") ;;
   *)
-    echo "ls-lint: unknown argument: $1" >&2
+    echo "ls-lint: bad arg: $1" >&2
     exit 2
     ;;
 esac

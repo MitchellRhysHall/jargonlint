@@ -1,5 +1,8 @@
 [files]
-include = ["**/*.rs", "**/*.md", "**/*.toml"]
+include = [
+    "**/*.rs", "**/*.md", "**/*.toml", "**/*.json", "**/*.sh", "**/*.yml", "**/*.yaml",
+    ".githooks/*", ".gitignore", ".shellcheckrc", "justfile",
+]
 exclude = ["target/**", "CHANGELOG.md"]
 skip_smaller_than_bytes = 1
 skip_larger_than_bytes = 1_048_576
@@ -7,7 +10,7 @@ skip_larger_than_bytes = 1_048_576
 [readability]
 formulas_over_grade = 3
 include = ["**/*.md"]
-max_grade = 7
+max_grade = 3
 max_words = 25
 max_negative_words = 1
 max_file_bytes = 15_000
@@ -113,7 +116,6 @@ allowed = [
     "tree", "trees", "user", "vowels", "weight", "zero",
     "child", "exists", "exits", "part", "piped",
     "reports", "status", "stdio", "symlink", "tmpdir",
-    "holds",
     "array", "decor", "dropped", "edit", "fewest", "gone", "info",
     "lowered", "most", "prune", "pruned", "rare", "same",
     "sorted", "sources", "tally",
@@ -134,17 +136,17 @@ allowed = [
     "peekable",
     "services",
     "attribute",
-    "characters", "collections",
+    "collections",
     "conflicts", "delimiter",
     "dependencies", "enumerate",
     "infallible", "lifetimes",
     "shellcheck",
     "subcommand",
     "unchecked",
-    "absolute", "against", "alan", "alias", "analyzer", "apostrophe", "apostrophes",
+    "absolute", "alan", "alias", "analyzer", "apostrophe", "apostrophes",
     "append", "applies", "area", "arithmetic", "automated", "beale", "because", "benches", "between",
     "binder", "bindings", "blanket", "block", "body", "bold", "braces", "bracket",
-    "break", "built", "byte", "call", "candidate", "canonicalize", "captures", "casts",
+    "break", "byte", "call", "candidate", "canonicalize", "captures", "casts",
     "categories", "caused", "ceil", "chain", "changed", "channel", "checks", "city",
     "cloned", "closed", "cognitive", "collection", "column", "columns", "come", "comma",
     "complexity", "components", "concat", "constraints", "controllers", "convert",
@@ -152,20 +154,20 @@ allowed = [
     "dict", "digit", "disagree", "disallowed", "doctest", "domain", "don't", "done",
     "duplicate", "edition", "effects", "enable", "encode", "encoded", "endian", "english", "euclid",
     "example", "excessive", "exhaustive", "extension", "extern", "extraordinarily",
-    "fast", "fill", "finds", "fixed", "fixme", "flags", "flesch", "folders", "forbid",
+    "fast", "fill", "finds", "fixme", "flags", "flesch", "folders", "forbid",
     "foreign", "form", "formats", "formatted", "front", "gate", "generate", "generator",
     "github", "give", "groupings", "gunning", "hall", "handles", "harness", "hidden",
     "hint", "hold", "idioms", "ignores", "implementations", "implicit", "import",
     "indexing", "indices", "infinity", "infra", "inline", "inspect", "institutional",
     "intel", "intro", "jargon", "keywords", "labelled", "labels", "language",
-    "leaves", "liau", "link", "links", "linter", "linux", "lists", "little", "locations",
+    "liau", "link", "links", "linter", "linux", "lists", "little", "locations",
     "lock", "love", "macros", "manifest", "mark", "marks", "matched", "matter", "message",
     "meta", "methods", "minimal", "mismatch", "misuse", "mitchell", "modules", "near",
     "need", "negative", "neither", "nesting", "nobody", "note", "nothing", "noun", "nowhere", "numbers", "numeric", "nursery", "object", "ordered",
     "overwhelms", "package", "panic", "parts", "pascal", "pedantic", "persistence",
-    "phone", "places", "point", "preserve", "println", "prints", "private", "problems",
+    "phone", "point", "preserve", "println", "prints", "private", "problems",
     "proc", "process", "processing", "profile", "public", "qualifications", "question",
-    "quoted", "quotes", "reach", "readers", "redundant", "reject", "repeat", "replacen",
+    "quoted", "quotes", "readers", "redundant", "reject", "repeat", "replacen",
     "repository", "requests", "requires", "rerun", "responses", "restriction", "results",
     "retain", "reuse", "rewrite", "rhys", "roots", "rustfmt", "safety", "save", "school", "second",
     "semicolon", "send", "shadow", "shell", "shorthand", "side", "simple", "single",
@@ -173,12 +175,36 @@ allowed = [
     "span", "spawn", "spelling", "spoiled", "stable", "stanbul", "stay", "step", "still",
     "subcommands", "subject", "subscriber", "success", "successors", "suffix", "suffixes", "super",
     "support", "sync", "syntax", "system", "tables", "tail", "targets", "template",
-    "templates", "termination", "terminology", "terms", "tests", "their", "they",
+    "templates", "termination", "terminology", "tests", "their", "they",
     "thiserror", "those", "time", "times", "titlecase", "todo", "todos", "toolchain",
     "tools", "trailing", "transparent", "tricky", "trimmed", "trivial", "underscore",
     "unicode", "unimplemented", "union", "unit", "unquestionably", "unreachable",
-    "unreadable", "unsafe", "unstable", "usage", "utilities", "valid", "variable", "verb", "very",
+    "unreadable", "unsafe", "unstable", "utilities", "valid", "variable", "verb", "very",
     "wait", "warn", "warnings", "weighted", "what", "which", "whitelist", "whole", "within",
-    "works", "writes", "wrods",
+    "writes", "wrods",
     "larger", "metadata", "smaller",
+    "bash", "pipefail", "commitlint", "mapfile", "grep", "printf", "authored", "echo", "esac",
+    "branches", "pull", "types", "opened", "synchronize", "reopened", "edited", "permissions",
+    "contents", "concurrency", "cancel", "progress", "event", "term", "color", "jobs", "runs",
+    "ubuntu", "latest", "timeout", "minutes", "steps", "actions", "checkout", "persist",
+    "credentials", "fetch", "swatinem", "cache", "locked", "elif", "null", "workflows",
+    "githooks", "rustup", "uncomment", "layers", "properties", "property", "fromjson",
+    "additions", "variables", "anthropic", "feat", "refactor", "perf", "revert", "scope",
+    "shas", "trap", "attr", "justfile", "shellcheckrc", "space", "tracked", "declare", "local",
+    "tool", "member", "mkdir", "xxxxxx", "download", "curl", "proto", "tlsv", "unzip", "gunzip",
+    "chmod", "kebab", "screaming", "staged", "mode", "arch", "aarch", "darwin", "apple", "diff",
+    "cached", "dirs", "workdir", "json", "heads", "show", "content", "plugins", "headline",
+    "argjson", "query", "owner", "graphql", "strict", "koalaman", "goldziher", "loeffel",
+    "decl", "acmr", "stage", "quiet", "threads", "refs", "environment", "creds", "client",
+    "secrets", "outputs", "enabled", "permission", "action", "archive", "upload", "clobber",
+    "patch", "force", "completed", "conclusion", "attempt", "worktrees", "worktree", "external",
+    "scriptdir", "positional", "fuzz", "home", "commit", "commits", "exemptions", "squash",
+    "branch", "workflow", "arguments", "comments", "script", "scripts", "toplevel", "mktemp",
+    "uname", "alnum", "basename", "shasum", "schema", "schemas", "homepage", "author",
+    "category", "yaml", "commitlintrc", "oidc", "fixup", "cliff", "productivity",
+    "disable", "releases", "pinned", "directive", "merges", "paste", "layer", "mutation", "wiki",
+    "temp", "publish", "hooks", "argument", "setup", "agents", "commands",
 ]
+
+[rules.text]
+word = '[0-9a-f]{32,}|\\\p{Alphabetic}|\p{Alphabetic}+(?:\x27\p{Alphabetic}+)*'

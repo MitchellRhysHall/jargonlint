@@ -1,22 +1,23 @@
 name: release-plz
 
-# On every push to main, `release-pr` opens or refreshes one release PR
-# (version bump in Cargo.toml + Cargo.lock, CHANGELOG.md), then sets the
-# same version in both plugin.json files and the marketplace entry. Merging
-# that PR is the release: `release` then publishes to crates.io, pushes the
-# v* tag, creates the GitHub release and fast-forwards the `stable` branch
-# to the released commit. Anthropic's plugin directory tracks `stable`, so
-# it sees a new plugin version only when the crate ships.
+# Each push to main runs `release-pr`. Its job is to open one release PR, or to
+# set the open PR to the new state. The PR changes the version in Cargo.toml
+# and Cargo.lock, and has a new entry in CHANGELOG.md. Then the job sets the
+# same version in both plugin.json files and in the marketplace entry. A merge
+# of that PR is the release. Then the `release` job has four steps: put the
+# crate on crates.io, push the v* tag, make the GitHub release, and move the
+# `stable` branch fast to the release commit. The Claude plugin list has to
+# read `stable`, so it can see a new plugin version only once the crate is out.
 #
-# Both run with a GitHub App token, not GITHUB_TOKEN: events made with the
-# default token do not start workflows, so the release PR would get no CI.
-# The app client id and key live in the `release` environment, whose branch policy
-# admits main alone.
+# Both run with a GitHub App token, not GITHUB_TOKEN. The default token
+# cannot start workflows. With it, the release PR has no CI.
+# The app client id and key are in the `release` environment. Its branch
+# rules allow only main.
 #
-# crates.io uses trusted publishing: `id-token: write` lets release-plz trade
-# the job's OIDC token for a short-lived publish token, so no registry token
-# is stored. crates.io must list this repo, this workflow file and the
-# `release` environment as a trusted publisher.
+# crates.io can count on this repo as a source. With `id-token: write`,
+# release-plz can give the job OIDC token to crates.io and get a short token
+# back, so no crates.io token is kept here. crates.io must list this repo, this
+# workflow file and the `release` environment as a source it can count on.
 
 on:
   push:
@@ -44,7 +45,7 @@ jobs:
           APP_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
         run: |
           if [ -z "$APP_CLIENT_ID" ] || [ -z "$APP_KEY" ]; then
-            echo "RELEASE_APP_CLIENT_ID / RELEASE_APP_PRIVATE_KEY not configured; skipping." >&2
+            echo "RELEASE_APP_CLIENT_ID / RELEASE_APP_PRIVATE_KEY not set, so the release steps do not run." >&2
             echo "enabled=0" >> "$GITHUB_OUTPUT"
           else
             echo "enabled=1" >> "$GITHUB_OUTPUT"
@@ -65,11 +66,11 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Install pinned Rust
+      - name: Install the Rust version set in the toolchain file
         if: steps.creds.outputs.enabled == '1'
         run: rustup toolchain install
 
-      - name: Open or refresh the release PR
+      - name: Open the release PR, or set it to the new state
         if: steps.creds.outputs.enabled == '1'
         id: release-plz
         uses: release-plz/action@66b324fd6c72d05d2a08568492ecdd62bfb8a62b # v0.5.148
@@ -78,8 +79,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ steps.app.outputs.token }}
 
-      # release-plz force-pushes over bot commits each time it refreshes the
-      # PR, so this runs after every refresh, not only when the version moves.
+      # release-plz can force a push over bot commits each time it sets the PR
+      # to the new state. So this step has to run each time, and not only when
+      # the version changes.
       - name: Set the plugin version on the release PR
         if: steps.creds.outputs.enabled == '1' && steps.release-plz.outputs.prs_created == 'true'
         env:
@@ -104,7 +106,7 @@ jobs:
           APP_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
         run: |
           if [ -z "$APP_CLIENT_ID" ] || [ -z "$APP_KEY" ]; then
-            echo "RELEASE_APP_CLIENT_ID / RELEASE_APP_PRIVATE_KEY not configured; skipping." >&2
+            echo "RELEASE_APP_CLIENT_ID / RELEASE_APP_PRIVATE_KEY not set, so the release steps do not run." >&2
             echo "enabled=0" >> "$GITHUB_OUTPUT"
           else
             echo "enabled=1" >> "$GITHUB_OUTPUT"
@@ -124,11 +126,11 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Install pinned Rust
+      - name: Install the Rust version set in the toolchain file
         if: steps.creds.outputs.enabled == '1'
         run: rustup toolchain install
 
-      - name: Publish, tag and release a merged release PR
+      - name: Put the crate on crates.io, tag it and make the release
         if: steps.creds.outputs.enabled == '1'
         id: release-plz
         uses: release-plz/action@66b324fd6c72d05d2a08568492ecdd62bfb8a62b # v0.5.148
@@ -137,7 +139,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ steps.app.outputs.token }}
 
-      - name: Attach the plugin ZIP to the GitHub release
+      - name: Upload the plugin ZIP to the GitHub release
         if: steps.creds.outputs.enabled == '1' && steps.release-plz.outputs.releases_created == 'true'
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
@@ -148,7 +150,7 @@ jobs:
           git archive --format=zip -o "${zip}" "HEAD:plugin"
           gh release upload --clobber "${tag}" "${zip}"
 
-      - name: Move the stable branch to the released commit
+      - name: Move the stable branch to the release commit
         if: steps.creds.outputs.enabled == '1' && steps.release-plz.outputs.releases_created == 'true'
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}

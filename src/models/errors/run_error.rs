@@ -5,7 +5,7 @@ use crate::models::{FilePath, Str};
 
 #[derive(Debug, Error)]
 pub enum RunError {
-    #[error("cannot parse the built-in settings")]
+    #[error("cannot parse the builtin settings")]
     Builtin { source: Cause },
     #[error("cannot parse {path}")]
     Config { path: FilePath, source: Cause },

@@ -2,22 +2,22 @@
 
 help_text() {
   cat <<'EOF'
-Refuses a comment in a code file, doc comments (///, //!, /** */)
-included: the why behind a line goes in the commit message or the README.
-Kept: SAFETY: reasons on unsafe blocks and the ShellCheck hints listed in
-.github/workflows/lint/uncomment.toml. uncomment's own keep-list is off: it matches words such as
-"debug" and "preview" anywhere in a comment.
+Fails on a comment in a code file, doc comments (///, //!, /** */)
+too: the why of a line is for the commit message or the README.
+Kept: SAFETY: the reason on unsafe code and the ShellCheck marks named in
+.github/workflows/lint/uncomment.toml. The keep-list of uncomment is off: it matches words like
+"debug" and "todo" in any comment.
 
-Usage: just uncomment [--staged|--fix]
-  (no args)  every tracked code file
+Run: just uncomment [--staged|--fix]
+  (no args)  each tracked code file
   --staged   the staged code files, as staged
-  --fix      remove the comments the check would refuse, in place
+  --fix      remove the comments the check fails on, in place
 
 Code files are *.rs, *.sh and *.toml.
 
 Runs uncomment 3.10.4 (github.com/Goldziher/uncomment): the copy on PATH if it
-is that version, else a release tarball fetched once into
-${XDG_CACHE_HOME:-~/.cache}/uncomment-3.10.4 and checked against its sha256.
+is that version, else a release tar file it got once into
+${XDG_CACHE_HOME:-~/.cache}/uncomment-3.10.4 and checks with its sha256.
 EOF
 }
 set -uo pipefail
@@ -34,7 +34,7 @@ case "${1:-}" in
     ;;
   "") ;;
   *)
-    echo "uncomment-lint: unknown argument: $1" >&2
+    echo "uncomment-lint: bad arg: $1" >&2
     exit 2
     ;;
 esac
@@ -97,7 +97,7 @@ case $? in
   0) exit 0 ;;
   1) ;;
   *)
-    echo "uncomment-lint: uncomment could not finish the check" >&2
+    echo "uncomment-lint: uncomment did not end the check" >&2
     exit 2
     ;;
 esac

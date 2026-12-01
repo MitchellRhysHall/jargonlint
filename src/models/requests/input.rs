@@ -22,7 +22,7 @@ pub struct Input {
         long,
         value_name = "PATH",
         requires = "stdin",
-        help = "Path to report for stdin text; readability.include is matched against it"
+        help = "Path to report for stdin text; readability.include globs match it"
     )]
     pub stdin_filename: Option<PathBuf>,
 }

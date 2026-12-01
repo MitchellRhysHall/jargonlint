@@ -15,5 +15,5 @@ case "${subject}" in
   "Merge "* | "fixup! "* | "squash! "*) exit 0 ;;
   *) ;;
 esac
-((${#subject} <= 72)) || { echo "commit-msg: subject exceeds 72 characters (${#subject})" >&2; exit 1; }
-[[ -z "${lines[1]:-}" ]] || { echo "commit-msg: leave a blank line between subject and body" >&2; exit 1; }
+((${#subject} <= 72)) || { echo "commit-msg: subject is over 72 chars (${#subject})" >&2; exit 1; }
+[[ -z "${lines[1]:-}" ]] || { echo "commit-msg: put an empty line between subject and body" >&2; exit 1; }

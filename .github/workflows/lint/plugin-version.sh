@@ -11,6 +11,6 @@ for check in 'plugin/plugin.json:.version' '.claude-plugin/marketplace.json:.plu
   got="$(jq -r "${check#*:}" "${file}")" || exit 2
   [[ "${got}" == "${want}" ]] || { echo "plugin-version: ${file} has ${got}, Cargo.toml has ${want}" >&2; status=1; }
 done
-cmp -s plugin/plugin.json plugin/.claude-plugin/plugin.json || { echo "plugin-version: plugin/.claude-plugin/plugin.json differs from plugin/plugin.json" >&2; status=1; }
-cmp -s LICENSE plugin/LICENSE || { echo "plugin-version: plugin/LICENSE differs from LICENSE" >&2; status=1; }
+cmp -s plugin/plugin.json plugin/.claude-plugin/plugin.json || { echo "plugin-version: plugin/.claude-plugin/plugin.json must match plugin/plugin.json" >&2; status=1; }
+cmp -s LICENSE plugin/LICENSE || { echo "plugin-version: plugin/LICENSE must match LICENSE" >&2; status=1; }
 exit "${status}"
