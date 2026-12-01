@@ -1,23 +1,23 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
-# List the recipes
+# List the jobs
 default:
     @just --list
 
-# Every tree-wide lint
+# Each lint on the whole tree
 lint: uncomment ls-lint inline-tests types infra layers shellcheck exemptions literals plugin-version
 
-# Refuse comments in code files
+# Fail on comments in code files
 [positional-arguments]
 uncomment *args:
     ./.github/workflows/lint/uncomment.sh "$@"
 
-# Check tracked file names against .github/workflows/lint/ls-lint.yml
+# Check tracked file names with .github/workflows/lint/ls-lint.yml
 [positional-arguments]
 ls-lint *args:
     ./.github/workflows/lint/ls-lint.sh "$@"
 
-# Refuse tests outside tests/
+# Fail on tests outside tests/
 inline-tests:
     ./.github/workflows/lint/inline-tests.sh
 
@@ -25,11 +25,11 @@ inline-tests:
 types:
     ./.github/workflows/lint/types.sh
 
-# Lint commit messages in a range, every commit by default
+# Lint the commit text in a range, each commit by default
 commits range="HEAD":
     ./.github/workflows/lint/commits.sh "{{range}}"
 
-# Third-party crates and std only through src/infra
+# Use outside crates and std only in src/infra
 infra:
     ./.github/workflows/lint/infra.sh
 
@@ -37,23 +37,23 @@ infra:
 layers:
     ./.github/workflows/lint/layers.sh
 
-# Lint shell scripts with every ShellCheck check on
+# Lint shell scripts with each ShellCheck check on
 shellcheck:
     ./.github/workflows/lint/shellcheck.sh
 
-# Refuse inline lint exemptions and #[must_use]
+# Fail on inline lint exemptions and #[must_use]
 exemptions:
     ./.github/workflows/lint/exemptions.sh
 
-# Plugin manifest versions must match Cargo.toml
+# The plugin manifest version must match Cargo.toml
 plugin-version:
     ./.github/workflows/lint/plugin-version.sh
 
-# Claude Code's strict check on the plugin and marketplace manifests
+# The strict check of Claude Code on the plugin and marketplace manifest files
 plugin-validate:
     ./.github/workflows/lint/plugin-validate.sh
 
-# Refuse string, number and char literals in src
+# Fail on string, number and char literals in src
 literals:
     cargo test --test literals
 

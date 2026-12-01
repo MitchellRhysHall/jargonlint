@@ -2,16 +2,15 @@
 
 help_text() {
   cat <<'EOF2'
-Refuses every inline lint exemption and every #[must_use]. In Rust code that
-is an #[expect(..)], an #[allow(..)], a #[warn(..)], their #![..] crate forms,
-a cfg_attr that wraps one, and #[must_use] in any form. In shell scripts,
-the justfile and workflow files it is a ShellCheck disable directive or a
-source directive pointed at /dev/null. A site that trips a lint gets an
-implementation that does not. A rule that cannot work in this codebase is
-turned off in Cargo.toml [lints] or .shellcheckrc. Test code is held to the
-same rules. There is no allow list.
+Fails on each inline lint skip and each #[must_use]. In Rust code that
+is an #[expect(..)], an #[allow(..)], a #[warn(..)], their #![..] crate form,
+a cfg_attr with one in it, and #[must_use] in any form. In shell scripts,
+the justfile and workflow files it is a ShellCheck line that skips a check, or
+a source line that names /dev/null. Code that fails a lint is changed so it
+can pass. A lint that cannot pass in this repo is set off in Cargo.toml
+[lints] or .shellcheckrc. Test code must pass the same lints. No allow list.
 
-Usage: just exemptions
+Run: just exemptions
 EOF2
 }
 set -uo pipefail
@@ -25,7 +24,7 @@ case "${1:-}" in
     ;;
   "") ;;
   *)
-    echo "exemption-lint: unknown argument: $1" >&2
+    echo "exemptions: bad arg: $1" >&2
     exit 2
     ;;
 esac
@@ -50,5 +49,5 @@ done
 status=0
 git grep -nIE "${attribute}" -- '*.rs' && status=1
 git grep -nIE "${directive}" -- "${shell[@]}" justfile '.github/workflows/*' && status=1
-((status == 0)) || echo "exemption-lint: fix the code above, or turn the rule off in Cargo.toml [lints] or .shellcheckrc" >&2
+((status == 0)) || echo "exemptions: fix the code above, or set the lint off in Cargo.toml [lints] or .shellcheckrc" >&2
 exit "${status}"

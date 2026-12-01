@@ -1,5 +1,8 @@
 [files]
-include = ["**/*.rs", "**/*.md", "**/*.toml"]
+include = [
+    "**/*.rs", "**/*.md", "**/*.toml", "**/*.json", "**/*.sh", "**/*.yml", "**/*.yaml",
+    ".githooks/*", ".gitignore", ".shellcheckrc", "justfile",
+]
 exclude = ["target/**", "CHANGELOG.md"]
 skip_smaller_than_bytes = 1
 skip_larger_than_bytes = 1_048_576
@@ -7,7 +10,7 @@ skip_larger_than_bytes = 1_048_576
 [readability]
 formulas_over_grade = 3
 include = ["**/*.md"]
-max_grade = 7
+max_grade = 3
 max_words = 25
 max_negative_words = 1
 max_file_bytes = 15_000
@@ -180,4 +183,28 @@ allowed = [
     "wait", "warn", "warnings", "weighted", "what", "which", "whitelist", "whole", "within",
     "writes", "wrods",
     "larger", "metadata", "smaller",
+    "bash", "pipefail", "commitlint", "mapfile", "grep", "printf", "authored", "echo", "esac",
+    "branches", "pull", "types", "opened", "synchronize", "reopened", "edited", "permissions",
+    "contents", "concurrency", "cancel", "progress", "event", "term", "color", "jobs", "runs",
+    "ubuntu", "latest", "timeout", "minutes", "steps", "actions", "checkout", "persist",
+    "credentials", "fetch", "swatinem", "cache", "locked", "elif", "null", "workflows",
+    "githooks", "rustup", "uncomment", "layers", "properties", "property", "fromjson",
+    "additions", "variables", "anthropic", "feat", "refactor", "perf", "revert", "scope",
+    "shas", "trap", "attr", "justfile", "shellcheckrc", "space", "tracked", "declare", "local",
+    "tool", "member", "mkdir", "xxxxxx", "download", "curl", "proto", "tlsv", "unzip", "gunzip",
+    "chmod", "kebab", "screaming", "staged", "mode", "arch", "aarch", "darwin", "apple", "diff",
+    "cached", "dirs", "workdir", "json", "heads", "show", "content", "plugins", "headline",
+    "argjson", "query", "owner", "graphql", "strict", "koalaman", "goldziher", "loeffel",
+    "decl", "acmr", "stage", "quiet", "threads", "refs", "environment", "creds", "client",
+    "secrets", "outputs", "enabled", "permission", "action", "archive", "upload", "clobber",
+    "patch", "force", "completed", "conclusion", "attempt", "worktrees", "worktree", "external",
+    "scriptdir", "positional", "fuzz", "home", "commit", "commits", "exemptions", "squash",
+    "branch", "workflow", "arguments", "comments", "script", "scripts", "toplevel", "mktemp",
+    "uname", "alnum", "basename", "shasum", "schema", "schemas", "homepage", "author",
+    "category", "yaml", "commitlintrc", "oidc", "fixup", "cliff", "productivity",
+    "disable", "releases", "pinned", "directive", "merges", "paste", "layer", "mutation", "wiki",
+    "temp", "publish", "hooks", "argument", "setup",
 ]
+
+[rules.text]
+word = '[0-9a-f]{32,}|\\\p{Alphabetic}|\p{Alphabetic}+(?:\x27\p{Alphabetic}+)*'

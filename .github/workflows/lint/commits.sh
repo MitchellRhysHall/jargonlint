@@ -4,7 +4,7 @@ top="$(git rev-parse --show-toplevel)" || exit 2
 
 range="${1:-HEAD}"
 shas="$(git rev-list --no-merges "${range}")" || {
-  echo "commits: cannot resolve '${range}'" >&2
+  echo "commits: cannot find '${range}'" >&2
   exit 2
 }
 

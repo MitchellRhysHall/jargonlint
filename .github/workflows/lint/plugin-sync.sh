@@ -3,16 +3,16 @@
 help_text() {
   cat <<'EOF2'
 Sets the plugin version in both plugin.json files and the marketplace
-entry on the release PR branch to the version release-plz picked, in one
-verified commit made through the GraphQL API. Does nothing when all already
-match.
+entry on the release PR branch to the version that release-plz set, in one
+commit from the GitHub API that GitHub can verify. If all match already, it
+writes no commit.
 
-Usage: plugin-sync.sh [--dry-run]
+Run it: plugin-sync.sh [--dry-run]
 
-Reads the release-plz action's `pr` output from $PR and the repo from
-$GITHUB_REPOSITORY, and calls the API with gh, so GH_TOKEN must be set.
-With --dry-run it reads the files and head from the local checkout instead
-and prints the GraphQL request without sending it.
+It uses the `pr` output of the release-plz step from $PR, and the repo from
+$GITHUB_REPOSITORY. It uses gh for the API, so GH_TOKEN must be set.
+With --dry-run it uses the files and head from the local checkout, and
+prints the API request in place of a send.
 EOF2
 }
 set -uo pipefail
@@ -26,7 +26,7 @@ case "${1:-}" in
   --dry-run) dry=1 ;;
   "") ;;
   *)
-    echo "plugin-sync: unknown argument: $1" >&2
+    echo "plugin-sync: unknown flag: $1" >&2
     exit 2
     ;;
 esac

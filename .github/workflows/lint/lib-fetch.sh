@@ -21,7 +21,7 @@ fetch_pinned() {
   local part
   part="$(mktemp -d "${dir}/.part.XXXXXX")" || return 2
   local download="${part}/${url##*/}"
-  echo "${me}: fetching ${tool} ${version} (${url##*/})" >&2
+  echo "${me}: fetch ${tool} ${version} (${url##*/})" >&2
   if ! curl --proto =https --tlsv1.2 -fsSL -o "${download}" "${url}"; then
     rm -rf "${part}"
     return 2
@@ -29,7 +29,7 @@ fetch_pinned() {
   local got
   got="$(sha256_of "${download}")" || got=""
   if [[ "${got}" != "${sum}" ]]; then
-    echo "${me}: ${download} does not match its pinned sha256" >&2
+    echo "${me}: ${download} has a bad sha256" >&2
     rm -rf "${part}"
     return 2
   fi

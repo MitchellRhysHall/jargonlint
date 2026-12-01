@@ -33,7 +33,7 @@ jobs:
       - name: Install commitlint-rs
         run: cargo install commitlint-rs --version 0.2.4 --locked
 
-      - name: Lint commit messages in range
+      - name: Lint each commit in the range
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           BEFORE: ${{ github.event.before }}
@@ -66,7 +66,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install pinned Rust
+      - name: Install the Rust version set in the toolchain file
         run: rustup toolchain install
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
@@ -80,13 +80,13 @@ jobs:
       - name: Tests only in tests/
         run: ./.github/workflows/lint/inline-tests.sh
 
-      - name: Type layout
+      - name: Where to put each type
         run: ./.github/workflows/lint/types.sh
 
-      - name: Crates and std through adapters
+      - name: Crates and std only in src/infra
         run: ./.github/workflows/lint/infra.sh
 
-      - name: Layer dependencies
+      - name: Which layers can use which layers
         run: ./.github/workflows/lint/layers.sh
 
       - name: Shell scripts
@@ -95,19 +95,19 @@ jobs:
       - name: No inline lint exemptions
         run: ./.github/workflows/lint/exemptions.sh
 
-      - name: Plugin versions match Cargo.toml
+      - name: Plugin version is the same as in Cargo.toml
         run: ./.github/workflows/lint/plugin-version.sh
 
-      - name: Plugin sync sets every version
+      - name: Plugin sync sets each version
         env:
           GITHUB_REPOSITORY: ${{ github.repository }}
           PR: '{"head_branch":"release","releases":[{"package_name":"jargonlint","version":"9.9.9"}]}'
         run: |
           got="$(./.github/workflows/lint/plugin-sync.sh --dry-run |
             jq -r '.variables.input.fileChanges.additions[].contents | @base64d | fromjson | .version // .plugins[0].version')"
-          [[ "${got}" == $'9.9.9\n9.9.9\n9.9.9' ]] || { echo "plugin-sync: want every file at 9.9.9, got: ${got}" >&2; exit 1; }
+          [[ "${got}" == $'9.9.9\n9.9.9\n9.9.9' ]] || { echo "plugin-sync: want each file at 9.9.9, got: ${got}" >&2; exit 1; }
 
-      - name: Plugin manifests pass Claude's check
+      - name: Plugin files pass the Claude check
         run: |
           npm install -g @anthropic-ai/claude-code@2.1.289
           ./.github/workflows/lint/plugin-validate.sh
@@ -121,7 +121,7 @@ jobs:
       - name: Tests
         run: cargo test --locked
 
-      - name: Property tests (deep)
+      - name: Property tests (20000 cases)
         run: PROPTEST_CASES=20000 cargo test --locked --release --test properties
 
       - name: Lint own repo
