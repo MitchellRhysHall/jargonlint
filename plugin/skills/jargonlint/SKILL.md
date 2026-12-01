@@ -32,10 +32,17 @@ Do each step in order. If the user names paths, pass them to each command.
    with `--stdin --stdin-filename PATH` before you write it to the file.
    Do not drop any point from the old text. If no word on the list can make it,
    ask the user to put the word on the list.
-7. Run `jargonlint` once more, and fix hits while it exits 1. At the end,
+7. Check if the text can pass a lower grade. Take `readability.max_grade` from
+   `jargonlint.toml`, and run `jargonlint -f unix --max-grade N` with `N`
+   one below it. Give the user the count of grade hits and a few of them,
+   and ask if you can set the grade to `N`. If yes, set
+   `readability.max_grade` to `N`, and ask the same for one grade lower.
+   End at the first no. The new grade hits are text to fix in step 8.
+8. Run `jargonlint` once more, and fix hits while it exits 1. At the end,
    list for the user:
    - the words you cut, which are the words you put after `--word`
    - the words you put on the list
+   - the grade at the start and at the end
    - the count of lines you changed
    - each hit left, and the reason for it
 
