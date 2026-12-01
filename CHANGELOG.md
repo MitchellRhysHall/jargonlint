@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.7](https://github.com/MitchellRhysHall/jargonlint/compare/v0.3.6...v0.3.7) - 2026-12-01
+
+### Other
+
+- *(readme)* add CI and release-plz status badges ([#20](https://github.com/MitchellRhysHall/jargonlint/pull/20))
+
 ## [0.3.6](https://github.com/MitchellRhysHall/jargonlint/compare/v0.3.5...v0.3.6) - 2026-12-01
 
 ### Other
