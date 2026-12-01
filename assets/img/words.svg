@@ -2,65 +2,65 @@
   <g font-family="Roboto Condensed, Arial Narrow, sans-serif" font-weight="700" font-size="34" text-anchor="middle" fill="#ef4444">
     <path d="M16.0 122.0l6 -6h36v36l-6 6z" fill="#9ca3af"/>
     <rect x="16.0" y="122.0" width="36" height="36" rx="3" fill="#f9fafb"/>
-    <text x="34.0" y="152.0">G</text>
+    <text x="34.0" y="152.0" fill="#7f1d1d">G</text>
     <path d="M56.0 122.0l6 -6h36v36l-6 6z" fill="#9ca3af"/>
     <rect x="56.0" y="122.0" width="36" height="36" rx="3" fill="#f9fafb"/>
-    <text x="74.0" y="152.0">O</text>
+    <text x="74.0" y="152.0" fill="#7f1d1d">O</text>
     <path d="M96.0 122.0l6 -6h36v36l-6 6z" fill="#9ca3af"/>
     <rect x="96.0" y="122.0" width="36" height="36" rx="3" fill="#f9fafb"/>
-    <text x="114.0" y="152.0">B</text>
+    <text x="114.0" y="152.0" fill="#7f1d1d">B</text>
     <path d="M136.0 122.0l6 -6h36v36l-6 6z" fill="#9ca3af"/>
     <rect x="136.0" y="122.0" width="36" height="36" rx="3" fill="#f9fafb"/>
-    <text x="154.0" y="152.0">B</text>
+    <text x="154.0" y="152.0" fill="#7f1d1d">B</text>
     <path d="M176.0 122.0l6 -6h36v36l-6 6z" fill="#9ca3af"/>
     <rect x="176.0" y="122.0" width="36" height="36" rx="3" fill="#f9fafb"/>
-    <text x="194.0" y="152.0">L</text>
+    <text x="194.0" y="152.0" fill="#7f1d1d">L</text>
     <path d="M216.0 122.0l6 -6h36v36l-6 6z" fill="#9ca3af"/>
     <rect x="216.0" y="122.0" width="36" height="36" rx="3" fill="#f9fafb"/>
-    <text x="234.0" y="152.0">E</text>
+    <text x="234.0" y="152.0" fill="#7f1d1d">E</text>
     <path d="M256.0 122.0l6 -6h36v36l-6 6z" fill="#9ca3af"/>
     <rect x="256.0" y="122.0" width="36" height="36" rx="3" fill="#f9fafb"/>
-    <text x="274.0" y="152.0">D</text>
+    <text x="274.0" y="152.0" fill="#7f1d1d">D</text>
     <path d="M296.0 122.0l6 -6h36v36l-6 6z" fill="#9ca3af"/>
     <rect x="296.0" y="122.0" width="36" height="36" rx="3" fill="#f9fafb"/>
-    <text x="314.0" y="152.0">Y</text>
+    <text x="314.0" y="152.0" fill="#7f1d1d">Y</text>
     <path d="M336.0 122.0l6 -6h36v36l-6 6z" fill="#9ca3af"/>
     <rect x="336.0" y="122.0" width="36" height="36" rx="3" fill="#f9fafb"/>
-    <text x="354.0" y="152.0">G</text>
+    <text x="354.0" y="152.0" fill="#7f1d1d">G</text>
     <path d="M376.0 122.0l6 -6h36v36l-6 6z" fill="#9ca3af"/>
     <rect x="376.0" y="122.0" width="36" height="36" rx="3" fill="#f9fafb"/>
-    <text x="394.0" y="152.0">O</text>
+    <text x="394.0" y="152.0" fill="#7f1d1d">O</text>
     <path d="M416.0 122.0l6 -6h36v36l-6 6z" fill="#9ca3af"/>
     <rect x="416.0" y="122.0" width="36" height="36" rx="3" fill="#f9fafb"/>
-    <text x="434.0" y="152.0">O</text>
+    <text x="434.0" y="152.0" fill="#7f1d1d">O</text>
     <path d="M456.0 122.0l6 -6h36v36l-6 6z" fill="#9ca3af"/>
     <rect x="456.0" y="122.0" width="36" height="36" rx="3" fill="#f9fafb"/>
-    <text x="474.0" y="152.0">K</text>
+    <text x="474.0" y="152.0" fill="#7f1d1d">K</text>
     <path d="M6.0 140.0H508.0" stroke="#1f2937" stroke-width="6" stroke-opacity="0.5" stroke-linecap="round"/>
     <path d="M96.0 202.0l6 -6h36v36l-6 6z" fill="#9ca3af"/>
     <rect x="96.0" y="202.0" width="36" height="36" rx="3" fill="#f9fafb"/>
-    <text x="114.0" y="232.0">V</text>
+    <text x="114.0" y="232.0" fill="#7f1d1d">V</text>
     <path d="M136.0 202.0l6 -6h36v36l-6 6z" fill="#9ca3af"/>
     <rect x="136.0" y="202.0" width="36" height="36" rx="3" fill="#f9fafb"/>
-    <text x="154.0" y="232.0">E</text>
+    <text x="154.0" y="232.0" fill="#7f1d1d">E</text>
     <path d="M176.0 202.0l6 -6h36v36l-6 6z" fill="#9ca3af"/>
     <rect x="176.0" y="202.0" width="36" height="36" rx="3" fill="#f9fafb"/>
-    <text x="194.0" y="232.0">R</text>
+    <text x="194.0" y="232.0" fill="#7f1d1d">R</text>
     <path d="M216.0 202.0l6 -6h36v36l-6 6z" fill="#9ca3af"/>
     <rect x="216.0" y="202.0" width="36" height="36" rx="3" fill="#f9fafb"/>
-    <text x="234.0" y="232.0">B</text>
+    <text x="234.0" y="232.0" fill="#7f1d1d">B</text>
     <path d="M256.0 202.0l6 -6h36v36l-6 6z" fill="#9ca3af"/>
     <rect x="256.0" y="202.0" width="36" height="36" rx="3" fill="#f9fafb"/>
-    <text x="274.0" y="232.0">I</text>
+    <text x="274.0" y="232.0" fill="#7f1d1d">I</text>
     <path d="M296.0 202.0l6 -6h36v36l-6 6z" fill="#9ca3af"/>
     <rect x="296.0" y="202.0" width="36" height="36" rx="3" fill="#f9fafb"/>
-    <text x="314.0" y="232.0">A</text>
+    <text x="314.0" y="232.0" fill="#7f1d1d">A</text>
     <path d="M336.0 202.0l6 -6h36v36l-6 6z" fill="#9ca3af"/>
     <rect x="336.0" y="202.0" width="36" height="36" rx="3" fill="#f9fafb"/>
-    <text x="354.0" y="232.0">G</text>
+    <text x="354.0" y="232.0" fill="#7f1d1d">G</text>
     <path d="M376.0 202.0l6 -6h36v36l-6 6z" fill="#9ca3af"/>
     <rect x="376.0" y="202.0" width="36" height="36" rx="3" fill="#f9fafb"/>
-    <text x="394.0" y="232.0">E</text>
+    <text x="394.0" y="232.0" fill="#7f1d1d">E</text>
     <path d="M86.0 220.0H428.0" stroke="#1f2937" stroke-width="6" stroke-opacity="0.5" stroke-linecap="round"/>
     <path d="M136.0 282.0l6 -6h36v36l-6 6z" fill="#9ca3af"/>
     <rect x="136.0" y="282.0" width="36" height="36" rx="3" fill="#f9fafb"/>
