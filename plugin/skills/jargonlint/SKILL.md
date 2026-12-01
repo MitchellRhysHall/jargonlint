@@ -18,30 +18,38 @@ Do each step in order. If the user names paths, pass them to each command.
 2. If the repo has no `jargonlint.toml`, run `jargonlint init`. It writes
    only the common words that some file uses. It sets the sentence checks
    to run on Markdown. Say to the user that it wrote the file.
-3. Run `jargonlint -f words`. Each line is the count, the word, `name` or
+3. Check which files the lint checks. Run `git ls-files`, and find the
+   text files that no glob in `files.include` matches, or that
+   `files.exclude` skips. Group them by type, as in `*.sh` or `*.yml`.
+   Run `jargonlint -f words PATHS` on each group to count its new words.
+   Give the user a table of each group, with its count of files and of
+   new words. Ask which globs to put in `files.include`. Ask the same of
+   `readability.include` for files of plain text, as in `*.txt`.
+4. Run `jargonlint -f words`. Each line is the count, the word, `name` or
    `text`, and its first use. A `name` word can go on the list. List those
    for the user and ask which to put in `words.allowed`. Each other hit is
-   text to rewrite in step 6.
-4. Run `jargonlint prune --dry-run --uses -f words --max-count 3 --only-text`.
+   text to rewrite in step 7.
+5. Run `jargonlint prune --dry-run --uses -f words --max-count 3 --only-text`.
    It lists rare words that only text uses, with the count and the first use.
    Give the user a table of those words, with a common word to use in place
    of each one. Ask which words to cut. Pass each one with `--word`, and run
    it once more with no `--dry-run`.
-5. Run `jargonlint -f unix`. The words you cut are now hits.
-6. Rewrite each hit with the rules in "Write plain English". Check new text
+6. Run `jargonlint -f unix`. The words you cut are now hits.
+7. Rewrite each hit with the rules in "Write plain English". Check new text
    with `--stdin --stdin-filename PATH` before you write it to the file.
    Do not drop any point from the old text. If no word on the list can make it,
    ask the user to put the word on the list.
-7. Check if the text can pass a lower grade. Take `readability.max_grade` from
+8. Check if the text can pass a lower grade. Take `readability.max_grade` from
    `jargonlint.toml`, and run `jargonlint -f unix --max-grade N` with `N`
    one below it. Give the user the count of grade hits and a few of them,
    and ask if you can set the grade to `N`. If yes, set
    `readability.max_grade` to `N`, and ask the same for one grade lower.
-   End at the first no. The new grade hits are text to fix in step 8.
-8. Run `jargonlint` once more, and fix hits while it exits 1. At the end,
+   End at the first no. The new grade hits are text to fix in step 9.
+9. Run `jargonlint` once more, and fix hits while it exits 1. At the end,
    list for the user:
    - the words you cut, which are the words you put after `--word`
    - the words you put on the list
+   - the globs you put in `files.include` or `readability.include`
    - the grade at the start and at the end
    - the count of lines you changed
    - each hit left, and the reason for it
