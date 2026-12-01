@@ -2,10 +2,12 @@
 
 A fast lint for the words, symbols and [grade](https://en.wikipedia.org/wiki/Readability) of a file.
 
-Models put jargon in code and docs. This lint keeps text to a word list and
-a top grade. It lints this repo in 14 ms.
+AI models put jargon in code and docs. This lint keeps text to a word list
+and a top grade.
 
 <p align="center"><img src="assets/img/output.svg" alt="jargonlint flags a sentence of jargon: its grade and ten rare words. The rewrite, We build what you need, is clean" width="757"></p>
+
+It lints this repo in 14 ms.
 
 ```sh
 cargo install jargonlint
