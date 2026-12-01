@@ -1,19 +1,25 @@
-<p align="center"><img src="assets/img/words.svg" alt="jargonlint" width="400"></p>
+<h1 align="center"><img src="assets/img/words.svg" alt="jargonlint" width="100%"></h1>
 
-# jargonlint
+<h3 align="center">A fast lint for the words, symbols and <a href="https://en.wikipedia.org/wiki/Readability">grade</a> of a file.</h3>
 
-A fast lint for the words, symbols and grade of a file.
+&nbsp;
 
-Models put jargon in code and docs. This lint keeps text to a word list and
-a top grade. It lints this repo in 14 ms.
+AI models put jargon in code and docs. This lint keeps text to a word list
+and a top grade.
 
 <p align="center"><img src="assets/img/output.svg" alt="jargonlint flags a sentence of jargon: its grade and ten rare words. The rewrite, We build what you need, is clean" width="757"></p>
+
+It lints this repo in 14 ms.
 
 ```sh
 cargo install jargonlint
 ```
 
-In Claude Code, add the skill, then run `/jargonlint` in a repo:
+Get the tool with `cargo`, or get a build from the
+[last release](https://github.com/MitchellRhysHall/jargonlint/releases/latest).
+
+In Claude Code, add the skill, then run `/jargonlint` in a repo. The
+plugin can get the tool for you:
 
 ```sh
 /plugin marketplace add MitchellRhysHall/jargonlint
@@ -36,6 +42,8 @@ It has the same version as the crate.
 | `/jargonlint:grade` | Set the grade one lower each time you say yes |
 | `/jargonlint:rewrite` | Make a file or some text plain |
 | `/jargonlint:word` | Show each use of a word, and ask to cut it |
+
+Each agent below needs the tool first.
 
 In GitHub Copilot CLI:
 

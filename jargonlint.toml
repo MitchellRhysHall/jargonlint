@@ -23,7 +23,7 @@ skip_shorter_than = 4
 skip_longer_than = 30
 allowed = [
     "about", "above", "after", "agent", "alloc",
-    "align", "allow", "allowed", "alphabetic",
+    "align", "allow", "href", "nbsp", "allowed", "alphabetic",
     "always", "args", "ascii",
     "assert", "assets", "back", "base",
     "before", "below", "bench", "bencher",
@@ -204,7 +204,7 @@ allowed = [
     "category", "yaml", "commitlintrc", "oidc", "fixup", "cliff", "productivity",
     "disable", "releases", "pinned", "directive", "merges", "paste", "layer", "mutation", "wiki",
     "temp", "publish", "hooks", "argument", "setup", "agents", "commands",
-    "matrix", "needs", "musl", "macos", "msvc", "artifact", "data",
+    "matrix", "needs", "musl", "macos", "msvc", "artifact", "data", "wikipedia",
 ]
 
 [rules.text]
