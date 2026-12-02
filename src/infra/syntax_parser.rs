@@ -4,6 +4,7 @@ use core::fmt::{self, Debug, Formatter};
 use core::num::NonZeroUsize;
 use core::ptr;
 
+use std::collections::BTreeSet;
 use std::ffi::OsStr;
 use std::path::Path;
 use std::sync::{Arc, Mutex};
@@ -12,6 +13,7 @@ use arborium::GrammarStore;
 use arborium::advanced::{CompiledGrammar, ParseContext};
 use arborium::tree_sitter::Parser;
 
+use crate::infra::threads;
 use crate::models::{FilePath, Span, SpanKind, Str, SyntaxRules};
 
 pub struct SyntaxParser {
@@ -23,6 +25,17 @@ impl SyntaxParser {
     fn fetch(&self, language: &str) -> Option<Arc<CompiledGrammar>> {
         let _locked = self.lock.lock().ok()?;
         self.store.get(language)
+    }
+
+    pub fn fetch_all(&self, paths: &[FilePath], rules: &SyntaxRules) {
+        let languages: BTreeSet<&str> = paths
+            .iter()
+            .filter_map(|path| language(path, &[], rules))
+            .collect();
+        let _compiled: Vec<Option<Arc<CompiledGrammar>>> =
+            threads::map(languages.into_iter().collect(), |language| {
+                self.store.get(language)
+            });
     }
 
     fn mark(
@@ -141,7 +154,6 @@ impl SyntaxParser {
         text: &str,
         rules: &SyntaxRules,
     ) -> Option<Arc<CompiledGrammar>> {
-        let name = path.0.file_name()?.to_str()?;
         let tools = text
             .lines()
             .next()
@@ -150,17 +162,10 @@ impl SyntaxParser {
             .flat_map(str::split_whitespace)
             .filter_map(|word| Path::new(word).file_name()?.to_str())
             .collect::<Vec<_>>();
-        [Some(name), path.0.extension().and_then(OsStr::to_str)]
-            .into_iter()
-            .flatten()
-            .chain(tools.iter().copied())
-            .find_map(|key| rules.files.get(key))
-            .map(AsRef::as_ref)
-            .or_else(|| arborium::detect_language(name))
-            .map_or_else(
-                || tools.iter().find_map(|tool| self.fetch(tool)),
-                |language| self.fetch(language),
-            )
+        language(path, &tools, rules).map_or_else(
+            || tools.iter().find_map(|tool| self.fetch(tool)),
+            |language| self.fetch(language),
+        )
     }
 
     pub fn spans(&self, path: &FilePath, text: &str, rules: &SyntaxRules) -> Vec<Span> {
@@ -231,4 +236,19 @@ fn capture_kind(capture: &str, rules: &SyntaxRules) -> Option<SpanKind> {
         }
         name = name.rsplit_once(rules.split)?.0;
     }
+}
+
+fn language<'path>(
+    path: &'path FilePath,
+    tools: &[&'path str],
+    rules: &'path SyntaxRules,
+) -> Option<&'path str> {
+    let name = path.0.file_name()?.to_str()?;
+    [Some(name), path.0.extension().and_then(OsStr::to_str)]
+        .into_iter()
+        .flatten()
+        .chain(tools.iter().copied())
+        .find_map(|key| rules.files.get(key))
+        .map(AsRef::as_ref)
+        .or_else(|| arborium::detect_language(name))
 }

@@ -187,6 +187,7 @@ fn run(
     let paths = walk(input, &config)?;
     let failed = config.rules.exit_failed;
     let lint = build(config)?;
+    lint.parsers.fetch_all(&paths, &lint.rules.syntax);
     let checked = threads::map(paths, |path| match FileRepo::read(path) {
         Ok(source) => Some(lint.check(source.path, &source.text)),
         Err(error) => {
