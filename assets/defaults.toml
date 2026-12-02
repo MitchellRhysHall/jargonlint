@@ -82,6 +82,7 @@ vowels = ["a", "e", "i", "o", "u", "y"]
 
 [rules.syntax]
 depth = 3
+ignore = ["constant.builtin"]
 shebang = "#!"
 split = "."
 

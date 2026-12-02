@@ -616,6 +616,15 @@ fn script_keywords_are_not_names() -> Result<()> {
     )
 }
 
+#[cfg(feature = "lang-json")]
+#[gtest]
+fn json_true_is_not_a_name() -> Result<()> {
+    verify_that!(
+        uses("a.json", "{\"flag\": true, \"other\": null}")?,
+        eq(&vec![UseKind::Name, UseKind::Name])
+    )
+}
+
 #[gtest]
 fn long_sentences_and_negative_words_are_hits() -> Result<()> {
     let grade_rules = |max_words: usize, max_negative_words: usize| -> Result<GradeRules> {

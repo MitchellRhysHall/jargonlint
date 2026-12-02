@@ -15,6 +15,8 @@ pub struct SyntaxRules {
     #[garde(skip)]
     pub files: HashMap<Str, Str>,
     #[garde(skip)]
+    pub ignore: Vec<Str>,
+    #[garde(skip)]
     pub shebang: Str,
     #[garde(skip)]
     pub split: char,

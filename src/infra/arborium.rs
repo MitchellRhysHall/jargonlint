@@ -191,6 +191,9 @@ impl Default for Parsers {
 fn capture_kind(capture: &str, rules: &SyntaxRules) -> Option<SpanKind> {
     let mut name = capture;
     loop {
+        if rules.ignore.iter().any(|skip| skip.as_ref() == name) {
+            return None;
+        }
         if let Some(&kind) = rules.captures.get(name) {
             return Some(kind);
         }
