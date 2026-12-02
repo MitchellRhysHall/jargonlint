@@ -22,7 +22,7 @@ allowed = []
 skip_shorter_than = 4
 skip_longer_than = 30
 allowed = [
-    "about", "above", "after", "agent", "alloc",
+    "about", "administration", "above", "after", "agent", "alloc",
     "align", "allow", "href", "nbsp", "allowed", "alphabetic",
     "always", "args", "ascii",
     "assert", "assets", "back", "badge", "base",
@@ -37,7 +37,7 @@ allowed = [
     "command", "compact",
     "config", "console", "const", "contains", "continue", "controller",
     "core", "count",
-    "counts", "crate", "create", "criterion", "current", "custom", "debug",
+    "counts", "crate", "create", "criterion", "current", "custom", "debug", "deps",
     "decode", "default", "defaults",
     "deny", "depth", "deref", "derive",
     "deserialize", "deserializer", "dictionary", "dicts", "display", "disps", "docs",
@@ -97,7 +97,7 @@ allowed = [
     "symbol", "symbols", "table", "take",
     "target", "test", "text", "texts",
     "than", "that", "them", "then", "this",
-    "three", "threshold", "title", "token", "tokens", "toml",
+    "three", "threshold", "title", "token", "tokens", "toml", "topics",
     "total", "tracing", "trait", "trim", "true", "type",
     "unix", "unknown",
     "unused", "unwrap", "upper", "uppercase", "used", "uses", "usize",
@@ -164,7 +164,7 @@ allowed = [
     "lock", "love", "macros", "manifest", "mark", "marks", "matched", "matter", "message",
     "meta", "methods", "minimal", "mismatch", "misuse", "mitchell", "muvastco", "modules", "near",
     "need", "negative", "neither", "nesting", "nobody", "note", "nothing", "noun", "nowhere", "numbers", "numeric", "nursery", "object", "ordered",
-    "overwhelms", "package", "panic", "parts", "pascal", "pedantic", "persistence",
+    "overwhelms", "package", "packages", "panic", "parts", "pascal", "pedantic", "persistence",
     "phone", "point", "preserve", "println", "prints", "private", "problems",
     "proc", "process", "processing", "profile", "public", "qualifications", "question",
     "quoted", "quotes", "readers", "redundant", "reject", "repeat", "replacen",
