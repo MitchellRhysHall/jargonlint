@@ -48,7 +48,15 @@ impl Parsers {
                 Some((start, end, span.pattern_index, kind))
             })
             .collect();
-        found.sort_by_key(|&(start, end, pattern, _)| (start, Reverse(end), Reverse(pattern)));
+        found.sort_by_key(|&(start, end, pattern, kind)| {
+            (
+                start,
+                Reverse(end),
+                kind == SpanKind::Name,
+                kind == SpanKind::Quoted,
+                Reverse(pattern),
+            )
+        });
         for (start, end, _, kind) in found {
             if let Some(bytes) = marks.get_mut(start..end) {
                 bytes.fill(Some(kind));

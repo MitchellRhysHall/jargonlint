@@ -625,6 +625,15 @@ fn json_true_is_not_a_name() -> Result<()> {
     )
 }
 
+#[cfg(feature = "lang-yaml")]
+#[gtest]
+fn yaml_key_is_a_name() -> Result<()> {
+    verify_that!(
+        uses("a.yaml", "other:\n  - some text\n")?,
+        eq(&vec![UseKind::Name, UseKind::Text, UseKind::Text])
+    )
+}
+
 #[gtest]
 fn long_sentences_and_negative_words_are_hits() -> Result<()> {
     let grade_rules = |max_words: usize, max_negative_words: usize| -> Result<GradeRules> {
