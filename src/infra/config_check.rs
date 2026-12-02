@@ -1,4 +1,5 @@
 use garde::Validate;
+use garde::rules::length::HasSimpleLength;
 
 use crate::models::Config;
 
@@ -37,15 +38,15 @@ impl From<&Config> for ConfigCheck {
                     smog_sample: config.rules.formulas.smog_sample.0,
                 },
                 prune: PruneCheck {
-                    suffixes: config.rules.prune.suffixes.len(),
+                    suffixes: Length(config.rules.prune.suffixes.len()),
                 },
                 rounding_scale: config.rules.rounding_scale.0,
                 syllables: SyllablesCheck {
                     min_per_word: config.rules.syllables.min_per_word,
-                    vowels: config.rules.syllables.vowels.len(),
+                    vowels: Length(config.rules.syllables.vowels.len()),
                 },
                 text: TextCheck {
-                    sentence_ends: config.rules.text.sentence_ends.0.len(),
+                    sentence_ends: Length(config.rules.text.sentence_ends.0.len()),
                 },
             },
             words: WordsCheck {
@@ -71,6 +72,14 @@ struct FormulasCheck {
     smog_sample: f64,
 }
 
+struct Length(usize);
+
+impl HasSimpleLength for Length {
+    fn length(&self) -> usize {
+        self.0
+    }
+}
+
 #[derive(Validate)]
 struct OutputCheck {
     #[garde(range(min = 1))]
@@ -79,8 +88,8 @@ struct OutputCheck {
 
 #[derive(Validate)]
 struct PruneCheck {
-    #[garde(range(min = 1))]
-    suffixes: usize,
+    #[garde(length(min = 1))]
+    suffixes: Length,
 }
 
 #[derive(Validate)]
@@ -111,14 +120,14 @@ struct RulesCheck {
 struct SyllablesCheck {
     #[garde(range(min = 1))]
     min_per_word: usize,
-    #[garde(range(min = 1))]
-    vowels: usize,
+    #[garde(length(min = 1))]
+    vowels: Length,
 }
 
 #[derive(Validate)]
 struct TextCheck {
-    #[garde(range(min = 1))]
-    sentence_ends: usize,
+    #[garde(length(min = 1))]
+    sentence_ends: Length,
 }
 
 #[derive(Validate)]
