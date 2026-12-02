@@ -14,7 +14,7 @@ and a top grade.
 
 <p align="center"><img src="assets/img/output.svg" alt="jargonlint flags a sentence of jargon: its grade and ten rare words. The rewrite, We build what you need, is clean" width="757"></p>
 
-It lints this repo in 85 ms.
+It lints this repo in 65 ms.
 
 ```sh
 cargo install jargonlint
