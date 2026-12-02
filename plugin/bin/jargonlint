@@ -38,7 +38,7 @@ sha256_of() {
 }
 
 fetch() {
-  local base="${JARGONLINT_RELEASE_URL:-https://github.com/MitchellRhysHall/jargonlint/releases/download/v${version}}"
+  local base="${JARGONLINT_RELEASE_URL:-https://github.com/muvastco/jargonlint/releases/download/v${version}}"
   local name="jargonlint-${target}.tar.gz"
   mkdir -p "${dir}" || return 2
   local part

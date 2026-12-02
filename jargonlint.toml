@@ -162,7 +162,7 @@ allowed = [
     "intel", "intro", "jargon", "keywords", "labelled", "labels", "language",
     "liau", "link", "links", "linter", "linux", "lists", "little", "locations",
     "lock", "love", "macros", "manifest", "mark", "marks", "matched", "matter", "message",
-    "meta", "methods", "minimal", "mismatch", "misuse", "mitchell", "modules", "near",
+    "meta", "methods", "minimal", "mismatch", "misuse", "mitchell", "muvastco", "modules", "near",
     "need", "negative", "neither", "nesting", "nobody", "note", "nothing", "noun", "nowhere", "numbers", "numeric", "nursery", "object", "ordered",
     "overwhelms", "package", "panic", "parts", "pascal", "pedantic", "persistence",
     "phone", "point", "preserve", "println", "prints", "private", "problems",

@@ -15,7 +15,7 @@
         "name": "MitchellRhysHall",
         "url": "https://github.com/MitchellRhysHall"
       },
-      "repository": "https://github.com/MitchellRhysHall/jargonlint",
+      "repository": "https://github.com/muvastco/jargonlint",
       "license": "MIT",
       "source": "./plugin",
       "category": "productivity"

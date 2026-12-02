@@ -3,8 +3,8 @@
 <h3 align="center">A fast lint for the words, symbols and <a href="https://en.wikipedia.org/wiki/Readability">grade</a> of a file.</h3>
 
 <p align="center">
-<a href="https://github.com/MitchellRhysHall/jargonlint/actions/workflows/ci.yml"><img src="https://github.com/MitchellRhysHall/jargonlint/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
-<a href="https://github.com/MitchellRhysHall/jargonlint/actions/workflows/release-plz.yml"><img src="https://github.com/MitchellRhysHall/jargonlint/actions/workflows/release-plz.yml/badge.svg?branch=main" alt="release-plz"></a>
+<a href="https://github.com/muvastco/jargonlint/actions/workflows/ci.yml"><img src="https://github.com/muvastco/jargonlint/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+<a href="https://github.com/muvastco/jargonlint/actions/workflows/release-plz.yml"><img src="https://github.com/muvastco/jargonlint/actions/workflows/release-plz.yml/badge.svg?branch=main" alt="release-plz"></a>
 </p>
 
 &nbsp;
@@ -21,13 +21,13 @@ cargo install jargonlint
 ```
 
 Get the tool with `cargo`, or get a build from the
-[last release](https://github.com/MitchellRhysHall/jargonlint/releases/latest).
+[last release](https://github.com/muvastco/jargonlint/releases/latest).
 
 In Claude Code, add the skill, then run `/jargonlint` in a repo. The
 plugin can get the tool for you:
 
 ```sh
-/plugin marketplace add MitchellRhysHall/jargonlint
+/plugin marketplace add muvastco/jargonlint
 /plugin install jargonlint@jargonlint
 ```
 
@@ -53,20 +53,20 @@ Each agent below needs the tool first.
 In GitHub Copilot CLI:
 
 ```sh
-copilot plugin marketplace add MitchellRhysHall/jargonlint
+copilot plugin marketplace add muvastco/jargonlint
 copilot plugin install jargonlint@jargonlint
 ```
 
 In Codex, add the list, then add the plugin from it:
 
 ```sh
-codex plugin marketplace add MitchellRhysHall/jargonlint
+codex plugin marketplace add muvastco/jargonlint
 ```
 
 If an agent can use a skill folder, run:
 
 ```sh
-npx skills add MitchellRhysHall/jargonlint
+npx skills add muvastco/jargonlint
 ```
 
 You can copy `plugin/skills/jargonlint` into the agent too.
