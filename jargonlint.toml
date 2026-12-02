@@ -32,7 +32,7 @@ allowed = [
     "bytes", "cannot", "cargo",
     "case", "cases", "cause", "center", "changelog", "changes",
     "char", "chars", "check", "checked",
-    "chore", "clap", "claude", "clause", "clean", "clear", "clippy", "clone", "codex", "copilot",
+    "chore", "clap", "claude", "clause", "clean", "clear", "clippy", "clone", "copilot",
     "cmudict", "code", "coleman", "collect",
     "command", "compact",
     "config", "console", "const", "contains", "continue", "controller",

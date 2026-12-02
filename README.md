@@ -53,14 +53,7 @@ Each agent below needs the tool first.
 In GitHub Copilot CLI:
 
 ```sh
-copilot plugin marketplace add muvastco/jargonlint
-copilot plugin install jargonlint@jargonlint
-```
-
-In Codex, add the list, then add the plugin from it:
-
-```sh
-codex plugin marketplace add muvastco/jargonlint
+copilot plugin install muvastco/jargonlint:plugin
 ```
 
 If an agent can use a skill folder, run:
