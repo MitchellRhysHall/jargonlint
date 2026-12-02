@@ -12,7 +12,7 @@ where
     let count = thread::available_parallelism()
         .map_or(NonZeroUsize::MIN.get(), NonZeroUsize::get)
         .min(items.len());
-    let rest = Mutex::new(items.into_iter());
+    let rest = Mutex::new(items.into_iter().enumerate());
     let (job, rest) = (&job, &rest);
     thread::scope(|scope| {
         let mut runs = Vec::new();
@@ -24,16 +24,19 @@ where
                     let Some(item) = next else {
                         break;
                     };
-                    done.push(job(item));
+                    done.push((item.0, job(item.1)));
                 }
                 done
             }));
         }
-        runs.into_iter()
+        let mut all: Vec<(usize, Out)> = runs
+            .into_iter()
             .flat_map(|run| match run.join() {
                 Ok(done) => done,
                 Err(cause) => panic::resume_unwind(cause),
             })
-            .collect()
+            .collect();
+        all.sort_unstable_by_key(|&(index, _)| index);
+        all.into_iter().map(|(_index, out)| out).collect()
     })
 }

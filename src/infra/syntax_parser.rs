@@ -54,7 +54,12 @@ impl SyntaxParser {
         let injections: Vec<_> = result
             .injections
             .into_iter()
-            .map(|injection| (self.fetch(&injection.language), injection))
+            .map(|injection| {
+                let inner = depth
+                    .checked_sub(NonZeroUsize::MIN.get())
+                    .and_then(|_next| self.fetch(&injection.language));
+                (inner, injection)
+            })
             .filter(|(inner, _injection)| {
                 inner
                     .as_ref()

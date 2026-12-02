@@ -188,20 +188,20 @@ fn run(
     let failed = config.rules.exit_failed;
     let lint = build(config)?;
     lint.parsers.fetch_all(&paths, &lint.rules.syntax);
-    let checked = threads::map(paths, |path| match FileRepo::read(path) {
-        Ok(source) => Some(lint.check(source.path, &source.text)),
-        Err(error) => {
-            Log::failed(&error);
-            None
-        }
+    let checked = threads::map(paths, |path| {
+        FileRepo::read(path).map(|source| lint.check(source.path, &source.text))
     });
-    let broken = checked.iter().any(Option::is_none);
-    files.extend(
-        checked
-            .into_iter()
-            .flatten()
-            .filter(|found| !found.hits.is_empty()),
-    );
+    let mut broken = false;
+    for found in checked {
+        match found {
+            Ok(found) if !found.hits.is_empty() => files.push(found),
+            Ok(_clean) => {}
+            Err(error) => {
+                Log::failed(&error);
+                broken = true;
+            }
+        }
+    }
     files.sort_by(|left, right| left.path.cmp(&right.path));
     let clean = report(&files, format, output, stdout)?;
     Ok(if broken {
