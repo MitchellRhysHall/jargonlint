@@ -2,6 +2,7 @@ use core::any;
 use core::cmp::Reverse;
 use core::fmt::{self, Debug, Formatter};
 use core::num::NonZeroUsize;
+use core::ptr;
 
 use std::ffi::OsStr;
 use std::path::Path;
@@ -37,8 +38,18 @@ impl SyntaxParser {
         if result.spans.is_empty() && result.injections.is_empty() {
             return None;
         }
+        let injections: Vec<_> = result
+            .injections
+            .into_iter()
+            .map(|injection| (self.fetch(&injection.language), injection))
+            .filter(|(inner, _injection)| {
+                inner
+                    .as_ref()
+                    .is_none_or(|inner| !ptr::eq(&raw const **inner, parser))
+            })
+            .collect();
         let mut seen = vec![false; text.len()];
-        for injection in &result.injections {
+        for (_inner, injection) in &injections {
             if let (Ok(start), Ok(end)) = (
                 usize::try_from(injection.start),
                 usize::try_from(injection.end),
@@ -96,13 +107,13 @@ impl SyntaxParser {
                 }
             }
         }
-        for injection in result.injections {
+        for (inner, injection) in injections {
             let Some(next) = depth.checked_sub(NonZeroUsize::MIN.get()) else {
                 break;
             };
             let start = usize::try_from(injection.start).ok()?;
             let end = usize::try_from(injection.end).ok()?;
-            if let Some(inner) = self.fetch(&injection.language)
+            if let Some(inner) = inner
                 && let Some(part) = text.get(start..end)
                 && let Some(bytes) = marks.get_mut(start..end)
             {
