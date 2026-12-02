@@ -534,6 +534,16 @@ fn values_out_of_range_are_invalid() -> Result<()> {
 }
 
 #[gtest]
+fn syntax_kind_must_be_valid() -> Result<()> {
+    verify_that!(config("[syntax]\ncheck = [\"comment\"]").is_ok(), eq(true))?;
+    verify_that!(config("[syntax]\ncheck = [\"code\"]").is_ok(), eq(false))?;
+    verify_that!(
+        config("[rules.syntax.captures]\ncomment = \"code\"").is_ok(),
+        eq(false)
+    )
+}
+
+#[gtest]
 fn exit_failed_must_not_shadow_clean_or_hits() -> Result<()> {
     let code = |value: &str| {
         let mut text = StrBuf::new();

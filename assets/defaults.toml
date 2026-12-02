@@ -21,6 +21,10 @@ skip_sentences_shorter_than = 5
 [symbols]
 allowed = []
 
+[syntax]
+check = ["comment", "name", "string", "text"]
+grade = ["comment", "string", "text"]
+
 [words]
 allowed = []
 skip_longer_than = 30
@@ -78,6 +82,21 @@ min_per_word = 1
 plural_ends = ["d", "s"]
 silent = "e"
 vowels = ["a", "e", "i", "o", "u", "y"]
+
+[rules.syntax]
+split = "."
+
+[rules.syntax.captures]
+attribute = "name"
+comment = "comment"
+field = "name"
+function = "name"
+module = "name"
+property = "name"
+string = "string"
+"string.special.key" = "name"
+type = "name"
+variable = "name"
 
 [rules.text]
 ellipsis = "\u2026"

@@ -1,7 +1,7 @@
 use garde::Validate;
 use serde::Deserialize;
 
-use crate::models::{FileRules, Formulas, Num, PruneRules, SyllableRules, TextRules};
+use crate::models::{FileRules, Formulas, Num, PruneRules, SyllableRules, SyntaxRules, TextRules};
 
 #[derive(Debug, Deserialize, Validate)]
 #[serde(deny_unknown_fields)]
@@ -18,6 +18,8 @@ pub struct Rules {
     pub rounding_scale: Num,
     #[garde(dive)]
     pub syllables: SyllableRules,
+    #[garde(dive)]
+    pub syntax: SyntaxRules,
     #[garde(dive)]
     pub text: TextRules,
 }
