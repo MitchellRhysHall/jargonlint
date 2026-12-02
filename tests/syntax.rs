@@ -25,19 +25,19 @@ fn spans(path: &str, text: &str) -> Result<Vec<(SpanKind, Str)>> {
 #[gtest]
 fn a_file_with_no_parser_is_one_text_span() -> Result<()> {
     verify_that!(
-        spans("notes.unknown", "{ not parsed }")?,
-        elements_are![eq(&(SpanKind::Text, Str::from("{ not parsed }")))]
+        spans("a.unknown", "{ not code }")?,
+        elements_are![eq(&(SpanKind::Text, Str::from("{ not code }")))]
     )
 }
 
 #[cfg(feature = "lang-json")]
 #[gtest]
-fn json_keys_are_names_and_values_are_strings() -> Result<()> {
+fn json_names_and_values() -> Result<()> {
     verify_that!(
-        spans("a.json", "{\"title\": \"hello wrold\", \"count\": 1}")?,
+        spans("a.json", "{\"title\": \"some words\", \"count\": 1}")?,
         elements_are![
             eq(&(SpanKind::Name, Str::from("\"title\""))),
-            eq(&(SpanKind::Quoted, Str::from("\"hello wrold\""))),
+            eq(&(SpanKind::Quoted, Str::from("some words"))),
             eq(&(SpanKind::Name, Str::from("\"count\""))),
         ]
     )
@@ -45,7 +45,7 @@ fn json_keys_are_names_and_values_are_strings() -> Result<()> {
 
 #[cfg(feature = "lang-rust")]
 #[gtest]
-fn rust_drops_keywords_and_local_names_and_joins_comment_lines() -> Result<()> {
+fn rust_drops_keywords_and_local_names_and_merges_comment_lines() -> Result<()> {
     verify_that!(
         spans(
             "a.rs",
@@ -57,7 +57,7 @@ fn rust_drops_keywords_and_local_names_and_joins_comment_lines() -> Result<()> {
                 Str::from("// first line\n// second line")
             )),
             eq(&(SpanKind::Name, Str::from("main"))),
-            eq(&(SpanKind::Quoted, Str::from("\"some text\""))),
+            eq(&(SpanKind::Quoted, Str::from("some text"))),
         ]
     )
 }

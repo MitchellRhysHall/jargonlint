@@ -468,6 +468,10 @@ impl Str {
         Self(lower)
     }
 
+    pub fn offset(whole: &str, part: &str) -> usize {
+        part.as_ptr().addr().saturating_sub(whole.as_ptr().addr())
+    }
+
     pub fn snippet(text: &str, chars: usize, ellipsis: char) -> Self {
         let mut short = StrBuf::new();
         text.chars().take(chars).for_each(|ch| short.push(ch));

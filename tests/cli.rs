@@ -213,7 +213,7 @@ fn word_length_flags_skip_short_and_long_words() -> Result<()> {
     )?;
     verify_that!(
         Str::from_utf8(output.stdout).or_fail()?.as_ref(),
-        eq("<text>:1:4: unknown word \"use\" (name)\n")
+        eq("<text>:1:4: unknown word \"use\" (text)\n")
     )
 }
 
@@ -459,13 +459,14 @@ fn prune_has_base_drops_words_with_an_allowed_base() -> Result<()> {
     )
 }
 
+#[cfg(feature = "lang-rust")]
 #[gtest]
 fn prune_uses_marks_names_and_text() -> Result<()> {
     let dir = folder(
         "prune-kind",
         "[files]\ninclude = [\"**/*.rs\"]\n[words]\nallowed = [\"rare\", \"used\", \"word\"]\n",
     )?;
-    fs::write(dir.join("a.rs"), "let rare = \"used\"; // word\n").or_fail()?;
+    fs::write(dir.join("a.rs"), "fn rare(){\"used\";} // word\n").or_fail()?;
     let output = prune(
         &dir,
         &["--dry-run", "--uses", "-f", "unix", "--max-count", "1"],
@@ -474,20 +475,21 @@ fn prune_uses_marks_names_and_text() -> Result<()> {
     verify_that!(
         stdout.as_ref(),
         all![
-            contains_substring("a.rs:1:5: use of \"rare\" (name)"),
-            contains_substring("a.rs:1:13: use of \"used\" (text)"),
+            contains_substring("a.rs:1:4: use of \"rare\" (name)"),
+            contains_substring("a.rs:1:12: use of \"used\" (text)"),
             contains_substring("a.rs:1:23: use of \"word\" (text)")
         ]
     )
 }
 
+#[cfg(feature = "lang-rust")]
 #[gtest]
 fn prune_only_text_keeps_words_used_as_names() -> Result<()> {
     let dir = folder(
         "prune-text",
         "[files]\ninclude = [\"**/*.rs\"]\n[words]\nallowed = [\"rare\", \"used\"]\n",
     )?;
-    fs::write(dir.join("a.rs"), "let rare = \"used\";\n").or_fail()?;
+    fs::write(dir.join("a.rs"), "fn rare(){\"used\";}\n").or_fail()?;
     verify_that!(prune(&dir, &["--only-text"])?.status.code(), some(eq(0)))?;
     verify_that!(
         Str::from_utf8(fs::read(dir.join("jargonlint.toml")).or_fail()?)

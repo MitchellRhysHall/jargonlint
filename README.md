@@ -154,12 +154,9 @@ With more than one flag, a word must match each one to go.
 
 - `--has-base` cuts each end in `rules.prune.suffixes` from the word. It only
   cuts the end, so `dropped` finds no base.
-- Text files end in `rules.prune.text_ends` (`.md`, `.markdown`, `.txt`), or
-  `readability.include` matches them. A word used as a name in code is kept.
+- A file with no parser is all text. A word used as a name in code is kept.
 - `--uses` lists each use of each word it drops. The uses come last, in the
-  `-f` form. Each use ends in `(text)` or `(name)`. The check is per line.
-  So the mark may be off for a string or comment on two lines. Set the marks
-  in `rules.prune.comment_marks` and `rules.prune.string_mark`.
+  `-f` form. Each use ends in `(text)` or `(name)`.
 - `--dry-run` counts and lists, and keeps the config as it is.
 
 Then run `jargonlint` to find each use of a word you cut.

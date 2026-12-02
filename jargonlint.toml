@@ -205,6 +205,9 @@ allowed = [
     "disable", "releases", "pinned", "directive", "merges", "paste", "layer", "mutation", "wiki",
     "temp", "publish", "hooks", "argument", "setup", "agents", "commands",
     "matrix", "needs", "musl", "macos", "msvc", "artifact", "data", "wikipedia",
+    "addr", "arborium", "capture", "chunk", "context", "detect", "feature", "finish",
+    "grammar", "grammars", "lang", "languages", "punctuation", "reverse", "rsplit",
+    "saturating", "spans", "store",
 ]
 
 [rules.text]

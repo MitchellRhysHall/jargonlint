@@ -2,8 +2,8 @@ use core::fmt::Write as _;
 
 use googletest::prelude::*;
 use jargonlint::{
-    AppError, Config, FilePath, Globs, GradeRules, Hit, Lint, Num, Problem, ReadingLevel, Rules,
-    RunError, Sentence, Set, SettingsRepo, Source, Str, StrBuf, SyllableRepo,
+    AppError, Config, FilePath, Globs, GradeRules, Grammars, Hit, Lint, Num, Problem, ReadingLevel,
+    Rules, RunError, Sentence, Set, SettingsRepo, Source, Str, StrBuf, SyllableRepo,
 };
 use proptest::collection::vec;
 use proptest::option::weighted;
@@ -335,9 +335,11 @@ fn lint(
         skip_words_shorter_than,
         skip_words_longer_than: 30,
         grade_rules,
+        grammars: Grammars::default(),
         rules: SettingsRepo::rules().or_fail()?,
         cut_quotes_longer_than: 60,
         symbols: Set::new(),
+        syntax: layered("").or_fail()?.syntax,
         words,
     })
 }
@@ -902,9 +904,11 @@ fn valid_config_lints_without_panics_or_bad_grades() -> Result<()> {
                     skip_sentences_shorter_than: readability.skip_sentences_shorter_than,
                     formulas_over_grade: readability.formulas_over_grade,
                 }),
+                grammars: Grammars::default(),
                 rules,
                 cut_quotes_longer_than: merged.output.cut_quotes_longer_than,
                 symbols: Set::new(),
+                syntax: merged.syntax,
                 words: Set::new(),
             };
             grades_ok(

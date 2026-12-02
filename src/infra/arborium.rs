@@ -5,10 +5,10 @@ use core::fmt::{self, Debug, Formatter};
 use arborium::GrammarStore;
 use arborium::advanced::ParseContext;
 
-use crate::models::{FilePath, Grammars, Span, SpanKind, SyntaxRules};
+use crate::models::{FilePath, Grammars, Span, SpanKind, Str, SyntaxRules};
 
 impl Grammars {
-    fn paint(
+    fn marks(
         &self,
         path: &FilePath,
         text: &str,
@@ -17,11 +17,11 @@ impl Grammars {
         let language = arborium::detect_language(path.0.file_name()?.to_str()?)?;
         let grammar = self.0.get(language)?;
         let mut context = ParseContext::for_grammar(&grammar).ok()?;
-        let parsed = grammar.parse(&mut context, text).spans;
-        if parsed.is_empty() {
+        let result = grammar.parse(&mut context, text).spans;
+        if result.is_empty() {
             return None;
         }
-        let mut found: Vec<(usize, usize, u32, SpanKind)> = parsed
+        let mut found: Vec<(usize, usize, u32, SpanKind)> = result
             .into_iter()
             .filter_map(|span| {
                 let kind = capture_kind(&span.capture, rules)?;
@@ -41,7 +41,7 @@ impl Grammars {
     }
 
     pub fn spans(&self, path: &FilePath, text: &str, rules: &SyntaxRules) -> Vec<Span> {
-        let Some(painted) = self.paint(path, text, rules) else {
+        let Some(painted) = self.marks(path, text, rules) else {
             return vec![Span {
                 start: usize::MIN,
                 end: text.len(),
@@ -66,6 +66,15 @@ impl Grammars {
                     last.end = end;
                 }
                 _ => spans.push(Span { start, end, kind }),
+            }
+        }
+        for span in &mut spans {
+            if span.kind == SpanKind::Quoted
+                && let Some(quoted) = text.get(span.start..span.end)
+            {
+                let inner = quoted.trim_matches(|ch: char| ch.is_ascii_punctuation());
+                span.start += Str::offset(quoted, inner);
+                span.end = span.start + inner.len();
             }
         }
         spans

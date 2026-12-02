@@ -70,10 +70,7 @@ smog_sample = 30
 smog_weight = 1.043
 
 [rules.prune]
-comment_marks = ["//", "# "]
 suffixes = ["s", "es", "ed", "d", "ing"]
-text_ends = [".md", ".markdown", ".txt"]
-string_mark = '"'
 
 [rules.syllables]
 before_le = "l"

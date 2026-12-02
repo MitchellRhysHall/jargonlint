@@ -1,6 +1,6 @@
 use crate::models::{
-    AppError, Builtin, Config, FileHits, FileList, FilePath, Format, Globs, GradeRules, Input,
-    Lint, LintRequest, LintResponse, Log, Overrides, Report, Str,
+    AppError, Builtin, Config, FileHits, FileList, FilePath, Format, Globs, GradeRules, Grammars,
+    Input, Lint, LintRequest, LintResponse, Log, Overrides, Report, Str,
 };
 use crate::repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo};
 
@@ -102,9 +102,11 @@ pub(crate) fn build(config: Config) -> AppError<Lint> {
         skip_words_shorter_than: config.words.skip_shorter_than,
         skip_words_longer_than: config.words.skip_longer_than,
         grade_rules,
+        grammars: Grammars::default(),
         rules,
         cut_quotes_longer_than: config.output.cut_quotes_longer_than,
         symbols: config.symbols.allowed.into_iter().collect(),
+        syntax: config.syntax,
         words: config
             .words
             .allowed
