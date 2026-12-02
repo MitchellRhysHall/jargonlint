@@ -1,6 +1,7 @@
+use crate::infra::threads;
 use crate::models::{
-    AppError, Builtin, Config, FileHits, FileList, FilePath, Format, Globs, GradeRules, Input,
-    Lint, LintRequest, LintResponse, Log, Overrides, Report, Str,
+    AppError, Builtin, Config, FileHits, FileList, FilePath, FileWalk, Format, GradeRules, Input,
+    Lint, LintRequest, LintResponse, Log, Overrides, Report, Str, SyntaxParser,
 };
 use crate::repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo};
 
@@ -88,7 +89,7 @@ pub(crate) fn build(config: Config) -> AppError<Lint> {
         None
     } else {
         Some(GradeRules {
-            include: Globs::new(&rules.files, &readability.include, &[])?,
+            include: FileWalk::new(&rules.files, &readability.include, &[])?,
             max_file_bytes: readability.max_file_bytes,
             max_grade: readability.max_grade,
             max_negative_words: readability.max_negative_words,
@@ -102,9 +103,11 @@ pub(crate) fn build(config: Config) -> AppError<Lint> {
         skip_words_shorter_than: config.words.skip_shorter_than,
         skip_words_longer_than: config.words.skip_longer_than,
         grade_rules,
+        parsers: SyntaxParser::default(),
         rules,
         cut_quotes_longer_than: config.output.cut_quotes_longer_than,
         symbols: config.symbols.allowed.into_iter().collect(),
+        syntax: config.syntax,
         words: config
             .words
             .allowed
@@ -184,19 +187,19 @@ fn run(
     let paths = walk(input, &config)?;
     let failed = config.rules.exit_failed;
     let lint = build(config)?;
+    lint.parsers.fetch_all(&paths, &lint.rules.syntax);
+    let checked = threads::map(paths, |path| {
+        FileRepo::read(path).map(|source| lint.check(source.path, &source.text))
+    });
     let mut broken = false;
-    for path in paths {
-        let source = match FileRepo::read(path) {
-            Ok(source) => source,
+    for found in checked {
+        match found {
+            Ok(found) if !found.hits.is_empty() => files.push(found),
+            Ok(_clean) => {}
             Err(error) => {
                 Log::failed(&error);
                 broken = true;
-                continue;
             }
-        };
-        let found = lint.check(source.path, &source.text);
-        if !found.hits.is_empty() {
-            files.push(found);
         }
     }
     files.sort_by(|left, right| left.path.cmp(&right.path));
@@ -219,7 +222,7 @@ pub(crate) fn walk(input: Input, config: &Config) -> AppError<Vec<FilePath>> {
     } else {
         input.paths.into_iter().map(FilePath).collect()
     };
-    let exclude = Globs::new(file_rules, &[], &config.files.exclude)?;
-    let include = Globs::new(file_rules, &config.files.include, &[])?;
+    let exclude = FileWalk::new(file_rules, &[], &config.files.exclude)?;
+    let include = FileWalk::new(file_rules, &config.files.include, &[])?;
     FileRepo::walk(exclude, &include, file_rules, &config.files, &roots)
 }

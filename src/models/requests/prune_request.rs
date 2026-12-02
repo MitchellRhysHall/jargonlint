@@ -1,17 +1,10 @@
-use clap::Args;
-
 use crate::models::{Format, Input, PruneFilter};
 
-#[derive(Args, Debug)]
+#[derive(Debug)]
 pub struct PruneRequest {
-    #[command(flatten)]
     pub input: Input,
-    #[arg(long, help = "Count and list, but keep the config as it is")]
     pub dry_run: bool,
-    #[command(flatten)]
     pub filter: PruneFilter,
-    #[arg(short, long, value_enum, help = "Output format for --uses")]
     pub format: Option<Format>,
-    #[arg(long, help = "List each use of each word to drop")]
     pub uses: bool,
 }

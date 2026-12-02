@@ -14,7 +14,7 @@ and a top grade.
 
 <p align="center"><img src="assets/img/output.svg" alt="jargonlint flags a sentence of jargon: its grade and ten rare words. The rewrite, We build what you need, is clean" width="757"></p>
 
-It lints this repo in 14 ms.
+It lints this repo in 65 ms.
 
 ```sh
 cargo install jargonlint
@@ -154,12 +154,9 @@ With more than one flag, a word must match each one to go.
 
 - `--has-base` cuts each end in `rules.prune.suffixes` from the word. It only
   cuts the end, so `dropped` finds no base.
-- Text files end in `rules.prune.text_ends` (`.md`, `.markdown`, `.txt`), or
-  `readability.include` matches them. A word used as a name in code is kept.
+- A file with no parser is all text. A word used as a name in code is kept.
 - `--uses` lists each use of each word it drops. The uses come last, in the
-  `-f` form. Each use ends in `(text)` or `(name)`. The check is per line.
-  So the mark may be off for a string or comment on two lines. Set the marks
-  in `rules.prune.comment_marks` and `rules.prune.string_mark`.
+  `-f` form. Each use ends in `(text)` or `(name)`.
 - `--dry-run` counts and lists, and keeps the config as it is.
 
 Then run `jargonlint` to find each use of a word you cut.
@@ -202,6 +199,25 @@ is used in place of the default. A flag is used in place of both. With no
 
 The negative words are in `rules.text.negative_words`. Set
 `files.skip_gitignored = false` to lint what git ignores.
+
+### Code
+
+In code, it checks three parts:
+
+- names
+- text in quotes
+- comments
+
+Code words like `fn` are not checked. A file with no parser is all text.
+
+| Key | Default | Use |
+| --- | --- | --- |
+| `syntax.check` | `comment`, `name`, `string`, `text` | Parts to check for words |
+| `syntax.grade` | `comment`, `string`, `text` | Parts to grade in `readability.include` |
+
+In a JSON file, the grade is for quotes, not for names. Add `**/*.json` to
+`readability.include` to grade them. To build with no parsers, run `cargo install jargonlint --no-default-features`. Add
+`--features lang-rust,lang-json` to get some of them back.
 
 ### Text patterns
 

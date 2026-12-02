@@ -2,8 +2,8 @@ use core::fmt::Write as _;
 
 use googletest::prelude::*;
 use jargonlint::{
-    AppError, Config, FilePath, Globs, GradeRules, Hit, Lint, Num, Problem, ReadingLevel, Rules,
-    RunError, Sentence, Set, SettingsRepo, Source, Str, StrBuf, SyllableRepo,
+    AppError, Config, FilePath, FileWalk, GradeRules, Hit, Lint, Num, Problem, ReadingLevel, Rules,
+    RunError, Sentence, Set, SettingsRepo, Source, Str, StrBuf, SyllableRepo, SyntaxParser,
 };
 use proptest::collection::vec;
 use proptest::option::weighted;
@@ -254,7 +254,7 @@ fn fields() -> Vec<Field> {
 
 fn grade_rules(rules: &Rules) -> Result<GradeRules> {
     Ok(GradeRules {
-        include: Globs::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
+        include: FileWalk::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
         max_file_bytes: usize::MAX,
         max_grade: Num::from(0),
         max_negative_words: usize::MAX,
@@ -335,9 +335,11 @@ fn lint(
         skip_words_shorter_than,
         skip_words_longer_than: 30,
         grade_rules,
+        parsers: SyntaxParser::default(),
         rules: SettingsRepo::rules().or_fail()?,
         cut_quotes_longer_than: 60,
         symbols: Set::new(),
+        syntax: layered("").or_fail()?.syntax,
         words,
     })
 }
@@ -894,7 +896,7 @@ fn valid_config_lints_without_panics_or_bad_grades() -> Result<()> {
                 skip_words_shorter_than: merged.words.skip_shorter_than,
                 skip_words_longer_than: merged.words.skip_longer_than,
                 grade_rules: Some(GradeRules {
-                    include: Globs::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
+                    include: FileWalk::new(&rules.files, &[Str::from("*.md")], &[]).or_fail()?,
                     max_file_bytes: readability.max_file_bytes,
                     max_grade: readability.max_grade,
                     max_negative_words: readability.max_negative_words,
@@ -902,9 +904,11 @@ fn valid_config_lints_without_panics_or_bad_grades() -> Result<()> {
                     skip_sentences_shorter_than: readability.skip_sentences_shorter_than,
                     formulas_over_grade: readability.formulas_over_grade,
                 }),
+                parsers: SyntaxParser::default(),
                 rules,
                 cut_quotes_longer_than: merged.output.cut_quotes_longer_than,
                 symbols: Set::new(),
+                syntax: merged.syntax,
                 words: Set::new(),
             };
             grades_ok(

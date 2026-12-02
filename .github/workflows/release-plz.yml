@@ -199,6 +199,10 @@ jobs:
           rustup toolchain install
           rustup target add "${TARGET}"
 
+      - name: Install musl-tools for the parsers
+        if: endsWith(matrix.target, '-linux-musl')
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+
       - name: Build jargonlint
         env:
           TARGET: ${{ matrix.target }}

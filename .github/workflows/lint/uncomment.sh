@@ -13,7 +13,7 @@ Run: just uncomment [--staged|--fix]
   --staged   the staged code files, as staged
   --fix      remove the comments the check fails on, in place
 
-Code files are *.rs, *.sh and *.toml.
+Code files are *.rs, *.sh and *.toml, not the test fixtures.
 
 Runs uncomment 3.10.4 (github.com/Goldziher/uncomment): the copy on PATH if it
 is that version, else a release tar file it got once into
@@ -40,7 +40,7 @@ case "${1:-}" in
 esac
 
 VERSION=3.10.4
-SCOPE=('*.rs' '*.sh' '*.toml')
+SCOPE=('*.rs' '*.sh' '*.toml' ':!tests/fixtures/**')
 
 source "${PWD}/.github/workflows/lint/lib-fetch.sh"
 

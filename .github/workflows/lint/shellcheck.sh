@@ -58,7 +58,7 @@ find_shellcheck() {
 }
 
 FILE_LIST="$(mktemp)" || exit 2
-git ls-files -z >"${FILE_LIST}" || exit 2
+git ls-files -z -- ':!tests/fixtures/' >"${FILE_LIST}" || exit 2
 mapfile -d '' TRACKED <"${FILE_LIST}"
 rm -f "${FILE_LIST}"
 FILES=()

@@ -1,9 +1,9 @@
-use crate::models::{Globs, Num};
+use crate::models::{FileWalk, Num};
 
 #[derive(Debug)]
 pub struct GradeRules {
     pub formulas_over_grade: usize,
-    pub include: Globs,
+    pub include: FileWalk,
     pub max_file_bytes: usize,
     pub max_grade: Num,
     pub max_negative_words: usize,

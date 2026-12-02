@@ -205,6 +205,8 @@ In `jargonlint.toml`, you are most apt to need:
 | `readability.max_file_bytes` | The most bytes a file in `readability.include` can have; 15,000 by default |
 | `readability.max_words` | The most words a sentence can have; 1 or more |
 | `readability.max_negative_words` | The most negative words a sentence can have; 0 means none |
+| `syntax.check` | Parts of code to check for words: `comment`, `name`, `string`, `text` |
+| `syntax.grade` | Parts of code to grade: `comment`, `string`, `text` by default |
 
 A flag is used first, then the key, then the default. See `jargonlint --help`
 for each flag.

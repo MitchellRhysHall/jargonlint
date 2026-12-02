@@ -1,14 +1,15 @@
 use crate::models::{
-    FileHits, FilePath, Hit, Lint, Num, Problem, ReadingLevel, Sentence, Set, Str, StrBuf, Tally,
-    UseKind,
+    FileHits, FilePath, GradeRules, Hit, Lint, Num, Problem, ReadingLevel, Sentence, Set, Span,
+    SpanKind, Str, StrBuf, Tally, UseKind,
 };
 
 impl Lint {
     pub fn check(&self, path: FilePath, text: &str) -> FileHits<'_> {
         let rules = &self.rules.text;
-        let markdown = self.markdown(&path);
+        let spans = self.parsers.spans(&path, text, &self.rules.syntax);
         let mut hits = Vec::new();
         let mut lower = StrBuf::new();
+        let (mut word_spans, mut symbol_spans) = (spans.as_slice(), spans.as_slice());
         for (line, number) in text.lines().zip(rules.first_line..) {
             for (col, piece) in rules.words(line) {
                 let word = lowered(piece, &mut lower);
@@ -16,7 +17,7 @@ impl Lint {
                 if length >= self.skip_words_shorter_than
                     && length <= self.skip_words_longer_than
                     && !self.words.contains(word)
-                    && let Some(kind) = self.kind(line, col, markdown)
+                    && let Some(kind) = self.kind(&mut word_spans, Str::offset(text, piece))
                 {
                     hits.push(Hit {
                         line: number,
@@ -28,8 +29,12 @@ impl Lint {
                     });
                 }
             }
-            for (symbol, col) in line.chars().zip(rules.first_col..) {
-                if !symbol.is_ascii() && !self.symbols.contains(&symbol) {
+            let start = Str::offset(text, line);
+            for ((at, symbol), col) in line.char_indices().zip(rules.first_col..) {
+                if !symbol.is_ascii()
+                    && !self.symbols.contains(&symbol)
+                    && self.kind(&mut symbol_spans, start + at).is_some()
+                {
                     hits.push(Hit {
                         line: number,
                         col,
@@ -41,66 +46,7 @@ impl Lint {
         if let Some(grade_rules) = &self.grade_rules
             && grade_rules.include.matches(&path)
         {
-            let (bytes, limit) = (text.len(), grade_rules.max_file_bytes);
-            if bytes > limit {
-                hits.push(Hit {
-                    line: rules.first_line,
-                    col: rules.first_col,
-                    problem: Problem::Big { bytes, limit },
-                });
-            }
-            for sentence in Sentence::parse(text, rules) {
-                let words = sentence.text.split_whitespace().count();
-                if words < grade_rules.skip_sentences_shorter_than {
-                    continue;
-                }
-                let snippet =
-                    || Str::snippet(&sentence.text, self.cut_quotes_longer_than, rules.ellipsis);
-                if words > grade_rules.max_words {
-                    hits.push(Hit {
-                        line: sentence.line,
-                        col: rules.first_col,
-                        problem: Problem::Long {
-                            words,
-                            limit: grade_rules.max_words,
-                            sentence: snippet(),
-                        },
-                    });
-                }
-                let count = rules.negative_words.find_iter(&sentence.text).count();
-                if count > grade_rules.max_negative_words {
-                    hits.push(Hit {
-                        line: sentence.line,
-                        col: rules.first_col,
-                        problem: Problem::NegativeWords {
-                            count,
-                            limit: grade_rules.max_negative_words,
-                            sentence: snippet(),
-                        },
-                    });
-                }
-                let grades = ReadingLevel::grades(&sentence.text, self.dictionary, &self.rules);
-                let over = grades
-                    .iter()
-                    .filter(|grade| **grade > grade_rules.max_grade)
-                    .count();
-                if over >= grade_rules.formulas_over_grade {
-                    let formulas = grades.len();
-                    let mean = (grades.into_iter().sum::<Num>() / Num::from(formulas))
-                        .round(&self.rules.rounding_scale);
-                    hits.push(Hit {
-                        line: sentence.line,
-                        col: rules.first_col,
-                        problem: Problem::Grade {
-                            mean,
-                            over,
-                            formulas,
-                            limit: &grade_rules.max_grade,
-                            sentence: snippet(),
-                        },
-                    });
-                }
-            }
+            self.grade(text, &spans, grade_rules, &mut hits);
         }
         FileHits::new(path, hits)
     }
@@ -110,48 +56,71 @@ impl Lint {
         Apply: FnMut(usize, usize, &str, UseKind),
     {
         let rules = &self.rules.text;
-        let markdown = self.markdown(path);
+        let spans = self.parsers.spans(path, text, &self.rules.syntax);
+        let mut rest = spans.as_slice();
         let mut lower = StrBuf::new();
         for (line, number) in text.lines().zip(rules.first_line..) {
             for (col, piece) in rules.words(line) {
-                if let Some(kind) = self.kind(line, col, markdown) {
+                if let Some(kind) = self.kind(&mut rest, Str::offset(text, piece)) {
                     apply(number, col, lowered(piece, &mut lower), kind);
                 }
             }
         }
     }
 
-    fn kind(&self, line: &str, col: usize, markdown: bool) -> Option<UseKind> {
-        let prune = &self.rules.prune;
-        let before = line
-            .char_indices()
-            .nth(col - self.rules.text.first_col)
-            .and_then(|(start, _)| line.get(..start))?;
-        let quoted = before
-            .chars()
-            .filter(|&ch| ch == prune.string_mark)
-            .fold(false, |open, _| !open);
-        Some(
-            if markdown
-                || quoted
-                || prune
-                    .comment_marks
-                    .iter()
-                    .any(|mark| before.contains(mark.as_ref()))
-            {
-                UseKind::Text
-            } else {
-                UseKind::Name
-            },
-        )
+    fn grade<'lint>(
+        &'lint self,
+        text: &str,
+        spans: &[Span],
+        grade_rules: &'lint GradeRules,
+        hits: &mut Vec<Hit<'lint>>,
+    ) {
+        let rules = &self.rules.text;
+        let kept: Vec<&Span> = spans
+            .iter()
+            .filter(|span| self.syntax.grade.contains(&span.kind))
+            .collect();
+        let (bytes, limit) = (
+            kept.iter().map(|span| span.end - span.start).sum(),
+            grade_rules.max_file_bytes,
+        );
+        if bytes > limit {
+            hits.push(Hit {
+                line: rules.first_line,
+                col: rules.first_col,
+                problem: Problem::Big { bytes, limit },
+            });
+        }
+        let (mut lines, mut seen) = (usize::MIN, usize::MIN);
+        for span in kept {
+            let Some(body) = text.get(span.start..span.end) else {
+                continue;
+            };
+            lines += text
+                .get(seen..span.start)
+                .map_or(usize::MIN, |gap| gap.matches(rules.newline).count());
+            seen = span.start;
+            for mut sentence in Sentence::parse(body, rules) {
+                sentence.line += lines;
+                self.sentence(&sentence, grade_rules, hits);
+            }
+        }
     }
 
-    fn markdown(&self, path: &FilePath) -> bool {
-        path.ends_in(&self.rules.prune.text_ends)
-            || self
-                .grade_rules
-                .as_ref()
-                .is_some_and(|grade_rules| grade_rules.include.matches(path))
+    fn kind(&self, spans: &mut &[Span], at: usize) -> Option<UseKind> {
+        while let Some((first, rest)) = spans.split_first()
+            && first.end <= at
+        {
+            *spans = rest;
+        }
+        let span = spans
+            .first()
+            .filter(|span| span.start <= at && self.syntax.check.contains(&span.kind))?;
+        Some(if span.kind == SpanKind::Name {
+            UseKind::Name
+        } else {
+            UseKind::Text
+        })
     }
 
     pub fn names(&self, path: &FilePath, text: &str, tally: &mut Tally<'_>) {
@@ -160,6 +129,64 @@ impl Lint {
                 tally.add(word);
             }
         });
+    }
+
+    fn sentence<'lint>(
+        &'lint self,
+        sentence: &Sentence,
+        grade_rules: &'lint GradeRules,
+        hits: &mut Vec<Hit<'lint>>,
+    ) {
+        let rules = &self.rules.text;
+        let words = sentence.text.split_whitespace().count();
+        if words < grade_rules.skip_sentences_shorter_than {
+            return;
+        }
+        let snippet = || Str::snippet(&sentence.text, self.cut_quotes_longer_than, rules.ellipsis);
+        if words > grade_rules.max_words {
+            hits.push(Hit {
+                line: sentence.line,
+                col: rules.first_col,
+                problem: Problem::Long {
+                    words,
+                    limit: grade_rules.max_words,
+                    sentence: snippet(),
+                },
+            });
+        }
+        let count = rules.negative_words.find_iter(&sentence.text).count();
+        if count > grade_rules.max_negative_words {
+            hits.push(Hit {
+                line: sentence.line,
+                col: rules.first_col,
+                problem: Problem::NegativeWords {
+                    count,
+                    limit: grade_rules.max_negative_words,
+                    sentence: snippet(),
+                },
+            });
+        }
+        let grades = ReadingLevel::grades(&sentence.text, self.dictionary, &self.rules);
+        let over = grades
+            .iter()
+            .filter(|grade| **grade > grade_rules.max_grade)
+            .count();
+        if over >= grade_rules.formulas_over_grade {
+            let formulas = grades.len();
+            let mean = (grades.into_iter().sum::<Num>() / Num::from(formulas))
+                .round(&self.rules.rounding_scale);
+            hits.push(Hit {
+                line: sentence.line,
+                col: rules.first_col,
+                problem: Problem::Grade {
+                    mean,
+                    over,
+                    formulas,
+                    limit: &grade_rules.max_grade,
+                    sentence: snippet(),
+                },
+            });
+        }
     }
 
     pub fn tally(&self, text: &str, tally: &mut Tally<'_>) {

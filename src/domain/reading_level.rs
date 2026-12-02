@@ -1,4 +1,4 @@
-use crate::models::{Dictionary, Formulas, Num, ReadingLevel, Rules, SyllableRules};
+use crate::models::{Formulas, Num, ReadingLevel, Rules, SyllableDictionary, SyllableRules};
 
 impl ReadingLevel {
     fn automated_readability(&self, rules: &Formulas) -> Num {
@@ -18,7 +18,7 @@ impl ReadingLevel {
             - &rules.kincaid_offset
     }
 
-    pub fn grades(sentence: &str, dictionary: &Dictionary, rules: &Rules) -> Vec<Num> {
+    pub fn grades(sentence: &str, dictionary: &SyllableDictionary, rules: &Rules) -> Vec<Num> {
         let level = dictionary.level(sentence, rules, estimate);
         let formulas = &rules.formulas;
         [
@@ -41,7 +41,7 @@ impl ReadingLevel {
         &rules.smog_weight * (&self.polysyllables * &rules.smog_sample).sqrt() + &rules.smog_offset
     }
 
-    pub fn syllables(word: &str, dictionary: &Dictionary, rules: &SyllableRules) -> usize {
+    pub fn syllables(word: &str, dictionary: &SyllableDictionary, rules: &SyllableRules) -> usize {
         dictionary.syllables(word, rules, estimate)
     }
 }

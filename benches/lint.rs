@@ -2,8 +2,8 @@ use core::hint::black_box;
 
 use criterion::{Criterion, criterion_group, criterion_main};
 use jargonlint::{
-    FilePath, Globs, GradeRules, Lint, Num, ReadingLevel, Sentence, Set, SettingsRepo, Str,
-    SyllableRepo,
+    FilePath, FileWalk, GradeRules, Lint, Num, ReadingLevel, Sentence, Set, SettingsRepo, SpanKind,
+    Str, SyllableRepo, Syntax, SyntaxParser,
 };
 
 const CODE: &str = include_str!("../src/lib.rs");
@@ -18,7 +18,7 @@ fn bench(criterion: &mut Criterion) {
         dictionary,
         skip_words_shorter_than: 4,
         skip_words_longer_than: 30,
-        grade_rules: Globs::new(&rules.files, &[Str::from("*.md")], &[])
+        grade_rules: FileWalk::new(&rules.files, &[Str::from("*.md")], &[])
             .ok()
             .map(|include| GradeRules {
                 include,
@@ -29,9 +29,19 @@ fn bench(criterion: &mut Criterion) {
                 skip_sentences_shorter_than: 5,
                 formulas_over_grade: 3,
             }),
+        parsers: SyntaxParser::default(),
         rules,
         cut_quotes_longer_than: 60,
         symbols: Set::new(),
+        syntax: Syntax {
+            check: vec![
+                SpanKind::Comment,
+                SpanKind::Name,
+                SpanKind::Quoted,
+                SpanKind::Text,
+            ],
+            grade: vec![SpanKind::Comment, SpanKind::Quoted, SpanKind::Text],
+        },
         words: Set::new(),
     };
     lint.words = [CODE, README]

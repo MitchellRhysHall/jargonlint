@@ -8,7 +8,7 @@ use googletest::prelude::*;
 use jargonlint::{Str, StrBuf};
 use proc_macro2::{Delimiter, TokenStream, TokenTree};
 
-const LABELS: [&str; 11] = [
+const LABELS: [&str; 12] = [
     "about",
     "after_help",
     "conflicts_with",
@@ -16,6 +16,7 @@ const LABELS: [&str; 11] = [
     "long",
     "max",
     "min",
+    "remote",
     "rename",
     "rename_all",
     "requires",

@@ -1,5 +1,4 @@
 mod builtin;
-mod defaults;
 mod file_rules;
 mod files;
 mod formulas;
@@ -10,11 +9,12 @@ mod rules;
 mod settings;
 mod syllable_rules;
 mod symbols;
+mod syntax;
+mod syntax_rules;
 mod text_rules;
 mod words;
 
 pub use builtin::Builtin;
-pub(crate) use defaults::Defaults;
 pub use file_rules::FileRules;
 pub use files::Files;
 pub use formulas::Formulas;
@@ -25,5 +25,7 @@ pub use rules::Rules;
 pub use settings::Config;
 pub use syllable_rules::SyllableRules;
 pub use symbols::Symbols;
+pub use syntax::Syntax;
+pub use syntax_rules::SyntaxRules;
 pub use text_rules::TextRules;
 pub use words::Words;

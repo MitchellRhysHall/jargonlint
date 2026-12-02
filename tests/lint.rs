@@ -3,9 +3,9 @@ use core::fmt::Write as _;
 
 use googletest::prelude::*;
 use jargonlint::{
-    Config, FileHits, FilePath, Format, Globs, GradeRules, Hit, Lint, Num, Problem, ReadingLevel,
-    Report, Rules, RunError, Sentence, Set, SettingsRepo, Source, Str, StrBuf, SyllableRepo,
-    UseKind,
+    Config, FileHits, FilePath, FileWalk, Format, GradeRules, Hit, Lint, Num, Problem,
+    ReadingLevel, Report, Rules, RunError, Sentence, Set, SettingsRepo, Source, Str, StrBuf,
+    SyllableRepo, SyntaxParser, UseKind,
 };
 
 fn config(text: &str) -> jargonlint::AppError<Config> {
@@ -26,9 +26,11 @@ fn lint(grade_rules: Option<GradeRules>, symbols: Set<char>, words: Set<Str>) ->
         skip_words_shorter_than: 4,
         skip_words_longer_than: 30,
         grade_rules,
+        parsers: SyntaxParser::default(),
         rules,
         cut_quotes_longer_than: 60,
         symbols,
+        syntax: config("").or_fail()?.syntax,
         words,
     })
 }
@@ -45,6 +47,25 @@ fn report(files: &[FileHits<'_>], format: Format) -> Result<Str> {
 
 fn rules() -> Result<Rules> {
     SettingsRepo::rules().or_fail()
+}
+
+fn uses(path: &str, text: &str) -> Result<Vec<UseKind>> {
+    Ok(lint(None, Set::new(), Set::new())?
+        .check(FilePath::from(path), text)
+        .hits
+        .into_iter()
+        .filter_map(|found| {
+            if let Problem::UnknownWord {
+                word: _unused,
+                kind,
+            } = found.problem
+            {
+                Some(kind)
+            } else {
+                None
+            }
+        })
+        .collect())
 }
 
 #[gtest]
@@ -90,7 +111,7 @@ fn words_over_max_length_are_skipped() -> Result<()> {
 fn hard_sentences_fail_and_short_ones_are_skipped() -> Result<()> {
     let mut lint = lint(
         Some(GradeRules {
-            include: Globs::new(&rules()?.files, &[Str::from("*.md")], &[]).or_fail()?,
+            include: FileWalk::new(&rules()?.files, &[Str::from("*.md")], &[]).or_fail()?,
             max_file_bytes: usize::MAX,
             max_grade: Num::from(8),
             max_negative_words: usize::MAX,
@@ -254,7 +275,7 @@ fn grade_hits_cut_long_sentences() -> Result<()> {
     expected.push_str("\u{2026}");
     let lint = lint(
         Some(GradeRules {
-            include: Globs::new(&rules()?.files, &[Str::from("*.md")], &[]).or_fail()?,
+            include: FileWalk::new(&rules()?.files, &[Str::from("*.md")], &[]).or_fail()?,
             max_file_bytes: usize::MAX,
             max_grade: Num::from(9),
             max_negative_words: usize::MAX,
@@ -534,6 +555,16 @@ fn values_out_of_range_are_invalid() -> Result<()> {
 }
 
 #[gtest]
+fn syntax_kind_must_be_valid() -> Result<()> {
+    verify_that!(config("[syntax]\ncheck = [\"comment\"]").is_ok(), eq(true))?;
+    verify_that!(config("[syntax]\ncheck = [\"code\"]").is_ok(), eq(false))?;
+    verify_that!(
+        config("[rules.syntax.captures]\ncomment = \"code\"").is_ok(),
+        eq(false)
+    )
+}
+
+#[gtest]
 fn exit_failed_must_not_shadow_clean_or_hits() -> Result<()> {
     let code = |value: &str| {
         let mut text = StrBuf::new();
@@ -551,27 +582,54 @@ fn exit_failed_must_not_shadow_clean_or_hits() -> Result<()> {
 
 #[gtest]
 fn unknown_words_say_name_or_text() -> Result<()> {
-    let lint = lint(None, Set::new(), Set::new())?;
-    let uses = |path: &str, text: &str| -> Vec<UseKind> {
-        lint.check(FilePath::from(path), text)
-            .hits
-            .into_iter()
-            .filter_map(|found| {
-                if let Problem::UnknownWord {
-                    word: _unused,
-                    kind,
-                } = found.problem
-                {
-                    Some(kind)
-                } else {
-                    None
-                }
-            })
-            .collect()
-    };
-    verify_that!(uses("a.md", "word"), eq(&vec![UseKind::Text]))?;
+    verify_that!(uses("a.md", "word")?, eq(&vec![UseKind::Text]))?;
     verify_that!(
-        uses("a.rs", "code \"text\" // note"),
+        uses("a.unknown", "fn code() { \"text\"; } // note")?,
+        eq(&vec![UseKind::Text, UseKind::Text, UseKind::Text])
+    )
+}
+
+#[cfg(feature = "lang-rust")]
+#[gtest]
+fn rust_words_say_name_or_text_and_skip_keywords() -> Result<()> {
+    verify_that!(
+        uses(
+            "a.rs",
+            "fn code() { \"text\"; } // note\nimpl Item for Other {}"
+        )?,
+        eq(&vec![
+            UseKind::Name,
+            UseKind::Text,
+            UseKind::Text,
+            UseKind::Name,
+            UseKind::Name
+        ])
+    )
+}
+
+#[cfg(all(feature = "lang-html", feature = "lang-javascript"))]
+#[gtest]
+fn script_keywords_are_not_names() -> Result<()> {
+    verify_that!(
+        uses("a.htm", "<script>function code() { return text; }</script>")?,
+        eq(&vec![UseKind::Name; 4])
+    )
+}
+
+#[cfg(feature = "lang-json")]
+#[gtest]
+fn json_true_is_not_a_name() -> Result<()> {
+    verify_that!(
+        uses("a.json", "{\"flag\": true, \"other\": null}")?,
+        eq(&vec![UseKind::Name, UseKind::Name])
+    )
+}
+
+#[cfg(feature = "lang-yaml")]
+#[gtest]
+fn yaml_key_is_a_name() -> Result<()> {
+    verify_that!(
+        uses("a.yaml", "other:\n  - some text\n")?,
         eq(&vec![UseKind::Name, UseKind::Text, UseKind::Text])
     )
 }
@@ -580,7 +638,7 @@ fn unknown_words_say_name_or_text() -> Result<()> {
 fn long_sentences_and_negative_words_are_hits() -> Result<()> {
     let grade_rules = |max_words: usize, max_negative_words: usize| -> Result<GradeRules> {
         Ok(GradeRules {
-            include: Globs::new(&rules()?.files, &[Str::from("*.md")], &[]).or_fail()?,
+            include: FileWalk::new(&rules()?.files, &[Str::from("*.md")], &[]).or_fail()?,
             max_file_bytes: usize::MAX,
             max_grade: Num::from(100),
             max_negative_words,
@@ -640,7 +698,7 @@ fn big_files_are_hits() -> Result<()> {
     let problems = |path: &str, max_file_bytes: usize| -> Result<Str> {
         let mut lint = lint(
             Some(GradeRules {
-                include: Globs::new(&rules()?.files, &[Str::from("*.md")], &[]).or_fail()?,
+                include: FileWalk::new(&rules()?.files, &[Str::from("*.md")], &[]).or_fail()?,
                 max_file_bytes,
                 max_grade: Num::from(100),
                 max_negative_words: usize::MAX,
@@ -657,4 +715,49 @@ fn big_files_are_hits() -> Result<()> {
     verify_that!(problems("a.md", 8)?, eq("a.md:1:1: too big (9/8 bytes)\n"))?;
     verify_that!(problems("a.md", 9)?, eq(""))?;
     verify_that!(problems("a.rs", 8)?, eq(""))
+}
+
+#[cfg(feature = "lang-json")]
+#[gtest]
+fn json_grades_values_only() -> Result<()> {
+    let mut lint = lint(
+        Some(GradeRules {
+            include: FileWalk::new(&rules()?.files, &[Str::from("*.json")], &[]).or_fail()?,
+            max_file_bytes: usize::MAX,
+            max_grade: Num::from(100),
+            max_negative_words: usize::MAX,
+            max_words: 5,
+            skip_sentences_shorter_than: 1,
+            formulas_over_grade: 5,
+        }),
+        Set::new(),
+        Set::new(),
+    )?;
+    lint.skip_words_shorter_than = 100;
+    let text = "{\n  \"title\": \"Short one\",\n  \"body\": \"This value has far more than five words in it.\"\n}\n";
+    verify_that!(
+        report(&[lint.check(FilePath::from("a.json"), text)], Format::Unix)?,
+        eq(
+            "a.json:3:1: too long (10/5 words): \"This value has far more than five words in it\"\n"
+        )
+    )
+}
+
+#[cfg(feature = "lang-json")]
+#[gtest]
+fn json_with_a_bad_line_still_checks_good_lines() -> Result<()> {
+    let lint = lint(None, Set::new(), Set::new())?;
+    let found = lint.check(
+        FilePath::from("a.json"),
+        "{\"name\": \"words\",\n not json at all ,,,\n \"other\": \"words\"}\n",
+    );
+    let lines: Vec<usize> = found
+        .hits
+        .into_iter()
+        .filter(|found| {
+            matches!(&found.problem, Problem::UnknownWord { word, kind: _unused } if word.as_ref() == "words")
+        })
+        .map(|found| found.line)
+        .collect();
+    verify_that!(lines, eq(&vec![1, 3]))
 }

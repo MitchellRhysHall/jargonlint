@@ -1,5 +1,5 @@
 use crate::models::{
-    AppError, Builtin, Config, FileHits, FilePath, Format, Globs, Input, LintResponse, Log,
+    AppError, Builtin, Config, FileHits, FilePath, FileWalk, Format, Input, LintResponse, Log,
     PruneFilter, PruneRequest, ReadingLevel, Report, Source, Tally,
 };
 use crate::repos::{ConsoleRepo, FileRepo, SettingsRepo};
@@ -82,7 +82,7 @@ fn run(
     let only_in = if filter.only_in.is_empty() {
         None
     } else {
-        Some(Globs::new(&config.rules.files, &filter.only_in, &[])?)
+        Some(FileWalk::new(&config.rules.files, &filter.only_in, &[])?)
     };
     let lint = build(config)?;
     let mut tally = Tally::new(&lint.words);

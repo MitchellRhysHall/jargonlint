@@ -1,8 +1,6 @@
-use serde::Deserialize;
-
 use crate::models::FileRules;
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug)]
 pub struct Builtin {
     pub exit_failed: u8,
     pub files: FileRules,

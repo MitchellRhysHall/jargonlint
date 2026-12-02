@@ -1,0 +1,4 @@
+# zork comment
+example.com {
+	respond "zork text"
+}

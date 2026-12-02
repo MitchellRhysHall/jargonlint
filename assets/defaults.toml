@@ -21,6 +21,10 @@ skip_sentences_shorter_than = 5
 [symbols]
 allowed = []
 
+[syntax]
+check = ["comment", "name", "string", "text"]
+grade = ["comment", "string", "text"]
+
 [words]
 allowed = []
 skip_longer_than = 30
@@ -66,10 +70,7 @@ smog_sample = 30
 smog_weight = 1.043
 
 [rules.prune]
-comment_marks = ["//", "# "]
 suffixes = ["s", "es", "ed", "d", "ing"]
-text_ends = [".md", ".markdown", ".txt"]
-string_mark = '"'
 
 [rules.syllables]
 before_le = "l"
@@ -78,6 +79,48 @@ min_per_word = 1
 plural_ends = ["d", "s"]
 silent = "e"
 vowels = ["a", "e", "i", "o", "u", "y"]
+
+[rules.syntax]
+depth = 3
+ignore = ["constant.builtin"]
+shebang = "#!"
+split = "."
+
+[rules.syntax.captures]
+attribute = "name"
+comment = "comment"
+constant = "name"
+constructor = "name"
+field = "name"
+function = "name"
+identifier = "name"
+label = "name"
+markup = "text"
+method = "name"
+module = "name"
+namespace = "name"
+parameter = "name"
+property = "name"
+string = "string"
+"string.special.key" = "name"
+tag = "name"
+type = "name"
+variable = "name"
+
+[rules.syntax.files]
+".bashrc" = "bash"
+".profile" = "bash"
+".zshrc" = "zsh"
+BUILD = "starlark"
+"Cargo.lock" = "toml"
+"CMakeLists.txt" = "cmake"
+Justfile = "just"
+Makefile = "make"
+WORKSPACE = "starlark"
+justfile = "just"
+makefile = "make"
+mk = "make"
+node = "javascript"
 
 [rules.text]
 ellipsis = "\u2026"
