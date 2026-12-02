@@ -9,6 +9,7 @@ mod std;
 mod syllable_dictionary;
 mod syntax_parser;
 mod text_pattern;
+pub(crate) mod threads;
 
 pub use file_walk::FileWalk;
 pub use syllable_dictionary::SyllableDictionary;

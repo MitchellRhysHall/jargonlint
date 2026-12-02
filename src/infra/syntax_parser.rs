@@ -5,7 +5,7 @@ use core::num::NonZeroUsize;
 
 use std::ffi::OsStr;
 use std::path::Path;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use arborium::GrammarStore;
 use arborium::advanced::{CompiledGrammar, ParseContext};
@@ -13,9 +13,17 @@ use arborium::tree_sitter::Parser;
 
 use crate::models::{FilePath, Span, SpanKind, Str, SyntaxRules};
 
-pub struct SyntaxParser(pub GrammarStore);
+pub struct SyntaxParser {
+    lock: Mutex<()>,
+    store: GrammarStore,
+}
 
 impl SyntaxParser {
+    fn fetch(&self, language: &str) -> Option<Arc<CompiledGrammar>> {
+        let _locked = self.lock.lock().ok()?;
+        self.store.get(language)
+    }
+
     fn mark(
         &self,
         parser: &CompiledGrammar,
@@ -94,7 +102,7 @@ impl SyntaxParser {
             };
             let start = usize::try_from(injection.start).ok()?;
             let end = usize::try_from(injection.end).ok()?;
-            if let Some(inner) = self.0.get(&injection.language)
+            if let Some(inner) = self.fetch(&injection.language)
                 && let Some(part) = text.get(start..end)
                 && let Some(bytes) = marks.get_mut(start..end)
             {
@@ -139,8 +147,8 @@ impl SyntaxParser {
             .map(AsRef::as_ref)
             .or_else(|| arborium::detect_language(name))
             .map_or_else(
-                || tools.iter().find_map(|tool| self.0.get(tool)),
-                |language| self.0.get(language),
+                || tools.iter().find_map(|tool| self.fetch(tool)),
+                |language| self.fetch(language),
             )
     }
 
@@ -194,7 +202,10 @@ impl Debug for SyntaxParser {
 
 impl Default for SyntaxParser {
     fn default() -> Self {
-        Self(GrammarStore::new())
+        Self {
+            lock: Mutex::default(),
+            store: GrammarStore::new(),
+        }
     }
 }
 

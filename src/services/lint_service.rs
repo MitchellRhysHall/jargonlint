@@ -1,3 +1,4 @@
+use crate::infra::threads;
 use crate::models::{
     AppError, Builtin, Config, FileHits, FileList, FilePath, FileWalk, Format, GradeRules, Input,
     Lint, LintRequest, LintResponse, Log, Overrides, Report, Str, SyntaxParser,
@@ -186,21 +187,20 @@ fn run(
     let paths = walk(input, &config)?;
     let failed = config.rules.exit_failed;
     let lint = build(config)?;
-    let mut broken = false;
-    for path in paths {
-        let source = match FileRepo::read(path) {
-            Ok(source) => source,
-            Err(error) => {
-                Log::failed(&error);
-                broken = true;
-                continue;
-            }
-        };
-        let found = lint.check(source.path, &source.text);
-        if !found.hits.is_empty() {
-            files.push(found);
+    let checked = threads::map(paths, |path| match FileRepo::read(path) {
+        Ok(source) => Some(lint.check(source.path, &source.text)),
+        Err(error) => {
+            Log::failed(&error);
+            None
         }
-    }
+    });
+    let broken = checked.iter().any(Option::is_none);
+    files.extend(
+        checked
+            .into_iter()
+            .flatten()
+            .filter(|found| !found.hits.is_empty()),
+    );
     files.sort_by(|left, right| left.path.cmp(&right.path));
     let clean = report(&files, format, output, stdout)?;
     Ok(if broken {
