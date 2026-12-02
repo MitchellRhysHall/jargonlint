@@ -76,12 +76,12 @@ impl Lint {
         hits: &mut Vec<Hit<'lint>>,
     ) {
         let rules = &self.rules.text;
-        let graded: Vec<&Span> = spans
+        let kept: Vec<&Span> = spans
             .iter()
             .filter(|span| self.syntax.grade.contains(&span.kind))
             .collect();
         let (bytes, limit) = (
-            graded.iter().map(|span| span.end - span.start).sum(),
+            kept.iter().map(|span| span.end - span.start).sum(),
             grade_rules.max_file_bytes,
         );
         if bytes > limit {
@@ -92,15 +92,15 @@ impl Lint {
             });
         }
         let (mut lines, mut seen) = (usize::MIN, usize::MIN);
-        for span in graded {
-            let Some(prose) = text.get(span.start..span.end) else {
+        for span in kept {
+            let Some(body) = text.get(span.start..span.end) else {
                 continue;
             };
             lines += text
                 .get(seen..span.start)
                 .map_or(usize::MIN, |gap| gap.matches(rules.newline).count());
             seen = span.start;
-            for mut sentence in Sentence::parse(prose, rules) {
+            for mut sentence in Sentence::parse(body, rules) {
                 sentence.line += lines;
                 self.sentence(&sentence, grade_rules, hits);
             }

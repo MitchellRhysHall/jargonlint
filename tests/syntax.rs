@@ -45,18 +45,24 @@ fn json_names_and_values() -> Result<()> {
 
 #[cfg(feature = "lang-rust")]
 #[gtest]
-fn rust_drops_keywords_and_local_names_and_merges_comment_lines() -> Result<()> {
+fn rust_names_each_name_and_drops_keywords() -> Result<()> {
     verify_that!(
         spans(
             "a.rs",
-            "// first line\n// second line\nfn main() {\n    let total = \"some text\";\n}\n"
+            "// first line\n// second line\nstruct Item { field: Kind }\nfn main(input: u8) {\n    let total = \"some text\";\n}\n"
         )?,
         elements_are![
             eq(&(
                 SpanKind::Comment,
                 Str::from("// first line\n// second line")
             )),
+            eq(&(SpanKind::Name, Str::from("Item"))),
+            eq(&(SpanKind::Name, Str::from("field"))),
+            eq(&(SpanKind::Name, Str::from("Kind"))),
             eq(&(SpanKind::Name, Str::from("main"))),
+            eq(&(SpanKind::Name, Str::from("input"))),
+            eq(&(SpanKind::Name, Str::from("u8"))),
+            eq(&(SpanKind::Name, Str::from("total"))),
             eq(&(SpanKind::Quoted, Str::from("some text"))),
         ]
     )

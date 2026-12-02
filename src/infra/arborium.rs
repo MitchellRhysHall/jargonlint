@@ -4,6 +4,7 @@ use core::fmt::{self, Debug, Formatter};
 
 use arborium::GrammarStore;
 use arborium::advanced::ParseContext;
+use arborium::tree_sitter::Parser;
 
 use crate::models::{FilePath, Grammars, Span, SpanKind, Str, SyntaxRules};
 
@@ -21,27 +22,52 @@ impl Grammars {
         if result.is_empty() {
             return None;
         }
+        let mut seen = vec![false; text.len()];
         let mut found: Vec<(usize, usize, u32, SpanKind)> = result
             .into_iter()
             .filter_map(|span| {
-                let kind = capture_kind(&span.capture, rules)?;
                 let start = usize::try_from(span.start).ok()?;
                 let end = usize::try_from(span.end).ok()?;
+                seen.get_mut(start..end)?.fill(true);
+                let kind = capture_kind(&span.capture, rules)?;
                 Some((start, end, span.pattern_index, kind))
             })
             .collect();
         found.sort_by_key(|&(start, end, pattern, _)| (start, Reverse(end), Reverse(pattern)));
-        let mut painted = vec![None; text.len()];
+        let mut marks = vec![None; text.len()];
         for (start, end, _, kind) in found {
-            if let Some(bytes) = painted.get_mut(start..end) {
+            if let Some(bytes) = marks.get_mut(start..end) {
                 bytes.fill(Some(kind));
             }
         }
-        Some(painted)
+        let mut parser = Parser::new();
+        parser.set_language(grammar.language()).ok()?;
+        let tree = parser.parse(text, None)?;
+        let mut cursor = tree.walk();
+        loop {
+            let node = cursor.node();
+            if node.is_named()
+                && node.child_count() == usize::MIN
+                && seen
+                    .get(node.byte_range())
+                    .is_some_and(|bytes| !bytes.contains(&true))
+                && let Some(bytes) = marks.get_mut(node.byte_range())
+            {
+                bytes.fill(Some(SpanKind::Name));
+            }
+            if cursor.goto_first_child() {
+                continue;
+            }
+            while !cursor.goto_next_sibling() {
+                if !cursor.goto_parent() {
+                    return Some(marks);
+                }
+            }
+        }
     }
 
     pub fn spans(&self, path: &FilePath, text: &str, rules: &SyntaxRules) -> Vec<Span> {
-        let Some(painted) = self.marks(path, text, rules) else {
+        let Some(marks) = self.marks(path, text, rules) else {
             return vec![Span {
                 start: usize::MIN,
                 end: text.len(),
@@ -50,7 +76,7 @@ impl Grammars {
         };
         let mut spans: Vec<Span> = Vec::new();
         let mut at = usize::MIN;
-        for run in painted.chunk_by(|left, right| left == right) {
+        for run in marks.chunk_by(|left, right| left == right) {
             let (start, end) = (at, at + run.len());
             at = end;
             let Some(&Some(kind)) = run.first() else {

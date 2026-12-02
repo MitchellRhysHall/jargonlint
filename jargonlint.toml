@@ -207,7 +207,8 @@ allowed = [
     "matrix", "needs", "musl", "macos", "msvc", "artifact", "data", "wikipedia",
     "addr", "arborium", "capture", "chunk", "context", "detect", "feature", "finish",
     "grammar", "grammars", "lang", "languages", "punctuation", "reverse", "rsplit",
-    "saturating", "spans", "store",
+    "saturating", "spans", "store", "advanced", "cursor", "elements", "goto", "node",
+    "parent", "parsed", "sibling", "sitter",
 ]
 
 [rules.text]
