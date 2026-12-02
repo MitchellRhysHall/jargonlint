@@ -17,5 +17,5 @@ if git grep -nwE 'String' -- '*.rs' ':!src/infra/' ':!src/models/structs/str.rs'
     echo "infra: use Str or StrBuf; String is only for the Str and StrBuf types" >&2
     status=1
 fi
-((status == 0)) || echo "infra: outside crates, std, core and alloc go in src/infra/<crate>.rs; src/models may only import them for derive macros and the fields of one-field structs" >&2
+((status == 0)) || echo "infra: outside crates, std, core and alloc go in src/infra/<job>.rs, named for the job and not the crate; src/models may only import them for derive macros and the fields of one-field structs" >&2
 exit "${status}"
