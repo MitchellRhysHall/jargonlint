@@ -6,7 +6,7 @@ cd "${top}" || exit 2
 decl='^\s*(pub(\([^)]*\))?\s+)?'
 layers=(src/repos/ src/services/ src/controllers/)
 status=0
-git grep -nE "${decl}(struct|enum)\s" -- '*.rs' ':!src/models/' "${layers[@]/#/:!}" && status=1
+git grep -nE "${decl}(struct|enum)\s" -- '*.rs' ':!src/models/' ':!tests/fixtures/' "${layers[@]/#/:!}" && status=1
 git grep -nE "${decl}enum\s" -- src/models/ ':!src/models/enums/' ':!src/models/errors/' ':!src/models/responses/' && status=1
 git grep -nE "${decl}struct\s" -- src/models/enums/ src/models/responses/ && status=1
 git grep -nE "${decl}(enum\s|struct\s+\w+[^;[:alnum:]_])" -- "${layers[@]}" && status=1

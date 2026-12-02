@@ -3,7 +3,7 @@ include = [
     "**/*.rs", "**/*.md", "**/*.toml", "**/*.json", "**/*.sh", "**/*.yml", "**/*.yaml",
     ".githooks/*", ".gitignore", ".shellcheckrc", "justfile",
 ]
-exclude = ["target/**", "CHANGELOG.md"]
+exclude = ["target/**", "CHANGELOG.md", "Cargo.toml", "tests/fixtures/**"]
 skip_smaller_than_bytes = 1
 skip_larger_than_bytes = 1_048_576
 
@@ -22,6 +22,8 @@ allowed = []
 skip_shorter_than = 4
 skip_longer_than = 30
 allowed = [
+    "constant", "constructor", "identifier", "injection", "injections", "label",
+    "method", "namespace", "parameter", "sudo", "update",
     "about", "administration", "above", "after", "agent", "alloc",
     "align", "allow", "href", "nbsp", "allowed", "alphabetic",
     "always", "args", "ascii",
@@ -206,9 +208,10 @@ allowed = [
     "temp", "publish", "hooks", "argument", "setup", "agents", "commands",
     "matrix", "needs", "musl", "macos", "msvc", "artifact", "data", "wikipedia",
     "addr", "arborium", "capture", "chunk", "context", "detect", "feature", "finish",
-    "grammar", "grammars", "lang", "languages", "punctuation", "reverse", "rsplit",
+    "lang", "languages", "punctuation", "reverse", "rsplit",
     "saturating", "spans", "store", "advanced", "cursor", "elements", "goto", "node",
-    "parent", "parsed", "sibling", "sitter",
+    "parent", "parsed", "sibling", "sitter", "shebang", "compiled", "bashrc", "zshrc",
+    "starlark", "cmake", "makefile", "javascript", "parsers", "grammar", "fixture", "fixtures", "zork",
 ]
 
 [rules.text]

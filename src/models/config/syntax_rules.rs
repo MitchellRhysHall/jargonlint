@@ -11,5 +11,11 @@ pub struct SyntaxRules {
     #[garde(skip)]
     pub captures: HashMap<Str, SpanKind>,
     #[garde(skip)]
+    pub depth: usize,
+    #[garde(skip)]
+    pub files: HashMap<Str, Str>,
+    #[garde(skip)]
+    pub shebang: Str,
+    #[garde(skip)]
     pub split: char,
 }

@@ -1,5 +1,5 @@
 use googletest::prelude::*;
-use jargonlint::{Config, FilePath, Grammars, SettingsRepo, Source, SpanKind, Str};
+use jargonlint::{Config, FilePath, Parsers, SettingsRepo, Source, SpanKind, Str};
 
 fn spans(path: &str, text: &str) -> Result<Vec<(SpanKind, Str)>> {
     let (config, _) = Config::layered(
@@ -10,7 +10,7 @@ fn spans(path: &str, text: &str) -> Result<Vec<(SpanKind, Str)>> {
         },
     )
     .or_fail()?;
-    Grammars::default()
+    Parsers::default()
         .spans(&FilePath::from(path), text, &config.rules.syntax)
         .into_iter()
         .map(|span| {
@@ -66,4 +66,27 @@ fn rust_names_each_name_and_drops_keywords() -> Result<()> {
             eq(&(SpanKind::Quoted, Str::from("some text"))),
         ]
     )
+}
+
+#[cfg(feature = "all-languages")]
+#[gtest]
+fn each_fixture_has_each_zork_in_a_span() -> Result<()> {
+    use std::fs;
+
+    let mut failed = Vec::new();
+    for entry in fs::read_dir("tests/fixtures/syntax").or_fail()? {
+        let path = entry.or_fail()?.path();
+        let name = path.to_str().or_fail()?;
+        let text = Str::from_utf8(fs::read(&path).or_fail()?).or_fail()?;
+        let parts = spans(name, &text)?;
+        let found: usize = parts
+            .iter()
+            .map(|(_, part)| part.as_ref().matches("zork").count())
+            .sum();
+        let want = text.as_ref().matches("zork").count();
+        if found != want || parts.iter().all(|(kind, _)| *kind == SpanKind::Text) {
+            failed.push((Str::from(name), found, want));
+        }
+    }
+    verify_that!(failed, is_empty())
 }

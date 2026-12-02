@@ -1,29 +1,35 @@
 use core::any;
 use core::cmp::Reverse;
 use core::fmt::{self, Debug, Formatter};
+use core::num::NonZeroUsize;
+
+use std::ffi::OsStr;
+use std::path::Path;
+use std::sync::Arc;
 
 use arborium::GrammarStore;
-use arborium::advanced::ParseContext;
+use arborium::advanced::{CompiledGrammar, ParseContext};
 use arborium::tree_sitter::Parser;
 
-use crate::models::{FilePath, Grammars, Span, SpanKind, Str, SyntaxRules};
+use crate::models::{FilePath, Parsers, Span, SpanKind, Str, SyntaxRules};
 
-impl Grammars {
-    fn marks(
+impl Parsers {
+    fn mark(
         &self,
-        path: &FilePath,
+        parser: &CompiledGrammar,
         text: &str,
         rules: &SyntaxRules,
-    ) -> Option<Vec<Option<SpanKind>>> {
-        let language = arborium::detect_language(path.0.file_name()?.to_str()?)?;
-        let grammar = self.0.get(language)?;
-        let mut context = ParseContext::for_grammar(&grammar).ok()?;
-        let result = grammar.parse(&mut context, text).spans;
-        if result.is_empty() {
+        marks: &mut [Option<SpanKind>],
+        depth: usize,
+    ) -> Option<()> {
+        let mut context = ParseContext::for_grammar(parser).ok()?;
+        let result = parser.parse(&mut context, text);
+        if result.spans.is_empty() && result.injections.is_empty() {
             return None;
         }
         let mut seen = vec![false; text.len()];
         let mut found: Vec<(usize, usize, u32, SpanKind)> = result
+            .spans
             .into_iter()
             .filter_map(|span| {
                 let start = usize::try_from(span.start).ok()?;
@@ -34,17 +40,16 @@ impl Grammars {
             })
             .collect();
         found.sort_by_key(|&(start, end, pattern, _)| (start, Reverse(end), Reverse(pattern)));
-        let mut marks = vec![None; text.len()];
         for (start, end, _, kind) in found {
             if let Some(bytes) = marks.get_mut(start..end) {
                 bytes.fill(Some(kind));
             }
         }
-        let mut parser = Parser::new();
-        parser.set_language(grammar.language()).ok()?;
-        let tree = parser.parse(text, None)?;
+        let mut tree_parser = Parser::new();
+        tree_parser.set_language(parser.language()).ok()?;
+        let tree = tree_parser.parse(text, None)?;
         let mut cursor = tree.walk();
-        loop {
+        'walk: loop {
             let node = cursor.node();
             if node.is_named()
                 && node.child_count() == usize::MIN
@@ -60,10 +65,64 @@ impl Grammars {
             }
             while !cursor.goto_next_sibling() {
                 if !cursor.goto_parent() {
-                    return Some(marks);
+                    break 'walk;
                 }
             }
         }
+        for injection in result.injections {
+            let Some(next) = depth.checked_sub(NonZeroUsize::MIN.get()) else {
+                break;
+            };
+            let start = usize::try_from(injection.start).ok()?;
+            let end = usize::try_from(injection.end).ok()?;
+            if let Some(inner) = self.0.get(&injection.language)
+                && let Some(part) = text.get(start..end)
+                && let Some(bytes) = marks.get_mut(start..end)
+            {
+                let _unused: Option<()> = self.mark(&inner, part, rules, bytes, next);
+            }
+        }
+        Some(())
+    }
+
+    fn marks(
+        &self,
+        path: &FilePath,
+        text: &str,
+        rules: &SyntaxRules,
+    ) -> Option<Vec<Option<SpanKind>>> {
+        let parser = self.parser(path, text, rules)?;
+        let mut marks = vec![None; text.len()];
+        self.mark(&parser, text, rules, &mut marks, rules.depth)?;
+        Some(marks)
+    }
+
+    fn parser(
+        &self,
+        path: &FilePath,
+        text: &str,
+        rules: &SyntaxRules,
+    ) -> Option<Arc<CompiledGrammar>> {
+        let name = path.0.file_name()?.to_str()?;
+        let tools = text
+            .lines()
+            .next()
+            .and_then(|line| line.strip_prefix(rules.shebang.as_ref()))
+            .into_iter()
+            .flat_map(str::split_whitespace)
+            .filter_map(|word| Path::new(word).file_name()?.to_str())
+            .collect::<Vec<_>>();
+        [Some(name), path.0.extension().and_then(OsStr::to_str)]
+            .into_iter()
+            .flatten()
+            .chain(tools.iter().copied())
+            .find_map(|key| rules.files.get(key))
+            .map(AsRef::as_ref)
+            .or_else(|| arborium::detect_language(name))
+            .map_or_else(
+                || tools.iter().find_map(|tool| self.0.get(tool)),
+                |language| self.0.get(language),
+            )
     }
 
     pub fn spans(&self, path: &FilePath, text: &str, rules: &SyntaxRules) -> Vec<Span> {
@@ -107,14 +166,14 @@ impl Grammars {
     }
 }
 
-impl Debug for Grammars {
+impl Debug for Parsers {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
         f.debug_struct(any::type_name::<Self>())
             .finish_non_exhaustive()
     }
 }
 
-impl Default for Grammars {
+impl Default for Parsers {
     fn default() -> Self {
         Self(GrammarStore::new())
     }

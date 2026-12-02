@@ -6,7 +6,7 @@ use crate::models::{
 impl Lint {
     pub fn check(&self, path: FilePath, text: &str) -> FileHits<'_> {
         let rules = &self.rules.text;
-        let spans = self.grammars.spans(&path, text, &self.rules.syntax);
+        let spans = self.parsers.spans(&path, text, &self.rules.syntax);
         let mut hits = Vec::new();
         let mut lower = StrBuf::new();
         let (mut word_spans, mut symbol_spans) = (spans.as_slice(), spans.as_slice());
@@ -56,7 +56,7 @@ impl Lint {
         Apply: FnMut(usize, usize, &str, UseKind),
     {
         let rules = &self.rules.text;
-        let spans = self.grammars.spans(path, text, &self.rules.syntax);
+        let spans = self.parsers.spans(path, text, &self.rules.syntax);
         let mut rest = spans.as_slice();
         let mut lower = StrBuf::new();
         for (line, number) in text.lines().zip(rules.first_line..) {
