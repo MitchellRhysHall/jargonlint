@@ -9,3 +9,8 @@ mod std;
 mod syllable_dictionary;
 mod syntax_parser;
 mod text_pattern;
+
+pub use file_walk::FileWalk;
+pub use syllable_dictionary::SyllableDictionary;
+pub use syntax_parser::SyntaxParser;
+pub use text_pattern::TextPattern;

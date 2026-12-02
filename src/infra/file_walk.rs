@@ -1,11 +1,14 @@
 use std::path;
 
 use ignore::WalkBuilder;
-use ignore::overrides::OverrideBuilder;
+use ignore::overrides::{Override, OverrideBuilder};
 
-use crate::models::{AppError, Cause, FilePath, FileRules, Files, Globs, RunError, Str, StrBuf};
+use crate::models::{AppError, Cause, FilePath, FileRules, Files, RunError, Str, StrBuf};
 
-impl Globs {
+#[derive(Debug)]
+pub struct FileWalk(pub Override);
+
+impl FileWalk {
     pub(crate) fn error(source: ignore::Error) -> RunError {
         RunError::Walk {
             source: Cause(Box::new(source)),

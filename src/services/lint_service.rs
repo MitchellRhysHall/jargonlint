@@ -1,6 +1,6 @@
 use crate::models::{
-    AppError, Builtin, Config, FileHits, FileList, FilePath, Format, Globs, GradeRules, Input,
-    Lint, LintRequest, LintResponse, Log, Overrides, Parsers, Report, Str,
+    AppError, Builtin, Config, FileHits, FileList, FilePath, FileWalk, Format, GradeRules, Input,
+    Lint, LintRequest, LintResponse, Log, Overrides, Report, Str, SyntaxParser,
 };
 use crate::repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo};
 
@@ -88,7 +88,7 @@ pub(crate) fn build(config: Config) -> AppError<Lint> {
         None
     } else {
         Some(GradeRules {
-            include: Globs::new(&rules.files, &readability.include, &[])?,
+            include: FileWalk::new(&rules.files, &readability.include, &[])?,
             max_file_bytes: readability.max_file_bytes,
             max_grade: readability.max_grade,
             max_negative_words: readability.max_negative_words,
@@ -102,7 +102,7 @@ pub(crate) fn build(config: Config) -> AppError<Lint> {
         skip_words_shorter_than: config.words.skip_shorter_than,
         skip_words_longer_than: config.words.skip_longer_than,
         grade_rules,
-        parsers: Parsers::default(),
+        parsers: SyntaxParser::default(),
         rules,
         cut_quotes_longer_than: config.output.cut_quotes_longer_than,
         symbols: config.symbols.allowed.into_iter().collect(),
@@ -221,7 +221,7 @@ pub(crate) fn walk(input: Input, config: &Config) -> AppError<Vec<FilePath>> {
     } else {
         input.paths.into_iter().map(FilePath).collect()
     };
-    let exclude = Globs::new(file_rules, &[], &config.files.exclude)?;
-    let include = Globs::new(file_rules, &config.files.include, &[])?;
+    let exclude = FileWalk::new(file_rules, &[], &config.files.exclude)?;
+    let include = FileWalk::new(file_rules, &config.files.include, &[])?;
     FileRepo::walk(exclude, &include, file_rules, &config.files, &roots)
 }

@@ -7,12 +7,12 @@ mod services;
 
 pub use controllers::LintController;
 pub use models::{
-    AppError, Builtin, Cause, Command, Config, Dictionary, FileHits, FileList, FilePath, FileRules,
-    Files, Format, Formulas, Globs, GradeRules, Hit, InitRequest, Input, Lint, LintRequest,
-    LintResponse, Log, Num, Output, Overrides, Paragraph, Parsers, Pattern, Problem, PruneFilter,
-    PruneRequest, PruneRules, Readability, ReadingLevel, Report, Rules, RunError, Sentence, Set,
-    Source, Span, SpanKind, Str, StrBuf, SyllableRules, Symbols, Syntax, SyntaxRules, Tally,
-    TextRules, UseKind, Words,
+    AppError, Builtin, Cause, Command, Config, FileHits, FileList, FilePath, FileRules, FileWalk,
+    Files, Format, Formulas, GradeRules, Hit, InitRequest, Input, Lint, LintRequest, LintResponse,
+    Log, Num, Output, Overrides, Paragraph, Problem, PruneFilter, PruneRequest, PruneRules,
+    Readability, ReadingLevel, Report, Rules, RunError, Sentence, Set, Source, Span, SpanKind, Str,
+    StrBuf, SyllableDictionary, SyllableRules, Symbols, Syntax, SyntaxParser, SyntaxRules, Tally,
+    TextPattern, TextRules, UseKind, Words,
 };
 pub use repos::{ConsoleRepo, FileRepo, SettingsRepo, SyllableRepo, WordRepo};
 pub use services::{InitService, LintService, PruneService};

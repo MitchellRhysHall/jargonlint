@@ -5,7 +5,6 @@ mod requests;
 mod responses;
 mod structs;
 
-pub(crate) use config::Defaults;
 pub use config::{
     Builtin, Config, FileRules, Files, Formulas, Output, PruneRules, Readability, Rules,
     SyllableRules, Symbols, Syntax, SyntaxRules, TextRules, Words,
@@ -15,6 +14,7 @@ pub use errors::{AppError, Cause, RunError};
 pub use requests::{InitRequest, Input, LintRequest, Overrides, PruneFilter, PruneRequest};
 pub use responses::LintResponse;
 pub use structs::{
-    Dictionary, FileHits, FileList, FilePath, Globs, GradeRules, Hit, Lint, Log, Num, Paragraph,
-    Parsers, Pattern, ReadingLevel, Report, Sentence, Set, Source, Span, Str, StrBuf, Tally,
+    FileHits, FileList, FilePath, FileWalk, GradeRules, Hit, Lint, Log, Num, Paragraph,
+    ReadingLevel, Report, Sentence, Set, Source, Span, Str, StrBuf, SyllableDictionary,
+    SyntaxParser, Tally, TextPattern,
 };

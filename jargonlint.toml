@@ -113,7 +113,7 @@ allowed = [
     "fewer", "five", "flag", "ident", "joiner", "keep",
     "layered", "least", "merge",
     "merged", "middle", "names", "negate", "newline", "percent", "planted", "plugin", "plural",
-    "polysyllable", "prefix", "punct", "rename", "root", "round", "rounding",
+    "polysyllable", "prefix", "punct", "remote", "rename", "root", "round", "rounding",
     "sample", "scale", "scan", "settings", "stream",
     "tree", "trees", "user", "vowels", "weight", "zero",
     "child", "exists", "exits", "part", "piped",

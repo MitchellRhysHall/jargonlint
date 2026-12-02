@@ -1,5 +1,2 @@
-use serde::Deserialize;
-
-#[derive(Debug, Deserialize, Eq, Hash, Ord, PartialEq, PartialOrd)]
-#[serde(transparent)]
+#[derive(Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub struct Str(pub String);

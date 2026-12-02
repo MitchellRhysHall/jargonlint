@@ -1,9 +1,6 @@
-use serde::Deserialize;
-
 use crate::models::Str;
 
-#[derive(Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
+#[derive(Debug)]
 pub struct FileRules {
     pub allowed: Str,
     pub config: Str,

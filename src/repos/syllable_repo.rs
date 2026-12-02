@@ -1,12 +1,12 @@
-use crate::models::Dictionary;
+use crate::models::SyllableDictionary;
 
-static CMUDICT: Dictionary = include!(concat!(env!("OUT_DIR"), "/cmudict.rs"));
+static CMUDICT: SyllableDictionary = include!(concat!(env!("OUT_DIR"), "/cmudict.rs"));
 
 #[derive(Debug)]
 pub struct SyllableRepo;
 
 impl SyllableRepo {
-    pub fn dictionary() -> &'static Dictionary {
+    pub fn dictionary() -> &'static SyllableDictionary {
         &CMUDICT
     }
 }

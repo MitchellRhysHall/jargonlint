@@ -2,9 +2,12 @@ use core::num::NonZeroUsize;
 
 use phf::Map;
 
-use crate::models::{Dictionary, Num, ReadingLevel, Rules, Str, SyllableRules};
+use crate::models::{Num, ReadingLevel, Rules, Str, SyllableRules};
 
-impl Dictionary {
+#[derive(Debug)]
+pub struct SyllableDictionary(pub Map<&'static str, u8>);
+
+impl SyllableDictionary {
     pub(crate) fn level(
         &self,
         sentence: &str,

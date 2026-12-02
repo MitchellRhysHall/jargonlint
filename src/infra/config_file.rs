@@ -1,12 +1,14 @@
 use core::num::NonZeroU8;
 
-use garde::Validate as _;
 use toml::de::Error;
 use toml::{Table, Value};
 
+use garde::Validate as _;
+use serde::Deserialize;
 use serde::de::DeserializeOwned;
 
-use crate::models::{AppError, Builtin, Cause, Config, Defaults, Rules, RunError, Source};
+use crate::infra::config_check::ConfigCheck;
+use crate::models::{AppError, Builtin, Cause, Config, Rules, RunError, Source};
 
 impl Builtin {
     pub fn parse(defaults: &str) -> AppError<Self> {
@@ -16,9 +18,11 @@ impl Builtin {
 
 impl Config {
     pub fn check(&self) -> AppError<()> {
-        self.validate().map_err(|report| RunError::Invalid {
-            source: Cause(Box::new(report)),
-        })
+        ConfigCheck::from(self)
+            .validate()
+            .map_err(|report| RunError::Invalid {
+                source: Cause(Box::new(report)),
+            })
     }
 
     pub fn layered(defaults: &str, user: Source) -> AppError<(Self, Source)> {
@@ -44,6 +48,11 @@ impl Config {
             Err(error) => Err(fail(error, user.path)),
         }
     }
+}
+
+#[derive(Deserialize)]
+struct Defaults<Section> {
+    rules: Section,
 }
 
 impl Rules {

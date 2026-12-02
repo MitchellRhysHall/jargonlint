@@ -1,11 +1,6 @@
-use garde::Validate;
-use serde::Deserialize;
-
 use crate::models::Str;
 
-#[derive(Debug, Deserialize, Validate)]
-#[serde(deny_unknown_fields)]
+#[derive(Debug)]
 pub struct PruneRules {
-    #[garde(length(min = 1))]
     pub suffixes: Vec<Str>,
 }

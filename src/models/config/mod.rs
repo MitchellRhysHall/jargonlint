@@ -1,5 +1,4 @@
 mod builtin;
-mod defaults;
 mod file_rules;
 mod files;
 mod formulas;
@@ -16,7 +15,6 @@ mod text_rules;
 mod words;
 
 pub use builtin::Builtin;
-pub(crate) use defaults::Defaults;
 pub use file_rules::FileRules;
 pub use files::Files;
 pub use formulas::Formulas;

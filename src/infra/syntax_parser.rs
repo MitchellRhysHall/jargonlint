@@ -11,9 +11,11 @@ use arborium::GrammarStore;
 use arborium::advanced::{CompiledGrammar, ParseContext};
 use arborium::tree_sitter::Parser;
 
-use crate::models::{FilePath, Parsers, Span, SpanKind, Str, SyntaxRules};
+use crate::models::{FilePath, Span, SpanKind, Str, SyntaxRules};
 
-impl Parsers {
+pub struct SyntaxParser(pub GrammarStore);
+
+impl SyntaxParser {
     fn mark(
         &self,
         parser: &CompiledGrammar,
@@ -183,14 +185,14 @@ impl Parsers {
     }
 }
 
-impl Debug for Parsers {
+impl Debug for SyntaxParser {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
         f.debug_struct(any::type_name::<Self>())
             .finish_non_exhaustive()
     }
 }
 
-impl Default for Parsers {
+impl Default for SyntaxParser {
     fn default() -> Self {
         Self(GrammarStore::new())
     }

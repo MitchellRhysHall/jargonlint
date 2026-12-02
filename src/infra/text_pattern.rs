@@ -5,7 +5,7 @@ use regex::{Captures, Regex};
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer};
 
-use crate::models::{Paragraph, Pattern, Sentence, Str, StrBuf, TextRules};
+use crate::models::{Paragraph, Sentence, Str, StrBuf, TextRules};
 
 impl Paragraph {
     pub fn parse(text: &str, rules: &TextRules) -> Vec<Self> {
@@ -30,7 +30,20 @@ impl Paragraph {
     }
 }
 
-impl Pattern {
+impl Sentence {
+    pub fn parse(text: &str, rules: &TextRules) -> Vec<Self> {
+        let mut found = Vec::new();
+        for paragraph in Paragraph::parse(text, rules) {
+            split_paragraph(paragraph, &mut found, rules);
+        }
+        found
+    }
+}
+
+#[derive(Debug)]
+pub struct TextPattern(pub Regex);
+
+impl TextPattern {
     pub fn find_iter<'text>(&self, text: &'text str) -> impl Iterator<Item = (usize, &'text str)> {
         self.0
             .find_iter(text)
@@ -60,23 +73,13 @@ impl Pattern {
     }
 }
 
-impl<'de> Deserialize<'de> for Pattern {
+impl<'de> Deserialize<'de> for TextPattern {
     fn deserialize<De>(deserializer: De) -> Result<Self, De::Error>
     where
         De: Deserializer<'de>,
     {
         let text = Str::deserialize(deserializer)?;
         Regex::new(&text).map(Self).map_err(De::Error::custom)
-    }
-}
-
-impl Sentence {
-    pub fn parse(text: &str, rules: &TextRules) -> Vec<Self> {
-        let mut found = Vec::new();
-        for paragraph in Paragraph::parse(text, rules) {
-            split_paragraph(paragraph, &mut found, rules);
-        }
-        found
     }
 }
 
@@ -190,7 +193,7 @@ fn split_paragraph(paragraph: Paragraph, found: &mut Vec<Sentence>, rules: &Text
     push_sentence(&mut current, start, found);
 }
 
-fn strip_all(patterns: &[Pattern], text: &str, rules: &TextRules) -> Str {
+fn strip_all(patterns: &[TextPattern], text: &str, rules: &TextRules) -> Str {
     patterns
         .iter()
         .fold(Str::from(text), |kept, pattern| pattern.strip(&kept, rules))

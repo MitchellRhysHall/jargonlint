@@ -1,5 +1,5 @@
 use googletest::prelude::*;
-use jargonlint::{Config, FilePath, Parsers, SettingsRepo, Source, SpanKind, Str};
+use jargonlint::{Config, FilePath, SettingsRepo, Source, SpanKind, Str, SyntaxParser};
 
 fn spans(path: &str, text: &str) -> Result<Vec<(SpanKind, Str)>> {
     let (config, _) = Config::layered(
@@ -10,7 +10,7 @@ fn spans(path: &str, text: &str) -> Result<Vec<(SpanKind, Str)>> {
         },
     )
     .or_fail()?;
-    Parsers::default()
+    SyntaxParser::default()
         .spans(&FilePath::from(path), text, &config.rules.syntax)
         .into_iter()
         .map(|span| {
