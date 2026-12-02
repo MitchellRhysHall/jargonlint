@@ -1,3 +1,5 @@
+use core::cmp::Reverse;
+
 use std::path;
 
 use ignore::WalkBuilder;
@@ -45,7 +47,7 @@ impl FileWalk {
     ) -> AppError<Vec<FilePath>> {
         let mut found = Vec::new();
         let Some((first, rest)) = paths.split_first() else {
-            return Ok(found);
+            return Ok(Vec::new());
         };
         let mut walk = WalkBuilder::new(&first.0);
         for path in rest {
@@ -71,10 +73,11 @@ impl FileWalk {
                 }
                 let path = FilePath(entry.into_path());
                 if named || include.matches(&path) {
-                    found.push(path);
+                    found.push((bytes, path));
                 }
             }
         }
-        Ok(found)
+        found.sort_by_key(|&(bytes, _)| Reverse(bytes));
+        Ok(found.into_iter().map(|(_bytes, path)| path).collect())
     }
 }
