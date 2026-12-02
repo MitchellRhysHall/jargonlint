@@ -28,6 +28,15 @@ impl Parsers {
             return None;
         }
         let mut seen = vec![false; text.len()];
+        for injection in &result.injections {
+            if let (Ok(start), Ok(end)) = (
+                usize::try_from(injection.start),
+                usize::try_from(injection.end),
+            ) && let Some(bytes) = seen.get_mut(start..end)
+            {
+                bytes.fill(true);
+            }
+        }
         let mut found: Vec<(usize, usize, u32, SpanKind)> = result
             .spans
             .into_iter()

@@ -607,6 +607,15 @@ fn rust_words_say_name_or_text_and_skip_keywords() -> Result<()> {
     )
 }
 
+#[cfg(all(feature = "lang-html", feature = "lang-javascript"))]
+#[gtest]
+fn script_keywords_are_not_names() -> Result<()> {
+    verify_that!(
+        uses("a.htm", "<script>function code() { return text; }</script>")?,
+        eq(&vec![UseKind::Name; 4])
+    )
+}
+
 #[gtest]
 fn long_sentences_and_negative_words_are_hits() -> Result<()> {
     let grade_rules = |max_words: usize, max_negative_words: usize| -> Result<GradeRules> {
