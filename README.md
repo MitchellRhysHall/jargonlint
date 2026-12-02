@@ -200,6 +200,25 @@ is used in place of the default. A flag is used in place of both. With no
 The negative words are in `rules.text.negative_words`. Set
 `files.skip_gitignored = false` to lint what git ignores.
 
+### Code
+
+In code, it checks three parts:
+
+- names
+- text in quotes
+- comments
+
+Code words like `fn` are not checked. A file with no parser is all text.
+
+| Key | Default | Use |
+| --- | --- | --- |
+| `syntax.check` | `comment`, `name`, `string`, `text` | Parts to check for words |
+| `syntax.grade` | `comment`, `string`, `text` | Parts to grade in `readability.include` |
+
+In a JSON file, the grade is for quotes, not for names. Add `**/*.json` to
+`readability.include` to grade them. To build with no parsers, run `cargo install jargonlint --no-default-features`. Add
+`--features lang-rust,lang-json` to get some of them back.
+
 ### Text patterns
 
 In `[rules.text]`, a regex finds the words, and the text to grade. The
